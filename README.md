@@ -2,7 +2,11 @@
 
 Trenažér na písemku z databází ve stylu Duolinga: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**.
 
-- 18 lekcí, 217 úloh od prvního `SELECT` po expertní dotazy
+- 22 lekcí, 295 úloh od úplných základů po expertní dotazy
+- před každou lekcí krátký výklad s ukázkou dotazu a živým výsledkem
+- postupná obtížnost: výběr a doplňování → skládání z dílků → psaní celých dotazů
+- nápověda ve třech krocích (postrčení → kostra řešení → řešení) a vysvětlení, co je v odpovědi špatně
+- SQL a relační algebra vedle sebe u výkladu i u řešení
 - SQL se spouští přímo v prohlížeči (SQLite přes [sql.js](https://sql.js.org)), relační algebru vyhodnocuje vlastní parser
 - okamžitá zpětná vazba: tvůj výsledek vedle očekávaného
 - zkouškový simulátor (8 otázek, známka), opakování chyb, pískoviště, tahák
@@ -31,6 +35,8 @@ npm run build    # produkční build do dist/
 | `src/data.js` | ukázková data tabulek a všechny lekce/úlohy |
 | `src/ra.js` | parser a vyhodnocovač relační algebry |
 | `src/grade.js` | vyhodnocování odpovědí (porovnání výsledků, převod Oracle zápisu) |
+| `src/content.js` | výklad před lekcemi, lekce od nuly, snadné úlohy a SQL ↔ RA dvojice |
+| `src/coach.js` | nápovědy, vysvětlení chyb, doplňovačky |
 | `src/app.js` | rozhraní aplikace |
 
 ### Přidání úlohy

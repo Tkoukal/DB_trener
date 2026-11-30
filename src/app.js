@@ -1,6 +1,7 @@
 import initSqlJs from 'sql.js/dist/sql-wasm.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
-import { DB, SECTIONS, LEVELS } from './data.js';
+import { DB, SECTIONS, LEVELS } from './content.js';
+import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate } from './coach.js';
 import { GRADE as G } from './grade.js';
 import { RA } from './ra.js';
 import '@fontsource/space-grotesk/500.css';
@@ -76,9 +77,9 @@ function table(r, max = 60) {
     (rows.length ? rows.map(row => '<tr>' + row.map(v => '<td' + (typeof v === 'number' ? ' class="n"' : '') + '>' + (v === null ? '<i>NULL</i>' : esc(typeof v === 'number' ? Math.round(v * 100) / 100 : v)) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="' + r.columns.length + '" class="muted">(prázdný výsledek)</td></tr>') +
     '</tbody></table></div><p class="cnt">' + r.values.length + ' ' + (r.values.length === 1 ? 'řádek' : r.values.length < 5 && r.values.length > 0 ? 'řádky' : 'řádků') + '</p>';
 }
-function schemaBox(names) {
+function schemaBox(names, open) {
   if (!names || !names.length) return '';
-  return '<div class="schema">' + names.map(n => '<details><summary><b>' + esc(n) + '</b>(' + DB[n].cols.map(esc).join(', ') + ')</summary>' + table({ columns: DB[n].cols, values: DB[n].rows }) + '</details>').join('') + '</div>';
+  return '<div class="schema">' + names.map(n => '<details' + (open ? ' open' : '') + '><summary><b>' + esc(n) + '</b>(' + DB[n].cols.map(esc).join(', ') + ')</summary>' + table({ columns: DB[n].cols, values: DB[n].rows }) + '</details>').join('') + '</div>';
 }
 const ICON = {
   flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="currentColor"/></svg>',
@@ -95,7 +96,7 @@ function renderTop() {
   $('#stats').innerHTML =
     '<span class="stat fire' + (curStreak() ? '' : ' off') + '" title="Série dní v řadě">' + ICON.flame + curStreak() + '</span>' +
     '<span class="stat xp" title="Celkem XP">' + ICON.bolt + S.xp + '</span>' +
-    '<span class="ring" title="Denní cíl ' + DAILY + ' XP" style="--p:' + (d * 100) + '"><span>' + dayXp() + '/' + DAILY + '</span></span>' +
+    '<span class="ring" title="Denní cíl ' + DAILY + ' XP" style="--p:' + (d * 100) + '"><span>' + Math.min(dayXp(), DAILY) + '/' + DAILY + '</span></span>' +
     '<span class="lvl">' + esc(lv.name) + '</span>';
 }
 
@@ -117,7 +118,7 @@ function renderHome() {
   const wrongN = Object.keys(S.wrong).filter(k => ITEMS[k]).length;
   const pct = lv.to ? Math.round((S.xp - lv.from) / (lv.to - lv.from) * 100) : 100;
   let h = '<section class="hero band"><div class="hero-l"><h1>Připrav se na písemku z databází</h1>' +
-    '<p class="lead">SQL, relační algebra, normalizace a teorie. Úlohy vychází z tvých zkouškových variant, zápočtu 2022 a kuchařky relační algebry.</p>' +
+    '<p class="lead">SQL, relační algebra, normalizace a teorie. Začni úplně od nuly: každá lekce má krátký výklad s ukázkou, pak výběr, doplňování a skládání dílků, a teprve potom psaní celých dotazů. Úlohy vychází ze zkouškových variant, zápočtu 2022 a kuchařky relační algebry.</p>' +
     '<div class="lvbar"><div><b>' + esc(lv.name) + '</b><span>' + (lv.to ? S.xp + ' / ' + lv.to + ' XP do další úrovně' : 'Nejvyšší úroveň') + '</span></div><i style="width:' + pct + '%"></i></div>' +
     '<div class="actions">' + (nl ? '<button class="btn primary big" data-go="' + nl.id + '">' + (finished ? 'Pokračovat' : 'Začít') + ': ' + esc(nl.name) + '</button>' : '<button class="btn primary big" data-exam>Zkouškový simulátor</button>') + '</div>' +
     '<p class="muted small">Hotovo ' + finished + ' z ' + total + ' lekcí. Postup se ukládá v tomto prohlížeči.</p></div>' +
@@ -148,10 +149,50 @@ function pick(lesson) {
   const items = lesson.items.slice();
   const fresh = shuffle(items.filter(it => !S.ok[it.key])), seen = shuffle(items.filter(it => S.ok[it.key]));
   const chosen = fresh.concat(seen).slice(0, Math.min(PER_LESSON, items.length));
-  return chosen.sort((a, b) => lesson.items.indexOf(a) - lesson.items.indexOf(b));
+  const tier = it => ({ mc: 0, fill: 0, gap: 1, build: 2 }[it.t] ?? 3);
+  return chosen.sort((a, b) => tier(a) - tier(b) || lesson.items.indexOf(a) - lesson.items.indexOf(b));
+}
+const findLesson = id => SECTIONS.flatMap(s => s.lessons).find(l => l.id === id);
+function introCards(lesson) {
+  return (lesson.intro || []).map((c, i) => {
+    let h = '<article class="icard"><h3>' + esc(c.h) + '</h3><p>' + md(c.p, esc) + '</p>';
+    if (c.tb) h += schemaBox(c.tb, true);
+    if (c.code) h += '<pre>' + esc(c.code) + '</pre>';
+    if (c.sql || c.ra) {
+      h += '<div class="pair' + (c.sql && c.ra ? '' : ' one') + '">' + (c.sql ? '<div><span class="lang sqlc">SQL</span><pre>' + esc(c.sql) + '</pre></div>' : '') + (c.ra ? '<div><span class="lang rac">Relační algebra</span><pre>' + esc(c.ra) + '</pre></div>' : '') + '</div>';
+      h += '<div class="ires" data-card="' + i + '"></div>';
+    }
+    if (c.note) h += '<p class="muted small">' + md(c.note, esc) + '</p>';
+    return h + '</article>';
+  }).join('');
+}
+function fillIntroResults(lesson, root) {
+  (lesson.intro || []).forEach((c, i) => {
+    const box = root.querySelector('[data-card="' + i + '"]'); if (!box) return;
+    let r = null;
+    try { r = c.sql && SQL ? runSQL(c.sql) : c.ra ? RA.run(c.ra, DB) : null; } catch (e) { r = null; }
+    box.innerHTML = r ? '<span class="lang">Výsledek</span>' + table(r, 12) : (c.sql && !SQL ? '<p class="muted small">Načítám výsledek…</p>' : '');
+  });
+}
+function showIntro(id) {
+  const lesson = findLesson(id); if (!lesson) return;
+  if (!lesson.intro) return startLesson(id);
+  view = 'intro'; renderTop();
+  $('#main').innerHTML = '<section class="lesson intro"><div class="lbar"><button class="iconbtn" data-home aria-label="Zpět">' + ICON.x + '</button><h1>' + esc(lesson.name) + '</h1></div>' +
+    '<p class="kind">Výklad před cvičením</p>' + introCards(lesson) +
+    '<div class="actions"><button class="btn primary big" data-start="' + id + '">Začít cvičit</button></div></section>';
+  fillIntroResults(lesson, $('#main'));
+  if (!SQL) sqlReady.then(() => { if (view === 'intro') fillIntroResults(lesson, $('#main')); });
+  window.scrollTo(0, 0);
+}
+function showIntroModal() {
+  const lesson = L && L.lessonId ? findLesson(L.lessonId) : cur && cur.it.lesson;
+  if (!lesson || !lesson.intro) return;
+  modal('<div class="intro">' + introCards(lesson) + '</div><div class="actions"><button class="btn primary" data-close>Zpět k úloze</button></div>');
+  fillIntroResults(lesson, $('#modal'));
 }
 function startLesson(id) {
-  const lesson = SECTIONS.flatMap(s => s.lessons).find(l => l.id === id);
+  const lesson = findLesson(id);
   if (!lesson) return;
   L = { title: lesson.name, lessonId: id, queue: pick(lesson), idx: 0, firstWrong: new Set(), done: 0, start: Date.now(), exam: false };
   L.total = L.queue.length; view = 'lesson'; renderItem();
@@ -180,20 +221,27 @@ function startExam() {
 let cur = null; // stav aktuální úlohy
 function renderItem() {
   const it = L.queue[L.idx];
-  cur = { it, state: 'answer', sel: null, order: null, tokens: null, chosen: [] };
+  cur = { it, state: 'answer', sel: null, order: null, tokens: null, chosen: [], hint: 0 };
   const prog = L.exam ? L.idx / L.total : L.done / L.total;
   let body = '';
   const tag = (it.exam ? '<span class="tag ex">Ze zkoušky</span>' : '') + (it.hard ? '<span class="tag hard">Expert</span>' : '') + '<span class="tag">' + esc(it.section.name) + ' · ' + esc(it.lesson.name) + '</span>';
-  const kind = { mc: 'Vyber správnou odpověď', fill: 'Doplň odpověď', sql: 'Napiš SQL příkaz', ra: 'Napiš výraz relační algebry', txt: 'Napiš SQL příkazy', build: 'Poskládej dotaz', norm: 'Znormalizuj tabulku' }[it.t];
+  const kind = { mc: 'Vyber správnou odpověď', fill: 'Doplň odpověď', sql: 'Napiš SQL příkaz', ra: 'Napiš výraz relační algebry', txt: 'Napiš SQL příkazy', build: it.lang === 'ra' ? 'Poskládej výraz' : 'Poskládej dotaz', norm: 'Znormalizuj tabulku', gap: 'Doplň chybějící části' }[it.t];
   body += '<div class="qhead"><p class="kind">' + kind + '</p><div class="tags">' + tag + '</div></div><h2 class="q">' + esc(it.q) + '</h2>';
   if (it.t === 'mc') {
+    if (it.tb) body += schemaBox(it.tb, it.tb.length === 1);
+    if (it.code) body += '<pre class="qcode">' + esc(it.code) + '</pre>';
     cur.order = shuffle(it.o.map((_, i) => i));
     body += '<div class="opts">' + cur.order.map((oi, k) => '<button class="opt" data-opt="' + oi + '"><kbd>' + (k + 1) + '</kbd><span>' + esc(it.o[oi]) + '</span></button>').join('') + '</div>';
+  } else if (it.t === 'gap') {
+    if (it.tb) body += schemaBox(it.tb);
+    if (it.lang === 'ra') body += symBar();
+    let k = 0;
+    body += '<div class="gapline">' + gapParts(it.sol).map(p => p.blank ? '<input class="gapin" data-g="' + (k++) + '" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:' + Math.max(3, Math.max(...p.alts.map(a => a.length)) + 1.5) + 'ch" aria-label="Doplň">' : '<span>' + esc(p.text) + '</span>').join('') + '</div>';
   } else if (it.t === 'fill') {
     body += '<input id="ans" class="inp" autocomplete="off" spellcheck="false" placeholder="Tvoje odpověď">';
   } else if (it.t === 'sql' || it.t === 'txt' || it.t === 'ra') {
     if (it.tb) body += schemaBox(it.tb);
-    if (it.t === 'ra') body += '<div class="sym">' + ['*', '×', '∪', '∩', '\\', '÷', '<*', '*>', '!<*', '!*>', '∧', '∨', '¬', '{ }', '[ ]', '( )', "' '", '⟨ → ⟩'].map(s => '<button class="symb" data-sym="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>';
+    if (it.t === 'ra') body += symBar();
     body += '<textarea id="ans" class="code" rows="' + (it.t === 'txt' ? 5 : 4) + '" spellcheck="false" autocapitalize="off" placeholder="' + (it.t === 'ra' ? 'např. KLECE(Kapacita > 6)[CisloKlece]' : 'SELECT …') + '"></textarea>';
     if (it.t !== 'txt') body += '<div class="runrow"><button class="btn ghost" data-run>Spustit a ukázat výsledek</button><span class="muted small">Ctrl+Enter = zkontrolovat</span></div><div id="preview"></div>';
   } else if (it.t === 'build') {
@@ -204,10 +252,11 @@ function renderItem() {
     body += '<p class="muted">Zaškrtni, do kterých tabulek atribut patří. Cizí klíč patří do obou propojených tabulek.</p><div class="scroll"><table class="matrix"><thead><tr><th>Atribut</th>' + it.tables.map(t => '<th>' + esc(t.n) + '</th>').join('') + '</tr></thead><tbody>' +
       it.attrs.map((a, ai) => '<tr><td>' + esc(a) + '</td>' + it.tables.map((t, ti) => '<td><label class="chk"><input type="checkbox" data-a="' + ai + '" data-t="' + ti + '"><span></span></label></td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   }
-  $('#main').innerHTML = '<section class="lesson"><div class="lbar"><button class="iconbtn" data-quit aria-label="Ukončit lekci">' + ICON.x + '</button><div class="pbar"><i style="width:' + (prog * 100) + '%"></i></div><span class="muted small">' + (L.exam ? (L.idx + 1) + '/' + L.total : esc(L.title)) + '</span></div><div class="qbox">' + body + '</div></section>' +
-    '<div class="check" id="check"><div class="check-in"><div id="fb"></div><div class="cbtns">' + '<button class="btn ghost" data-skip>' + (L.exam ? 'Přeskočit' : 'Nevím') + '</button>' + '<button class="btn primary" id="go" data-check>' + (L.exam ? 'Odeslat odpověď' : 'Zkontrolovat') + '</button></div></div></div>';
+  const introBtn = !L.exam && it.lesson.intro ? '<button class="linkbtn" data-introm>Výklad</button>' : '';
+  $('#main').innerHTML = '<section class="lesson"><div class="lbar"><button class="iconbtn" data-quit aria-label="Ukončit lekci">' + ICON.x + '</button><div class="pbar"><i style="width:' + (prog * 100) + '%"></i></div><span class="muted small">' + (L.exam ? (L.idx + 1) + '/' + L.total : esc(L.title)) + '</span>' + introBtn + '</div><div class="qbox">' + body + '<div id="hintbox"></div></div></section>' +
+    '<div class="check" id="check"><div class="check-in"><div id="fb"></div><div class="cbtns">' + (L.exam ? '<button class="btn ghost" data-skip>Přeskočit</button>' : '<button class="btn ghost" data-hint>Nápověda</button>') + '<button class="btn primary" id="go" data-check>' + (L.exam ? 'Odeslat odpověď' : 'Zkontrolovat') + '</button></div></div></div>';
   if (it.t === 'build') renderBuild();
-  const a = $('#ans'); if (a && matchMedia('(pointer:fine)').matches) a.focus();
+  const a = $('#ans') || $('.gapin'); if (a && matchMedia('(pointer:fine)').matches) a.focus();
   renderTop();
   window.scrollTo(0, 0);
 }
@@ -216,15 +265,41 @@ function renderBuild() {
   $('#bank').innerHTML = cur.tokens.map(t => '<button class="tok' + (cur.chosen.includes(t) ? ' used' : '') + '" data-pick="' + t.i + '" ' + (cur.chosen.includes(t) ? 'disabled' : '') + '>' + esc(t.w) + '</button>').join('');
 }
 function answerText() { const a = $('#ans'); return a ? a.value : ''; }
+const SYMS = ['*', '×', '∪', '∩', '\\', '÷', '<*', '*>', '!<*', '!*>', '∧', '∨', '¬', '{ }', '[ ]', '( )', "' '", '⟨ → ⟩'];
+function symBar() { return '<div class="sym">' + SYMS.map(s => '<button class="symb" data-sym="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>'; }
+function gapValues() { return [...document.querySelectorAll('.gapin')].map(i => i.value); }
+function showHint() {
+  const it = cur.it, max = HINT_STEPS[it.t] || 1;
+  if (cur.hint >= max) return check(true);
+  cur.hint++;
+  const h = hint(it, cur.hint);
+  if (h.hide) h.hide.forEach(i => { const b = document.querySelector('.opt[data-opt="' + i + '"]'); if (b) { b.disabled = true; b.classList.add('gone'); if (cur.sel === i) cur.sel = null; } });
+  $('#hintbox').insertAdjacentHTML('beforeend', '<div class="hint"><b>Nápověda ' + cur.hint + '/' + (max + 1) + ':</b> ' + esc(h.text) + (h.code ? '<pre>' + esc(h.code) + '</pre>' : '') + '</div>');
+  const hb = $('[data-hint]'); if (hb) hb.textContent = cur.hint >= max ? 'Ukázat řešení' : 'Další nápověda';
+}
 
 function evaluate(it) {
   // vrací { ok, html } – html = co ukázat jako správné řešení / rozdíl
   if (it.t === 'mc') { return { ok: cur.sel === it.a, sol: esc(it.o[it.a]) }; }
   if (it.t === 'fill') { return { ok: G.checkFill(answerText(), it.a), sol: esc(it.a[0].toUpperCase()) }; }
   if (it.t === 'txt') { const c = G.checkTxt(answerText(), it.checks); return { ok: c.ok, sol: '<pre>' + esc(it.sol) + '</pre>', note: c.ok ? '' : 'Chybí nebo nesedí ' + c.missing + ' z ' + c.total + ' částí řešení.' }; }
+  if (it.t === 'gap') {
+    const vals = gapValues(), c = checkGap(it.sol, vals);
+    document.querySelectorAll('.gapin').forEach((inp, i) => inp.classList.add(c.res[i] ? 'gok' : 'gbad'));
+    const bad = c.res.map((ok, i) => ok ? null : i).filter(i => i !== null);
+    const blanks = gapParts(it.sol).filter(p => p.blank);
+    const note = c.ok ? '' : bad.map(i => (vals[i].trim() ? '„' + vals[i].trim() + '“' : 'Prázdné políčko') + ' → správně „' + blanks[i].alts[0] + '“').join(', ');
+    return { ok: c.ok, sol: '<pre>' + esc(gapSolution(it.sol)) + '</pre>', note };
+  }
   if (it.t === 'build') {
     const s = cur.chosen.map(t => t.w).join(' ');
-    let ok = G.normTokens(s) === G.normTokens(it.sol);
+    let ok;
+    if (it.lang === 'ra') {
+      ok = s.replace(/\s+/g, '') === it.sol.replace(/\s+/g, '');
+      if (!ok) { try { ok = G.sameResult(RA.run(s, DB), RA.run(it.sol, DB), false); } catch (e) { } }
+      return { ok, sol: '<pre>' + esc(it.sol.replace(/ ([\])}]|,)/g, '$1').replace(/([\[({]) /g, '$1')) + '</pre>' };
+    }
+    ok = G.normTokens(s) === G.normTokens(it.sol);
     if (!ok && SQL) { try { ok = G.sameResult(runSQL(s), runSQL(it.sol), false); } catch (e) { } }
     return { ok, sol: '<pre>' + esc(it.sol) + ';</pre>' };
   }
@@ -238,27 +313,25 @@ function evaluate(it) {
   if (it.t === 'sql') {
     const exp = runSQL(it.sol, it.post);
     let got = null, err = null;
-    try { got = runSQL(answerText(), it.post); } catch (e) { err = czErr(e.message); }
+    let rawErr = null;
+    try { got = runSQL(answerText(), it.post); } catch (e) { err = czErr(e.message); rawErr = e.message; }
     const ok = !err && G.sameResult(got, exp, !!it.ord);
-    let note = err ? 'Chyba: ' + err : '';
-    if (!ok && !err && got && got.columns.length !== exp.columns.length) note = 'Výsledek má ' + got.columns.length + ' sloupců, očekáváno ' + exp.columns.length + '.';
-    else if (!ok && !err && got && got.values.length !== exp.values.length) note = 'Výsledek má ' + got.values.length + ' řádků, očekáváno ' + exp.values.length + '.';
-    else if (!ok && !err && it.ord) note = 'Zkontroluj i pořadí řádků (ORDER BY).';
-    return { ok, sol: '<pre>' + esc(it.sol) + '</pre>', note, cmp: ok ? '' : '<div class="cmp"><div><h4>Tvůj výsledek</h4>' + (got ? table(got, 12) : '<p class="muted">—</p>') + '</div><div><h4>Očekávaný výsledek</h4>' + table(exp, 12) + '</div></div>' };
+    const tips = ok ? [] : rawErr ? explainSQLError(rawErr, answerText()) : diagnoseSQL(it, answerText(), got, exp);
+    return { ok, sol: '<pre>' + esc(it.sol) + '</pre>', tips, cmp: ok ? '' : '<div class="cmp"><div><h4>Tvůj výsledek</h4>' + (got ? table(got, 12) : '<p class="muted">—</p>') + '</div><div><h4>Očekávaný výsledek</h4>' + table(exp, 12) + '</div></div>' };
   }
   if (it.t === 'ra') {
     const exp = RA.run(it.sol, DB);
     let got = null, err = null;
     try { got = RA.run(answerText(), DB); } catch (e) { err = e.message; }
     const ok = !err && G.sameResult(got, exp, false);
-    let note = err ? 'Chyba: ' + err : '';
-    if (!ok && !err && got.columns.length !== exp.columns.length) note = 'Výsledek má ' + got.columns.length + ' atributů, očekáváno ' + exp.columns.length + '.';
-    return { ok, sol: '<pre>' + esc(it.sol) + '</pre>', note, cmp: ok ? '' : '<div class="cmp"><div><h4>Tvůj výsledek</h4>' + (got ? table(got, 12) : '<p class="muted">—</p>') + '</div><div><h4>Očekávaný výsledek</h4>' + table(exp, 12) + '</div></div>' };
+    const tips = ok ? [] : err ? [err].concat(diagnoseRA(it, answerText(), null, null)).slice(0, 3) : diagnoseRA(it, answerText(), got, exp);
+    return { ok, sol: '<pre>' + esc(it.sol) + '</pre>', tips, cmp: ok ? '' : '<div class="cmp"><div><h4>Tvůj výsledek</h4>' + (got ? table(got, 12) : '<p class="muted">—</p>') + '</div><div><h4>Očekávaný výsledek</h4>' + table(exp, 12) + '</div></div>' };
   }
 }
 function hasAnswer(it) {
   if (it.t === 'mc') return cur.sel !== null;
   if (it.t === 'build') return cur.chosen.length > 0;
+  if (it.t === 'gap') return gapValues().some(v => v.trim());
   if (it.t === 'norm') return !!document.querySelector('.matrix input:checked');
   return answerText().trim().length > 0;
 }
@@ -270,9 +343,10 @@ function check(skip) {
   let r;
   try { r = skip ? Object.assign(evaluate(it), { ok: false, note: '', cmp: '' }) : evaluate(it); } catch (e) { r = { ok: false, sol: '', note: 'Chyba: ' + e.message }; }
   cur.state = 'feedback';
-  if (L.exam) { L.answers.push({ it, ok: r.ok, r, given: skip ? '' : it.t === 'mc' ? (cur.sel !== null ? it.o[cur.sel] : '') : it.t === 'build' ? cur.chosen.map(t => t.w).join(' ') : answerText() }); return next(); }
+  if (L.exam) { L.answers.push({ it, ok: r.ok, r, given: skip ? '' : it.t === 'mc' ? (cur.sel !== null ? it.o[cur.sel] : '') : it.t === 'build' ? cur.chosen.map(t => t.w).join(' ') : it.t === 'gap' ? gapValues().join(' | ') : answerText() }); return next(); }
   if (r.ok) {
     L.done++; S.ok[it.key] = 1; delete S.wrong[it.key];
+    if (cur.hint) L.firstWrong.add(it.key);
   } else {
     L.firstWrong.add(it.key); S.wrong[it.key] = 1; L.queue.push(it);
   }
@@ -281,11 +355,21 @@ function check(skip) {
   const ch = $('#check'); ch.classList.add(r.ok ? 'good' : 'bad');
   $('#fb').innerHTML = '<h3>' + (r.ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : skip ? 'Správné řešení' : 'Ne tak úplně') + '</h3>' +
     (r.note ? '<p class="note">' + esc(r.note) + '</p>' : '') +
+    (r.tips && r.tips.length && !skip ? '<ul class="tips">' + r.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') +
     (!r.ok || it.t === 'sql' || it.t === 'ra' || it.t === 'txt' ? '<div class="sol"><span>' + (r.ok ? 'Vzorové řešení' : 'Správně') + ':</span>' + r.sol + '</div>' : '') +
-    (r.cmp || '') + '<p class="ex">' + esc(it.ex || '') + '</p>' + (r.ok ? '' : '<p class="muted small">Úloha se ti ještě jednou vrátí na konci lekce.</p>');
+    (r.cmp || '') + '<p class="ex">' + esc(it.ex || '') + '</p>' + pairHTML(it) + (r.ok ? '' : '<p class="muted small">Úloha se ti ještě jednou vrátí na konci lekce.</p>');
   $('.cbtns').innerHTML = '<button class="btn ' + (r.ok ? 'ok' : 'no') + '" id="go" data-next>Pokračovat</button>';
   $('#go').focus();
   const pb = $('.pbar i'); if (pb) pb.style.width = (L.done / L.total * 100) + '%';
+}
+function pairHTML(it) {
+  if (it.t !== 'sql' && it.t !== 'ra') return '';
+  if (it.eq) {
+    const sq = it.t === 'sql' ? it.sol : it.eq, ra = it.t === 'ra' ? it.sol : it.eq;
+    return '<div class="pair small2"><div><span class="lang sqlc">SQL</span><pre>' + esc(sq) + '</pre></div><div><span class="lang rac">Relační algebra</span><pre>' + esc(ra) + '</pre></div></div>';
+  }
+  if (it.t === 'sql' && hasAggregate(it.sol)) return '<p class="muted small">V čisté relační algebře se tento dotaz zapsat nedá – agregace a GROUP BY v ní nejsou.</p>';
+  return '';
 }
 function next() {
   L.idx++;
@@ -317,7 +401,7 @@ function finishExam() {
     '<p class="muted">Orientační hodnocení: 90 % = 1, 75 % = 2, 60 % = 3. Chybné otázky najdeš v „Opakovat chyby“.</p>' +
     '<ol class="review">' + L.answers.map(a => '<li class="' + (a.ok ? 'ok' : 'no') + '"><p class="q2"><b>' + (a.ok ? 'Správně' : 'Špatně') + '</b> · ' + esc(a.it.q) + '</p>' +
       (a.it.t !== 'norm' ? '<p class="small muted">Tvoje odpověď:</p><pre>' + esc(a.given || '(bez odpovědi)') + '</pre>' : '') +
-      (a.ok ? '' : '<p class="small muted">Řešení:</p>' + a.r.sol + (a.r.note ? '<p class="note">' + esc(a.r.note) + '</p>' : '')) + '<p class="ex">' + esc(a.it.ex) + '</p></li>').join('') + '</ol>' +
+      (a.ok ? '' : '<p class="small muted">Řešení:</p>' + a.r.sol + (a.r.note ? '<p class="note">' + esc(a.r.note) + '</p>' : '') + (a.r.tips && a.r.tips.length && a.given ? '<ul class="tips">' + a.r.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '')) + '<p class="ex">' + esc(a.it.ex) + '</p></li>').join('') + '</ol>' +
     '<div class="actions center"><button class="btn ghost big" data-exam>Další varianta</button><button class="btn primary big" data-home>Domů</button></div></section>';
   L = null;
 }
@@ -328,7 +412,7 @@ function renderSand() {
   view = 'sand'; renderTop();
   $('#main').innerHTML = '<section class="band sand"><div class="lbar"><button class="iconbtn" data-home aria-label="Zpět">' + ICON.x + '</button><h1>Pískoviště</h1></div>' +
     '<div class="seg"><button class="' + (sandMode === 'sql' ? 'on' : '') + '" data-mode="sql">SQL</button><button class="' + (sandMode === 'ra' ? 'on' : '') + '" data-mode="ra">Relační algebra</button></div>' +
-    (sandMode === 'ra' ? '<div class="sym">' + ['*', '×', '∪', '∩', '\\', '÷', '<*', '*>', '!<*', '!*>', '∧', '∨', '¬', '{ }', '[ ]', '( )', "' '", '⟨ → ⟩'].map(s => '<button class="symb" data-sym="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' : '') +
+    (sandMode === 'ra' ? symBar() : '') +
     '<textarea id="ans" class="code" rows="6" spellcheck="false" placeholder="' + (sandMode === 'sql' ? 'SELECT * FROM PSI;' : '{PSI * KLECE}[Jmeno, TypKlece]') + '"></textarea>' +
     '<div class="runrow"><button class="btn primary" data-sandrun>Spustit</button>' + (sandMode === 'sql' ? '<button class="btn ghost" data-sandreset>Obnovit data</button><span class="muted small">Změny (INSERT, CREATE…) se tu drží, dokud data neobnovíš.</span>' : '') + '</div><div id="preview"></div>' +
     '<h3>Tabulky</h3>' + schemaBox(Object.keys(DB)) + '</section>';
@@ -358,8 +442,10 @@ function renderCheat() {
 }
 
 // ---------- události ----------
+let lastField = null;
+document.addEventListener('focusin', e => { if (e.target.matches('#ans, .gapin')) lastField = e.target; });
 function insertSym(sym) {
-  const a = $('#ans'); if (!a) return;
+  const a = (lastField && document.contains(lastField)) ? lastField : ($('#ans') || $('.gapin')); if (!a) return;
   const parts = { '{ }': ['{', '}'], '[ ]': ['[', ']'], '( )': ['(', ')'], "' '": ["'", "'"], '⟨ → ⟩': ['⟨', ' → ⟩'] }[sym];
   const s = a.selectionStart, e = a.selectionEnd, v = a.value;
   if (parts) { a.value = v.slice(0, s) + parts[0] + v.slice(s, e) + parts[1] + v.slice(e); a.selectionStart = a.selectionEnd = s + parts[0].length + (e - s); }
@@ -369,8 +455,11 @@ function insertSym(sym) {
 document.addEventListener('click', e => {
   const t = e.target.closest('button, [data-go]'); if (!t) return;
   const d = t.dataset;
-  if (d.go) { const st = Object.values(SECTIONS).flatMap(s => s.lessons.map((l, i) => ({ s, i, l }))).find(x => x.l.id === d.go); if (st && !lessonState(st.s, st.i).unlocked) { showLocked(st); return; } startLesson(d.go); }
-  else if (d.force !== undefined) startLesson(d.force);
+  if (d.start) { startLesson(d.start); return; }
+  if (d.hint !== undefined) { showHint(); return; }
+  if (d.introm !== undefined) { showIntroModal(); return; }
+  if (d.go) { const st = Object.values(SECTIONS).flatMap(s => s.lessons.map((l, i) => ({ s, i, l }))).find(x => x.l.id === d.go); if (st && !lessonState(st.s, st.i).unlocked) { showLocked(st); return; } showIntro(d.go); }
+  else if (d.force !== undefined) showIntro(d.force);
   else if (d.exam !== undefined) startExam();
   else if (d.wrong !== undefined) startWrong();
   else if (d.sand !== undefined) renderSand();
