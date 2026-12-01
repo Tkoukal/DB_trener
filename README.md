@@ -2,7 +2,8 @@
 
 Trenažér na písemku z databází ve stylu Duolinga: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**.
 
-- 22 lekcí, 295 úloh od úplných základů po expertní dotazy
+- 22 lekcí, 296 úloh od úplných základů po expertní dotazy
+- vše nad jednou velkou databází nemocnice (oddělení, lékaři, pacienti, pojišťovny, pokoje, hospitalizace, vyšetření, léky, předpisy)
 - před každou lekcí krátký výklad s ukázkou dotazu a živým výsledkem
 - postupná obtížnost: výběr a doplňování → skládání z dílků → psaní celých dotazů
 - nápověda ve třech krocích (postrčení → kostra řešení → řešení) a vysvětlení, co je v odpovědi špatně
@@ -32,7 +33,7 @@ npm run build    # produkční build do dist/
 
 | Soubor | Obsah |
 | --- | --- |
-| `src/data.js` | ukázková data tabulek a všechny lekce/úlohy |
+| `src/data.js` | databáze nemocnice a všechny lekce/úlohy |
 | `src/ra.js` | parser a vyhodnocovač relační algebry |
 | `src/grade.js` | vyhodnocování odpovědí (porovnání výsledků, převod Oracle zápisu) |
 | `src/content.js` | výklad před lekcemi, lekce od nuly, snadné úlohy a SQL ↔ RA dvojice |
@@ -44,8 +45,8 @@ npm run build    # produkční build do dist/
 V `src/data.js` přidej do pole `items` některé lekce třeba:
 
 ```js
-sql('Vypiš psy rasy labrador.', PK, "SELECT * FROM PSI WHERE Rasa = 'labrador';", 'Vysvětlení.'),
-ra('Vypiš psy rasy labrador.', PK, "PSI(Rasa = 'labrador')", 'Vysvětlení.'),
+sql('Vypiš kardiology.', OL, "SELECT * FROM LEKAR WHERE Specializace = 'kardiolog';", 'Vysvětlení.', { eq: "LEKAR(Specializace = 'kardiolog')" }),
+ra('Vyber kardiology.', OL, "LEKAR(Specializace = 'kardiolog')", 'Vysvětlení.'),
 mc('Otázka?', ['správně', 'špatně', 'špatně'], 0, 'Vysvětlení.'),
 ```
 

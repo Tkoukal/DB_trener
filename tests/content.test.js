@@ -69,15 +69,15 @@ describe('výuka', () => {
     }
   });
   it('kostra řešení skryje sloupce a hodnoty', () => {
-    expect(skeleton("SELECT Jmeno FROM PSI WHERE Rasa = 'NO';")).toBe("SELECT … FROM PSI WHERE … = '…';");
-    expect(skeleton("PSI(Rasa = 'NO')[Jmeno]", 'ra')).toBe("PSI(… = '…')[…]");
+    expect(skeleton("SELECT Jmeno FROM LEKAR WHERE Specializace = 'chirurg';")).toBe("SELECT … FROM LEKAR WHERE … = '…';");
+    expect(skeleton("LEKAR(Specializace = 'chirurg')[Jmeno]", 'ra')).toBe("LEKAR(… = '…')[…]");
   });
   it('vysvětlení chyb', () => {
-    const it0 = { sol: 'SELECT TypKlece, COUNT(*) FROM KLECE GROUP BY TypKlece;' };
-    expect(diagnoseSQL(it0, 'SELECT TypKlece, SUM(Kapacita) FROM KLECE', null, null).join(' ')).toMatch(/COUNT/);
-    expect(diagnoseSQL(it0, 'SELECT TypKlece, COUNT(*) FROM KLECE', null, null).join(' ')).toMatch(/GROUP BY/);
-    const it1 = { sol: "SELECT * FROM KLECE WHERE TypKlece = 'zastřešená';" };
-    expect(diagnoseSQL(it1, "SELECT * FROM KLECE WHERE TypKlece = 'zastresena'", null, null).join(' ')).toMatch(/zastřešená/);
+    const it0 = { sol: 'SELECT TypPokoje, COUNT(*) FROM POKOJ GROUP BY TypPokoje;' };
+    expect(diagnoseSQL(it0, 'SELECT TypPokoje, SUM(Luzka) FROM POKOJ', null, null).join(' ')).toMatch(/COUNT/);
+    expect(diagnoseSQL(it0, 'SELECT TypPokoje, COUNT(*) FROM POKOJ', null, null).join(' ')).toMatch(/GROUP BY/);
+    const it1 = { sol: "SELECT * FROM PACIENT WHERE Mesto = 'Plzeň';" };
+    expect(diagnoseSQL(it1, "SELECT * FROM PACIENT WHERE Mesto = 'Plzen'", null, null).join(' ')).toMatch(/Plzeň/);
     expect(explainSQLError('misuse of aggregate: COUNT()', 'x').join(' ')).toMatch(/HAVING/);
   });
 });
@@ -85,20 +85,23 @@ describe('výuka', () => {
 describe('relační algebra', () => {
   const ok = (e, rows) => expect(RA.run(e, DB).values.length).toBe(rows);
   it('selekce, projekce, spojení', () => {
-    ok("PSI(Rasa = 'NO')[Jmeno]", 3);
-    ok('{PSI * KLECE}[Jmeno, TypKlece]', 7);
-    ok('STUDENT[Cind = Cind]ZKOUSKA', 20);
-    ok('purchase_order(vendor_id = vendor_id)vendor', 8);
+    ok("LEKAR(Specializace = 'chirurg')[Jmeno]", 3);
+    ok('{LEKAR * ODDELENI}[Jmeno, NazevOdd]', 17);
+    ok('PACIENT[RodneCislo = RodneCislo]HOSPITALIZACE', 30);
+    ok('ODDELENI(Primar = CisloLekare)LEKAR', 8);
+    ok('HOSPITALIZACE * PACIENT * LEKAR', 0);
   });
   it('množiny, antispojení, dělení', () => {
-    ok('KLECE[CisloKlece] \\ PSI[CisloKlece]', 2);
-    ok('material !<* po_item', 2);
-    ok('ZKOUSKA[Cind, Kod] ÷ PREDMET[Kod]', 2);
+    ok('POKOJ[CisloPokoje] \\ HOSPITALIZACE[CisloPokoje]', 5);
+    ok('LEK !<* PREDPIS', 2);
+    ok('PACIENT !<* HOSPITALIZACE', 5);
+    ok('VYSETRENI[RodneCislo, TypVys] ÷ VYSETRENI[TypVys]', 1);
+    ok('POJISTOVNA × ODDELENI', 45);
   });
   it('srozumitelné chyby', () => {
-    expect(() => RA.run('KLECE[Kapacita > 5]', DB)).toThrow(/kulaté závorky/);
+    expect(() => RA.run('POKOJ[Luzka > 5]', DB)).toThrow(/kulaté závorky/);
     expect(() => RA.run('XYZ', DB)).toThrow(/neexistuje/);
-    expect(() => RA.run('PSI[Jmeno] ∪ KLECE', DB)).toThrow(/stejný počet/);
+    expect(() => RA.run('LEKAR[Jmeno] ∪ POKOJ', DB)).toThrow(/stejný počet/);
   });
 });
 
