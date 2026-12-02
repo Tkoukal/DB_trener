@@ -117,3 +117,17 @@ describe('vyhodnocení odpovědí', () => {
     expect(G.checkFill('integrované zpracování dat', ['integrovan'])).toBe(true);
   });
 });
+
+import { encodeProgress, decodeProgress } from '../src/backup.js';
+describe('záloha pokroku', () => {
+  it('kód se dá načíst zpět', () => {
+    const S = { xp: 340, streak: 3, last: '2026-12-01', day: '2026-12-01', dayXp: 20, lessons: { sql0: { done: 2, best: 90 }, sql1: { done: 1 } }, ok: { 'sql1:0': 1, 'sql1:11': 1, 'ra2:3': 1 }, wrong: { 'sql4:7': 1 }, exams: [{ d: '2026-11-30', pct: 75 }] };
+    const code = encodeProgress(S);
+    expect(code.startsWith('DBT1-')).toBe(true);
+    expect(decodeProgress(' ' + code.slice(0, 20) + '\n' + code.slice(20))).toEqual(S);
+  });
+  it('špatný kód vysvětlí chybu', () => {
+    expect(() => decodeProgress('ahoj')).toThrow(/DBT1-/);
+    expect(() => decodeProgress('DBT1-xyz')).toThrow(/poškozený/);
+  });
+});

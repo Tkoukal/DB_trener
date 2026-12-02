@@ -12,6 +12,7 @@ Trenažér na písemku z databází ve stylu Duolinga: **SQL**, **relační alge
 - okamžitá zpětná vazba: tvůj výsledek vedle očekávaného
 - zkouškový simulátor (8 otázek, známka), opakování chyb, pískoviště, tahák
 - XP, denní cíl a série dní; postup se ukládá v prohlížeči
+- záloha pokroku jako kód ke zkopírování a přeskočení na libovolnou lekci (hodí se na PC, kde se mažou data prohlížeče)
 - instalovatelná aplikace (PWA) – funguje na mobilu i PC a i offline
 
 ## Instalace do mobilu / PC

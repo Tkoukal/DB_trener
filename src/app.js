@@ -2,6 +2,7 @@ import initSqlJs from 'sql.js/dist/sql-wasm.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { DB, SECTIONS, LEVELS } from './content.js';
 import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate } from './coach.js';
+import { encodeProgress, decodeProgress } from './backup.js';
 import { GRADE as G } from './grade.js';
 import { RA } from './ra.js';
 import '@fontsource/space-grotesk/500.css';
@@ -121,7 +122,7 @@ function renderHome() {
     '<p class="lead">SQL, relační algebra, normalizace a teorie. Začni úplně od nuly: každá lekce má krátký výklad s ukázkou, pak výběr, doplňování a skládání dílků, a teprve potom psaní celých dotazů. Úlohy vychází ze zkouškových variant, zápočtu 2022 a kuchařky relační algebry.</p>' +
     '<div class="lvbar"><div><b>' + esc(lv.name) + '</b><span>' + (lv.to ? S.xp + ' / ' + lv.to + ' XP do další úrovně' : 'Nejvyšší úroveň') + '</span></div><i style="width:' + pct + '%"></i></div>' +
     '<div class="actions">' + (nl ? '<button class="btn primary big" data-go="' + nl.id + '">' + (finished ? 'Pokračovat' : 'Začít') + ': ' + esc(nl.name) + '</button>' : '<button class="btn primary big" data-exam>Zkouškový simulátor</button>') + '</div>' +
-    '<p class="muted small">Hotovo ' + finished + ' z ' + total + ' lekcí. Postup se ukládá v tomto prohlížeči.</p></div>' +
+    '<p class="muted small">Hotovo ' + finished + ' z ' + total + ' lekcí. Postup se ukládá v tomto prohlížeči.</p><p class="small backupline"><button class="linkbtn" data-backup>Záloha pokroku (kód)</button> · <button class="linkbtn" data-jump>Přeskočit na lekci</button></p></div>' +
     '<div class="cards">' +
     '<button class="card c-exam" data-exam><b>Zkouškový simulátor</b><span>8 otázek jako na písemce, bez nápověd, se známkou na konci.</span></button>' +
     '<button class="card c-wrong" data-wrong ' + (wrongN ? '' : 'disabled') + '><b>Opakovat chyby' + (wrongN ? ' (' + wrongN + ')' : '') + '</b><span>' + (wrongN ? 'Úlohy, ve kterých ses spletl.' : 'Zatím žádné chyby k opakování.') + '</span></button>' +
@@ -484,10 +485,55 @@ document.addEventListener('click', e => {
   else if (d.reset !== undefined) showReset();
   else if (d.doreset !== undefined) { S = { xp: 0, streak: 0, last: null, day: null, dayXp: 0, lessons: {}, wrong: {}, ok: {}, exams: [] }; save(); $('#modal').hidden = true; renderHome(); }
   else if (d.close !== undefined) $('#modal').hidden = true;
+  else if (d.backup !== undefined) showBackup();
+  else if (d.jump !== undefined) showSkip();
+  else if (d.skipto) skipTo(d.skipto);
+  else if (d.copycode !== undefined) copyCode();
+  else if (d.loadcode !== undefined) loadCode();
 });
 function modal(html) { const m = $('#modal'); m.innerHTML = '<div class="mbox" role="dialog" aria-modal="true">' + html + '</div>'; m.hidden = false; const b = m.querySelector('button'); if (b) b.focus(); }
-function showLocked(x) { modal('<h3>' + esc(x.l.name) + ' je zatím zamčená</h3><p>Odemkne se po dokončení předchozí lekce. Pokud látku už znáš, můžeš ji spustit hned.</p><div class="actions"><button class="btn primary" data-force="' + x.l.id + '">Přesto spustit</button><button class="btn ghost" data-close>Zpět</button></div>'); $('#modal').hidden = false; }
+function showLocked(x) { modal('<h3>' + esc(x.l.name) + ' je zatím zamčená</h3><p>Odemkne se po dokončení předchozí lekce. Pokud látku už znáš, můžeš ji spustit hned, nebo sem přeskočit – předchozí lekce se označí jako hotové.</p><div class="actions"><button class="btn primary" data-skipto="' + x.l.id + '">Přeskočit sem</button><button class="btn ghost" data-force="' + x.l.id + '">Jen spustit</button><button class="btn ghost" data-close>Zpět</button></div>'); $('#modal').hidden = false; }
 document.addEventListener('click', e => { if (e.target.dataset && e.target.dataset.force) $('#modal').hidden = true; }, true);
+// ---------- přeskočení lekcí a záloha pokroku ----------
+function skipTo(id) {
+  for (const s of SECTIONS) {
+    const i = s.lessons.findIndex(l => l.id === id);
+    if (i < 0) continue;
+    for (let k = 0; k < i; k++) { const lid = s.lessons[k].id, st = S.lessons[lid] || { done: 0 }; if (!st.done) st.done = 1; S.lessons[lid] = st; }
+    save(); $('#modal').hidden = true; renderHome();
+    const n = document.querySelector('.node[data-go="' + id + '"]'); if (n) n.scrollIntoView({ block: 'center' });
+    return;
+  }
+}
+function showSkip() {
+  let h = '<h3>Přeskočit na lekci</h3><p>Vyber lekci, kde jsi skončil. Všechny lekce před ní v téže části se označí jako hotové a odemknou se.</p><div class="skiplist">';
+  for (const s of SECTIONS) {
+    h += '<h4>' + esc(s.name) + '</h4>';
+    s.lessons.forEach((l, i) => { const st = S.lessons[l.id] || {}; h += '<button class="skipbtn' + (st.done ? ' done' : '') + '" data-skipto="' + l.id + '">' + (i + 1) + '. ' + esc(l.name) + (st.done ? ' ✓' : '') + '</button>'; });
+  }
+  modal(h + '</div><div class="actions"><button class="btn ghost" data-close>Zavřít</button></div>');
+}
+function showBackup() {
+  const code = encodeProgress(S);
+  modal('<h3>Záloha pokroku</h3><p>Když se ti v prohlížeči mažou data, zkopíruj si tenhle kód (třeba do poznámek nebo do e-mailu sobě). Příště ho vložíš dolů a pokračuješ, kde jsi skončil.</p>' +
+    '<textarea id="bcode" class="code" rows="4" readonly spellcheck="false">' + esc(code) + '</textarea>' +
+    '<div class="actions"><button class="btn primary" data-copycode>Kopírovat kód</button></div><p id="bmsg" class="muted small" aria-live="polite"></p>' +
+    '<h4>Načíst ze zálohy</h4><textarea id="bin" class="code" rows="3" spellcheck="false" autocapitalize="off" placeholder="Sem vlož kód DBT1-…"></textarea>' +
+    '<div class="actions"><button class="btn" data-loadcode>Načíst pokrok</button><button class="btn ghost" data-close>Zavřít</button></div><p id="berr" class="small" aria-live="polite"></p>');
+}
+function copyCode() {
+  const t = $('#bcode'), done = () => { $('#bmsg').textContent = 'Zkopírováno. Ulož si ho někam mimo tento prohlížeč.'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, () => { t.select(); document.execCommand('copy'); done(); });
+  else { t.select(); document.execCommand('copy'); done(); }
+}
+function loadCode() {
+  try {
+    const p = decodeProgress($('#bin').value);
+    S = Object.assign({ xp: 0, streak: 0, last: null, day: null, dayXp: 0, lessons: {}, wrong: {}, ok: {}, exams: [] }, p);
+    save(); $('#modal').hidden = true; renderHome();
+    modal('<h3>Pokrok načten</h3><p>Hotových lekcí: ' + Object.values(S.lessons).filter(x => x.done).length + ', XP: ' + S.xp + '.</p><div class="actions"><button class="btn primary" data-close>Pokračovat</button></div>');
+  } catch (e) { $('#berr').textContent = e.message; $('#berr').style.color = 'var(--bad)'; }
+}
 function showReset() { modal('<h3>Smazat celý postup?</h3><p>Přijdeš o XP, sérii i dokončené lekce v tomto prohlížeči.</p><div class="actions"><button class="btn no" data-doreset>Smazat</button><button class="btn ghost" data-close>Zrušit</button></div>'); }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').hidden = true; });
 document.addEventListener('keydown', e => {
