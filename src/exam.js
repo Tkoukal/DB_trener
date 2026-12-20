@@ -76,7 +76,7 @@ export const THEORY = [
   { term: 'Primární klíč', oral: 1,
     def: 'Primární klíč (PK) je atribut nebo minimální skupina atributů, jejichž hodnota jednoznačně identifikuje každý záznam v tabulce. Nesmí být NULL a nesmí se opakovat.',
     more: ['Kandidátní klíč = každá minimální jednoznačná kombinace atributů; jeden z nich vybereme jako primární, ostatní jsou alternativní.', 'Složený klíč = PK z více sloupců, např. POLOZKA_OBJEDNAVKY(id_objednavka, id_produkt).', 'Přirozený klíč (rodné číslo, ISBN) vs. umělý/náhradní klíč (id, SERIAL, sekvence).', 'Entitní integrita = PK je jedinečný a není NULL; SŘBD to hlídá automaticky.', 'SQL: id INTEGER PRIMARY KEY nebo PRIMARY KEY (a, b). Nad PK se automaticky vytvoří index.'],
-    ask: [['Proč raději umělý klíč než rodné číslo?', 'Přirozená hodnota se může změnit nebo nemusí existovat (cizinec bez RČ), je dlouhá a je to osobní údaj. Umělé id je krátké a neměnné.'], ['Může mít tabulka dva primární klíče?', 'Ne. Může mít jeden PK (i složený) a další unikátní kandidátní klíče (UNIQUE).'], ['Co je superklíč?', 'Libovolná množina atributů, která identifikuje řádek – i neminimální. Klíč je minimální superklíč.']] },
+    ask: [['Jaké znáš druhy klíčů?', 'Superklíč, kandidátní, primární, alternativní (unikátní), cizí, složený, přirozený a umělý (náhradní).'], ['Proč raději umělý klíč než rodné číslo?', 'Přirozená hodnota se může změnit nebo nemusí existovat (cizinec bez RČ), je dlouhá a je to osobní údaj. Umělé id je krátké a neměnné.'], ['Může mít tabulka dva primární klíče?', 'Ne. Může mít jeden PK (i složený) a další unikátní kandidátní klíče (UNIQUE).'], ['Co je superklíč?', 'Libovolná množina atributů, která identifikuje řádek – i neminimální. Klíč je minimální superklíč.']] },
   { term: 'Cizí klíč', oral: 1,
     def: 'Cizí klíč (FK) je atribut tabulky, jehož hodnoty odkazují na primární (nebo unikátní) klíč jiné (nebo téže) tabulky. Tím realizuje vztah mezi tabulkami.',
     more: ['Příklad: OBJEDNAVKA.id_zakaznik odkazuje na ZAKAZNIK.id_zakaznik.', 'Referenční integrita: hodnota FK musí existovat v odkazované tabulce, nebo být NULL.', 'Co při smazání/změně nadřízeného záznamu: RESTRICT / NO ACTION (zakázat), CASCADE (smazat i podřízené), SET NULL, SET DEFAULT.', 'Cizí klíč se dává na stranu „N“ vztahu 1:N. U M:N jsou oba FK ve vazební tabulce.', 'SQL: FOREIGN KEY (id_zakaznik) REFERENCES zakaznik(id_zakaznik) ON DELETE CASCADE.'],
@@ -92,7 +92,7 @@ export const THEORY = [
   { term: 'ACID', oral: 1,
     def: 'ACID jsou čtyři vlastnosti, které musí splňovat transakce: Atomicity, Consistency, Isolation, Durability.',
     more: ['A – Atomicita (nedělitelnost): provede se vše, nebo nic.', 'C – Konzistence: transakce převede DB z jednoho konzistentního stavu do jiného; dodrží všechna integritní omezení.', 'I – Izolovanost: souběžné transakce se navzájem neovlivňují, výsledek je jako by běžely postupně. Úrovně: READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE.', 'D – Trvanlivost (durabilita): po COMMIT změny přetrvají i výpadek systému (zapsáno v logu).', 'Na příkladu převodu peněz umět ukázat každou vlastnost.'],
-    ask: [['Která úroveň izolace je výchozí v PostgreSQL?', 'READ COMMITTED.'], ['Jak SŘBD zajišťuje atomicitu a trvanlivost?', 'Transakčním logem (write-ahead log): podle něj lze nedokončené změny vrátit a potvrzené obnovit.'], ['Jak se zajišťuje izolace?', 'Zamykáním (sdílené a výlučné zámky, dvoufázové zamykání) nebo multiverzováním (MVCC) – PostgreSQL používá MVCC.']] },
+    ask: [['Která úroveň izolace je výchozí v PostgreSQL?', 'READ COMMITTED.'], ['Jak SŘBD zajišťuje atomicitu a trvanlivost?', 'Transakčním logem (write-ahead log): podle něj lze nedokončené změny vrátit a potvrzené obnovit.'], ['Vysvětli ACID na převodu peněz.', 'A: odečtení i přičtení proběhne obojí, nebo nic. C: součet peněz na účtech se nezmění a zůstatek nesmí být záporný. I: jiná transakce nevidí stav mezi odečtením a přičtením. D: po potvrzení převod přežije pád serveru.'], ['Jak se zajišťuje izolace?', 'Zamykáním (sdílené a výlučné zámky, dvoufázové zamykání) nebo multiverzováním (MVCC) – PostgreSQL používá MVCC.']] },
   { term: 'Entita a atribut',
     def: 'Entita je objekt reálného světa, o kterém chceme uchovávat data (zákazník, produkt). Atribut je její vlastnost (jméno, cena). V databázi z entity vznikne tabulka, z atributů sloupce.',
     more: ['Entitní typ (třída) vs. výskyt entity (konkrétní zákazník Jan Novák).', 'Atributy: jednoduché/složené (adresa), jednohodnotové/vícehodnotové (telefony), odvozené (věk z data narození).', 'Identifikátor entity se stane primárním klíčem.'],
@@ -104,7 +104,7 @@ export const THEORY = [
   { term: 'Normalizace',
     def: 'Normalizace je postup, kterým rozložíme tabulky tak, aby neobsahovaly zbytečnou redundanci a nevznikaly anomálie při vkládání, změně a mazání.',
     more: ['1NF – atributy jsou atomické (žádné seznamy v buňce).', '2NF – 1NF + každý neklíčový atribut závisí na celém klíči (ne jen na části složeného).', '3NF – 2NF + žádné tranzitivní závislosti (neklíčový atribut nezávisí na jiném neklíčovém).', 'BCNF – každý determinant je kandidátní klíč.', 'Anomálie: vložení (nelze vložit nakladatelství bez knihy), aktualizace (změna na více místech), smazání (smažu poslední knihu → zmizí nakladatelství).'],
-    ask: [['Co je funkční závislost?', 'A → B: hodnota A jednoznačně určuje hodnotu B (id_produkt → cena).'], ['Je denormalizace někdy správná?', 'Ano, kvůli výkonu (datové sklady, reporty), za cenu redundance.']] },
+    ask: [['Ukaž porušení 2NF.', 'POLOZKA(id_objednavka, id_produkt, pocet, nazev_produktu): nazev_produktu závisí jen na id_produkt, tedy na části klíče → vyčlenit do PRODUKT.'], ['Ukaž porušení 3NF.', 'ZAMESTNANEC(id, jmeno, id_oddeleni, nazev_oddeleni): nazev_oddeleni závisí na id_oddeleni, ne přímo na klíči → tranzitivní závislost.'], ['Co je funkční závislost?', 'A → B: hodnota A jednoznačně určuje hodnotu B (id_produkt → cena).'], ['Je denormalizace někdy správná?', 'Ano, kvůli výkonu (datové sklady, reporty), za cenu redundance.']] },
   { term: 'SQL a skupiny příkazů',
     def: 'SQL (Structured Query Language) je standardní neprocedurální jazyk relačních databází. Příkazy se dělí do skupin DDL, DML, DCL a TCL.',
     more: ['DDL (definice dat): CREATE, ALTER, DROP, TRUNCATE.', 'DML (manipulace s daty): SELECT, INSERT, UPDATE, DELETE (někdy se SELECT vyčleňuje jako DQL).', 'DCL (řízení přístupu): GRANT, REVOKE.', 'TCL (řízení transakcí): COMMIT, ROLLBACK, SAVEPOINT, SET TRANSACTION.', 'Neprocedurální = říkám CO chci, ne JAK to najít; o postupu rozhoduje optimalizátor.'],
@@ -112,11 +112,11 @@ export const THEORY = [
   { term: 'Pohled (VIEW)',
     def: 'Pohled je uložený dotaz, který se chová jako virtuální tabulka – data nemá, počítá je při každém použití.',
     more: ['Použití: zjednodušení složitých dotazů, bezpečnost (uživatel vidí jen některé sloupce), logická nezávislost dat.', 'Jednoduchý pohled (1 tabulka) bývá aktualizovatelný, komplexní (více tabulek, agregace) obvykle ne.', 'Materializovaný pohled výsledek fyzicky ukládá a obnovuje (REFRESH).'],
-    ask: [['Lze do pohledu vkládat?', 'Do jednoduchého ano (pokud obsahuje všechny povinné sloupce), do komplexního obecně ne.']] },
+    ask: [['Kdy se pohledu raději vyhnout?', 'Když se vrství pohledy na pohledech a dotaz je pak pomalý a nepřehledný, nebo když potřebuješ do dat zapisovat přes komplexní pohled.'], ['Lze do pohledu vkládat?', 'Do jednoduchého ano (pokud obsahuje všechny povinné sloupce), do komplexního obecně ne.']] },
   { term: 'Index',
     def: 'Index je pomocná datová struktura (nejčastěji B-strom), která zrychluje vyhledávání řádků podle hodnot sloupce, podobně jako rejstřík v knize.',
     more: ['Zrychlí SELECT s WHERE, JOIN a ORDER BY, ale zpomalí INSERT/UPDATE/DELETE a zabírá místo.', 'Nad PK a UNIQUE se vytváří automaticky.', 'CREATE INDEX idx_prijmeni ON zakaznik(prijmeni);'],
-    ask: [['Proč neindexovat všechno?', 'Každá změna dat musí aktualizovat i všechny indexy, a indexy zabírají místo.']] },
+    ask: [['Jaké znáš typy indexů?', 'B-strom (obecný, i rozsahy a řazení), hash (jen rovnost), bitmapový (málo různých hodnot), shlukovaný (clustered – podle něj jsou řádky fyzicky seřazené), unikátní, složený z více sloupců.'], ['Proč neindexovat všechno?', 'Každá změna dat musí aktualizovat i všechny indexy, a indexy zabírají místo.']] },
   { term: 'Relační algebra',
     def: 'Relační algebra je formální jazyk nad relacemi: každá operace vezme relace a vrátí novou relaci. Je teoretickým základem SQL.',
     more: ['Selekce R(podmínka) = WHERE, projekce R[a, b] = SELECT a, b, přirozené spojení R * S = JOIN přes stejně pojmenované sloupce.', 'Množinové operace ∪, ∩, \\ (rozdíl), kartézský součin ×, dělení ÷ („pro všechny“).', 'Výsledek nemá duplicity a nemá pořadí. Agregace ani řazení v čisté RA nejsou.', 'Jazyk je relačně úplný, když umí vyjádřit všechny operace relační algebry (SQL to umí).'],
@@ -124,7 +124,47 @@ export const THEORY = [
   { term: 'Konceptuální, logický a fyzický model',
     def: 'Návrh databáze jde ve třech úrovních: konceptuální model (entity, atributy, vztahy – ER diagram), logický model (tabulky, klíče pro konkrétní typ DB) a fyzický model (datové typy, indexy, uložení v konkrétním SŘBD).',
     more: ['Konceptuální schéma nezávisí na technologii – na zkoušce se kreslí v klikacím nástroji jako v projektu.', 'Z M:N vztahu vznikne v logickém modelu vazební tabulka.', 'ANSI/SPARC architektura: externí (pohledy uživatelů), konceptuální, interní (fyzické uložení) úroveň.'],
-    ask: [['Co popisuje interní schéma?', 'Fyzické uložení dat – soubory, stránky, indexy.']] }
+    ask: [['Co popisuje interní schéma?', 'Fyzické uložení dat – soubory, stránky, indexy.']] },
+  { term: 'Souběh transakcí a zamykání',
+    def: 'Když běží víc transakcí najednou, SŘBD musí zajistit, aby výsledek byl stejný, jako kdyby běžely jedna po druhé (serializovatelnost). Používá k tomu zámky nebo multiverze (MVCC).',
+    more: ['Problémy souběhu: ztracená aktualizace, špinavé čtení (dirty read), neopakovatelné čtení, fantomové řádky.', 'Sdílený zámek (S, pro čtení) mohou mít víc transakcí najednou; výlučný zámek (X, pro zápis) má jen jedna.', 'Dvoufázové zamykání (2PL): transakce nejdřív zámky jen získává, pak jen uvolňuje – zaručí serializovatelnost.', 'Úrovně izolace podle SQL: READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE – čím vyšší, tím méně anomálií, ale méně souběhu.', 'Uváznutí (deadlock) SŘBD detekuje grafem čekání a jednu transakci zruší (rollback).'],
+    ask: [['Co je sériový a serializovatelný rozvrh?', 'Sériový: transakce běží jedna po druhé. Serializovatelný: běží proložené, ale výsledek je stejný jako u nějakého sériového.'], ['Jaký je rozdíl mezi sdíleným a výlučným zámkem?', 'Sdílený (čtení) může držet víc transakcí, výlučný (zápis) jen jedna a nikdo jiný mezitím nečte ani nepíše.'], ['Co je neopakovatelné čtení a fantom?', 'Neopakovatelné čtení: stejný řádek přečtu dvakrát a podruhé má jinou hodnotu. Fantom: stejný dotaz vrátí podruhé nové řádky.']] },
+  { term: 'Druhy spojení (JOIN)',
+    def: 'Spojení kombinuje řádky dvou tabulek podle podmínky, typicky rovnosti cizího a primárního klíče.',
+    more: ['INNER JOIN – jen řádky, které mají protějšek v obou tabulkách.', 'LEFT / RIGHT OUTER JOIN – navíc všechny řádky levé (pravé) tabulky; chybějící protějšek doplní NULL.', 'FULL OUTER JOIN – všechny řádky z obou stran.', 'CROSS JOIN = kartézský součin (každý s každým). NATURAL JOIN spojuje přes stejně pojmenované sloupce.', 'Self-join: tabulka spojená sama se sebou (zaměstnanec a jeho vedoucí).'],
+    ask: [['Jak najdeš zákazníky bez objednávky pomocí JOIN?', 'LEFT JOIN objednavka … WHERE objednavka.id_objednavka IS NULL.'], ['Jaký je rozdíl mezi IN a EXISTS?', 'IN porovná hodnotu se seznamem z poddotazu, EXISTS jen testuje, zda poddotaz vrátí aspoň jeden řádek (často korelovaný). Pozor: NOT IN s NULL v poddotazu nevrátí nic.']] },
+  { term: 'Trigger a uložená procedura',
+    def: 'Trigger je kód, který se automaticky spustí při události nad tabulkou (INSERT, UPDATE, DELETE). Uložená procedura nebo funkce je pojmenovaný kód uložený v databázi, který se volá explicitně.',
+    more: ['Trigger: BEFORE / AFTER, pro každý řádek (FOR EACH ROW) nebo jednou za příkaz.', 'Použití triggeru: složitá integritní omezení, audit (kdo co změnil), automatické dopočty.', 'Procedura vs. funkce: funkce vrací hodnotu a jde použít v SELECT, procedura provádí akci.', 'V PostgreSQL PL/pgSQL, v Oracle PL/SQL (bloky, kurzory, balíčky).', 'Výhoda: logika je u dat, sdílí ji všechny aplikace, méně komunikace po síti.'],
+    ask: [['Kdy použiješ trigger místo CHECK?', 'Když pravidlo potřebuje data z jiných řádků nebo tabulek, nebo když chci při změně provést další akci (audit).'], ['Co je kurzor?', 'Ukazatel na výsledek dotazu, kterým v procedurálním kódu procházím řádky jeden po druhém.']] },
+  { term: 'Práva a bezpečnost',
+    def: 'Přístup k datům řídí SŘBD pomocí uživatelů, rolí a práv (DCL: GRANT, REVOKE). Uživatel smí jen to, co mu bylo přiděleno.',
+    more: ['GRANT SELECT, UPDATE ON tabulka TO uzivatel; REVOKE … FROM …', 'Role = pojmenovaná skupina práv, kterou přidělím více uživatelům (CREATE ROLE, GRANT role TO uzivatel).', 'WITH GRANT OPTION – uživatel smí právo předat dál.', 'Pohled jako bezpečnost: uživatel dostane právo jen na pohled s vybranými sloupci a řádky.', 'SQL injection: útok podstrčením SQL do vstupu – brání se parametrizovanými dotazy.'],
+    ask: [['Proč přidělovat práva rolím a ne uživatelům?', 'Snazší správa: při změně pozice stačí uživateli změnit roli.'], ['Kdo je správce databáze (DBA)?', 'Spravuje SŘBD: uživatele a práva, zálohy a obnovu, výkon, úložiště.']] },
+  { term: 'Architektura SŘBD a uživatelé',
+    def: 'Architektura ANSI/SPARC dělí databázi do tří úrovní: externí (pohledy uživatelů), konceptuální (logická struktura celé DB) a interní (fyzické uložení).',
+    more: ['Oddělení úrovní dává logickou a fyzickou nezávislost dat.', 'Části SŘBD: zpracování dotazů a optimalizátor, správa transakcí a zotavení, správa úložiště a vyrovnávací paměti, datový slovník (katalog).', 'Uživatelé: koncový uživatel, aplikační programátor, správce databáze (DBA), návrhář databáze.', 'Architektury nasazení: centralizovaná, klient–server, třívrstvá (aplikační server), distribuovaná.'],
+    ask: [['Co je datový slovník (katalog)?', 'Tabulky s metadaty: jaké tabulky, sloupce, typy, indexy, uživatelé a práva v DB jsou.'], ['K čemu je optimalizátor dotazů?', 'Vybere nejlevnější plán provedení dotazu (pořadí spojení, použití indexů). Plán ukáže EXPLAIN.']] },
+  { term: 'Databázové modely a NoSQL',
+    def: 'Datový model určuje, jak jsou data organizována: hierarchický (strom), síťový (graf), relační (tabulky), objektový a NoSQL modely.',
+    more: ['Hierarchický a síťový model – starší, data se procházejí navigací po ukazatelích.', 'Relační model (Codd 1970) – tabulky, klíče, relační algebra, SQL.', 'NoSQL: klíč–hodnota (Redis), dokumentový (MongoDB), sloupcový (Cassandra), grafový (Neo4j).', 'ACID vs. BASE: NoSQL často obětuje okamžitou konzistenci kvůli škálování (Basically Available, Soft state, Eventual consistency).', 'CAP teorém: distribuovaný systém nezaručí současně konzistenci, dostupnost a odolnost vůči rozdělení sítě.'],
+    ask: [['Kdy bys zvolil NoSQL místo relační DB?', 'Obrovské objemy dat, volná nebo měnící se struktura, potřeba horizontálního škálování, kde nevadí slabší konzistence.']] },
+  { term: 'IO v konceptuálním modelu a generalizace',
+    def: 'Konceptuální model vyjadřuje integritní omezení kardinalitou, povinností účasti (parcialitou), identifikační závislostí a hierarchií ISA (generalizace/specializace).',
+    more: ['Kardinalita 1:1, 1:N, M:N; parcialita povinná/nepovinná (v diagramu plná vs. přerušovaná čára nebo kolečko).', 'Identifikační závislost: slabá entita je identifikována přes vlastníka (položka objednávky).', 'ISA (generalizace): nadtyp OSOBA, podtypy STUDENT a ZAMESTNANEC dědí atributy nadtypu.', 'Převod ISA do tabulek: jedna tabulka pro všechno, tabulka pro každý podtyp, nebo nadtyp + podtypy propojené 1:1.'],
+    ask: [['Co znamená, že vztah je povinný?', 'Každý výskyt entity musí mít aspoň jeden protějšek – v tabulce cizí klíč NOT NULL.']] },
+  { term: 'OLTP, OLAP a datový sklad',
+    def: 'OLTP jsou běžné provozní databáze s mnoha krátkými transakcemi (e-shop). OLAP slouží k analýzám nad velkým množstvím historických dat, typicky v datovém skladu.',
+    more: ['OLTP: normalizovaná data, rychlé INSERT/UPDATE, ACID.', 'Datový sklad: integrovaná, historická, neměnná data z více zdrojů, plněná procesem ETL.', 'Hvězdicové schéma: tabulka faktů (prodeje) a dimenze (čas, produkt, zákazník); data bývají záměrně denormalizovaná.', 'OLAP kostka: roll-up, drill-down, slice, dice.'],
+    ask: [['Proč je datový sklad denormalizovaný?', 'Kvůli rychlosti analytických dotazů – méně spojení; data se tam jen čtou, takže anomálie při změnách nevadí.']] },
+  { term: 'Zálohování, zotavení a distribuované DB',
+    def: 'Zotavení po chybě zajišťuje transakční log a zálohy: nepotvrzené transakce se vrátí (UNDO), potvrzené se dopíšou (REDO).',
+    more: ['Druhy chyb: chyba transakce, pád systému, poškození média.', 'Kontrolní bod (checkpoint) zkracuje obnovu – po něm stačí projít jen část logu.', 'Zálohy: plná, inkrementální, rozdílová; obnova = záloha + log.', 'Distribuovaná DB: data na více uzlech (fragmentace, replikace). Potvrzení přes uzly zajišťuje dvoufázový commit (2PC): příprava, pak potvrzení.'],
+    ask: [['Co je dvoufázový commit?', 'Koordinátor se nejdřív zeptá všech uzlů, zda jsou připravené (fáze 1), a jen když všechny souhlasí, pošle COMMIT (fáze 2), jinak ROLLBACK.']] },
+  { term: 'Coddova pravidla',
+    def: 'Codd sepsal pravidla, která musí splňovat plně relační SŘBD – data jen v tabulkách, přístup přes název tabulky, sloupce a primární klíč, podpora NULL, katalog v tabulkách a nezávislost dat.',
+    more: ['Informační pravidlo: všechna data jsou hodnoty v tabulkách.', 'Pravidlo zaručeného přístupu: tabulka + sloupec + hodnota PK.', 'Systematické zpracování NULL.', 'Relační katalog: metadata jsou také v tabulkách.', 'Komplexní datový podjazyk (SQL), aktualizovatelnost pohledů, operace nad množinami řádků, fyzická a logická nezávislost, nezávislost integrity a distribuce, nemožnost obejít IO.'],
+    ask: [['Co říká pravidlo nezávislosti integrity?', 'Integritní omezení se definují v databázi (v katalogu), ne v aplikačních programech.']] }
 ];
 
 /* ---------- popis zkoušky (doplňuj sem další zkušenosti) ---------- */
@@ -151,7 +191,8 @@ export const EXAM_INFO = {
     ['Lehčí SQL', 'Vyber všechny zákazníky, kteří neudělali žádnou objednávku a zároveň nevložili žádný komentář. Z atributů jméno a příjmení slož fullname. Seřaď podle fullname od A do Z.'],
     ['Těžký SQL', 'Zobraz zákazníky s objednávkami založenými v roce 2023 a později, ale jen ty objednávky, které obsahují dva různé produkty. U každé objednávky zobraz celkový počet kusů všech produktů. Seřaď podle počtu kusů a vyber jen top 10 záznamů.']
   ],
-  sources: 'Podle zkušeností spolužáků ze zkoušky v prosinci 2026 (Antonín, Nanya a další).'
+  sources: 'Podle zkušeností spolužáků ze zkoušky v prosinci 2026 (Antonín, Nanya a další).',
+  web: 'Rozšířené okruhy na stránce Teorie jsou doplněné podle zkouškových témat jiných českých škol (např. ČVUT FIT – témata ke zkoušce DBS) a běžných otázek k databázím.'
 };
 
 /* ---------- lekce ---------- */
@@ -192,6 +233,25 @@ export const EXAM_SECTION = { id: 'zk', name: 'Zkouška 2026: teorie a test', de
     mc('Co je NULL?', ['Neznámá nebo chybějící hodnota', 'Nula', 'Prázdný řetězec', 'Chyba'], 0, 'Porovnává se IS NULL / IS NOT NULL.'),
     mc('Které integritní omezení hlídá, že hodnota cizího klíče existuje v odkazované tabulce?', ['Referenční integrita', 'Entitní integrita', 'Doménová integrita', 'Žádné'], 0, 'Entitní = PK, doménová = typ/CHECK/NOT NULL.'),
     mc('Co je anomálie při mazání?', ['Smazáním jednoho údaje nechtěně přijdeme o jiný (smažu poslední knihu a zmizí nakladatelství)', 'Nelze smazat řádek', 'Smaže se celá tabulka', 'Rollback'], 0, 'Řeší ji normalizace.')
+  ] },
+  { id: 'zk7', name: 'Ústní: rozšířené okruhy', items: [
+    mc('Jaký zámek může na stejném řádku držet více transakcí současně?', ['Sdílený (pro čtení)', 'Výlučný (pro zápis)', 'Žádný', 'Jakýkoli'], 0, 'Výlučný zámek drží jen jedna transakce.'),
+    mc('Co zaručuje dvoufázové zamykání (2PL)?', ['Serializovatelnost rozvrhu', 'Že nevznikne deadlock', 'Rychlejší dotazy', 'Trvanlivost dat'], 0, 'Deadlock při 2PL vzniknout může.'),
+    mc('Jak se jmenuje rozvrh, který dá stejný výsledek jako nějaké provedení transakcí jedna po druhé?', ['Serializovatelný', 'Sériový', 'Paralelní', 'Atomický'], 0, 'Sériový = opravdu jedna po druhé.'),
+    mc('Která úroveň izolace jako jediná zabrání i fantomovým řádkům?', ['SERIALIZABLE', 'READ COMMITTED', 'REPEATABLE READ (podle standardu)', 'READ UNCOMMITTED'], 0, 'Podle standardu SQL fantomům zabrání jen SERIALIZABLE.'),
+    mc('Který JOIN vrátí i zákazníky bez objednávky (s NULL ve sloupcích objednávky)?', ['ZAKAZNIK LEFT JOIN OBJEDNAVKA', 'ZAKAZNIK INNER JOIN OBJEDNAVKA', 'ZAKAZNIK CROSS JOIN OBJEDNAVKA', 'ZAKAZNIK RIGHT JOIN OBJEDNAVKA'], 0, 'LEFT JOIN zachová všechny řádky levé tabulky.'),
+    mc('Proč je NOT IN nebezpečné, když poddotaz vrací NULL?', ['Podmínka pak není pravdivá pro žádný řádek a dotaz nevrátí nic', 'Způsobí chybu', 'Vrátí všechny řádky', 'Nic se nestane'], 0, 'x NOT IN (1, NULL) je neznámé (UNKNOWN). Bezpečnější je NOT EXISTS.'),
+    mc('Kdy se spustí trigger?', ['Automaticky při INSERT, UPDATE nebo DELETE nad tabulkou', 'Jen když ho zavoláš příkazem CALL', 'Při každém SELECT', 'Při přihlášení správce'], 0, 'Proceduru voláš sám, trigger se spouští událostí.'),
+    mc('Co znamená WITH GRANT OPTION?', ['Uživatel může přidělené právo předat dalším', 'Právo platí jen dočasně', 'Uživatel se stane správcem', 'Právo se nedá odebrat'], 0, 'GRANT SELECT ON t TO u WITH GRANT OPTION.'),
+    mc('Které tři úrovně má architektura ANSI/SPARC?', ['Externí, konceptuální, interní', 'Klient, server, síť', 'Logická, fyzická, síťová', 'DDL, DML, DCL'], 0, 'Oddělení úrovní dává nezávislost dat.'),
+    mc('Co znamená zkratka BASE u NoSQL databází?', ['Basically Available, Soft state, Eventual consistency', 'Backup, Archive, Store, Export', 'Basic Atomic Serializable Execution', 'Binary Access Storage Engine'], 0, 'Protiklad k ACID – volnější konzistence kvůli škálování.'),
+    mc('Jak se nazývá hierarchie nadtyp – podtyp (OSOBA → STUDENT, ZAMESTNANEC) v ER modelu?', ['ISA (generalizace/specializace)', 'Identifikační vztah', 'Vztah M:N', 'Rekurzivní vztah'], 0, 'Podtypy dědí atributy nadtypu.'),
+    mc('Čím se liší OLAP od OLTP?', ['OLAP slouží k analýzám nad historickými daty, OLTP k běžnému provozu s mnoha krátkými transakcemi', 'OLAP je rychlejší pro INSERT', 'OLTP nepoužívá SQL', 'Nijak'], 0, 'Datový sklad, hvězdicové schéma, ETL.'),
+    mc('Co je dvoufázový commit (2PC)?', ['Protokol, kterým se transakce potvrdí na všech uzlech distribuované DB, nebo na žádném', 'Dvojí uložení zálohy', 'Commit a pak rollback', 'Zámek ve dvou fázích'], 0, 'Fáze přípravy a fáze potvrzení.'),
+    mc('Co při obnově po pádu udělá SŘBD s transakcemi, které nebyly potvrzeny?', ['Vrátí je (UNDO) podle logu', 'Dopíše je (REDO)', 'Nechá je rozpracované', 'Potvrdí je'], 0, 'Potvrzené se dopíšou (REDO), nepotvrzené se vrátí (UNDO).'),
+    mc('Která tabulka porušuje 2NF?', ['POLOZKA(id_objednavka, id_produkt, pocet, nazev_produktu)', 'PRODUKT(id_produkt, nazev_produktu, cena)', 'KATEGORIE(id_kategorie, nazev_kategorie)', 'ZAKAZNIK(id_zakaznik, jmeno, email)'], 0, 'nazev_produktu závisí jen na části složeného klíče (id_produkt).'),
+    mc('Který typ indexu se hodí jen pro dotazy na rovnost (ne na rozsahy)?', ['Hash index', 'B-strom', 'Shlukovaný index', 'Složený index'], 0, 'B-strom zvládne i <, > a ORDER BY.'),
+    mc('Co říká Coddovo pravidlo zaručeného přístupu?', ['Každá hodnota je dosažitelná přes název tabulky, sloupec a hodnotu primárního klíče', 'Každý uživatel má přístup ke všem datům', 'Přístup jen přes pohledy', 'Data musí být šifrovaná'], 0, 'Jedno z Coddových pravidel.')
   ] },
   { id: 'zk3', name: 'SQL nad e-shopem', items: [
     sql('Vypiš jmeno, prijmeni a email všech zákazníků z Brna.', E, "SELECT jmeno, prijmeni, email FROM ZAKAZNIK WHERE mesto = 'Brno';", 'Rozehřívačka: SELECT – FROM – WHERE.'),
@@ -283,6 +343,9 @@ export const EXAM_INTROS = {
   ],
   zk2: [
     { h: 'Doplňující otázky', p: 'Po definici se zkoušející ptá dál: druhy klíčů, co se stane při mazání, jak se řeší M:N, co je deadlock nebo úroveň izolace. Tady si to procvičíš.' }
+  ],
+  zk7: [
+    { h: 'Rozšířené okruhy', p: 'Otázky, které se na ústních zkouškách z databází objevují i jinde: zamykání a souběh, druhy JOIN, triggery, práva, architektura SŘBD, NoSQL, generalizace, OLAP a zotavení. Vysvětlení najdeš na stránce **Teorie k ústní**.' }
   ],
   zk3: [
     { h: 'E-shop ze zkoušky', p: 'Na zkoušce byl jeden ER diagram e-shopu a nad ním pět SQL dotazů (4 lehčí, 1 těžký, každý za 3 body). Výsledek dotazu **neuvidíš**, jen kontrolu syntaxe. Tady si výsledek zobrazit můžeš – zkus si ale nejdřív odpovědět bez spuštění.', tb: E },

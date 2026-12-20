@@ -2,7 +2,7 @@
 
 Trenažér na písemku z databází ve stylu Duolinga: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**.
 
-- 28 lekcí, přes 370 úloh od úplných základů po expertní dotazy
+- 29 lekcí, přes 390 úloh od úplných základů po expertní dotazy
 - sekce **Zkouška 2026**: popis zkoušky od spolužáků, cvičný test jako na zkoušce (9 úloh, 90 minut, 30 bodů: 5× SQL nad e-shopem, 2× RA, 10 příkazů mimo SELECT, konceptuální schéma) a stránka **Teorie k ústní** (databáze, záznam, klíče, vztahy, transakce, ACID…)
 - většina úloh nad jednou velkou databází nemocnice, zkouškové úlohy nad e-shopem ze zkoušky 2026 (oddělení, lékaři, pacienti, pojišťovny, pokoje, hospitalizace, vyšetření, léky, předpisy)
 - před každou lekcí krátký výklad s ukázkou dotazu a živým výsledkem
