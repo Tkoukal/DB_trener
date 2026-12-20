@@ -1,0 +1,118 @@
+/* Databáze e-shopu (podle zkoušky 2026) a malý anglický model pro relační algebru.
+   pk = primární klíč, fk = cizí klíče { sloupec: 'CILOVA_TABULKA' }, id = identifikační vztah (PK složený z cizích klíčů). */
+const T = (cols, rows, keys = {}) => ({ cols, rows, ...keys });
+
+export const ESHOP = {
+  ZAKAZNIK: T(['id_zakaznik', 'jmeno', 'prijmeni', 'email', 'mesto', 'datum_registrace'], [
+    [1, 'Jan', 'Novák', 'jan.novak@seznam.cz', 'Praha', '2021-05-10'],
+    [2, 'Petra', 'Svobodová', 'petra.svob@gmail.com', 'Brno', '2021-09-01'],
+    [3, 'Martin', 'Dvořák', 'mdvorak@email.cz', 'Ostrava', '2022-01-12'],
+    [4, 'Lucie', 'Černá', 'lucie.cerna@gmail.com', 'Plzeň', '2022-03-03'],
+    [5, 'Tomáš', 'Procházka', 'tprochazka@seznam.cz', 'Praha', '2022-06-18'],
+    [6, 'Kateřina', 'Kučerová', 'katka.k@email.cz', 'Olomouc', '2022-08-22'],
+    [7, 'Jakub', 'Veselý', 'jakub.vesely@gmail.com', 'Brno', '2023-01-05'],
+    [8, 'Tereza', 'Horáková', 'tereza.h@seznam.cz', 'Liberec', '2023-02-14'],
+    [9, 'Ondřej', 'Němec', 'ondra.nemec@gmail.com', 'Praha', '2023-04-30'],
+    [10, 'Veronika', 'Marková', 'vmarkova@email.cz', 'Brno', '2023-07-07'],
+    [11, 'Lukáš', 'Pokorný', 'lukas.pokorny@gmail.com', 'Zlín', '2023-10-11'],
+    [12, 'Eliška', 'Pospíšilová', 'eliska.p@seznam.cz', 'Praha', '2024-01-02'],
+    [13, 'David', 'Hájek', 'david.hajek@email.cz', 'Pardubice', '2024-03-15'],
+    [14, 'Adéla', 'Králová', 'adela.kralova@gmail.com', 'Ostrava', '2024-05-20'],
+    [15, 'Filip', 'Jelínek', 'filip.jelinek@seznam.cz', 'Praha', '2024-09-09'],
+    [16, 'Barbora', 'Růžičková', 'bara.r@email.cz', 'Plzeň', '2025-02-01']],
+    { pk: ['id_zakaznik'] }),
+  KATEGORIE: T(['id_kategorie', 'nazev_kategorie'], [
+    [1, 'Elektronika'], [2, 'Knihy'], [3, 'Domácnost'], [4, 'Sport']],
+    { pk: ['id_kategorie'] }),
+  PRODUKT: T(['id_produkt', 'nazev_produktu', 'cena', 'skladem', 'id_kategorie'], [
+    [1, 'Bezdrátová myš', 499, 35, 1],
+    [2, 'Mechanická klávesnice', 1290, 12, 1],
+    [3, 'Sluchátka', 1890, 8, 1],
+    [4, 'USB-C kabel', 199, 120, 1],
+    [5, 'Databázové systémy', 650, 15, 2],
+    [6, 'SQL pro začátečníky', 390, 22, 2],
+    [7, 'Hrnek', 149, 60, 3],
+    [8, 'Rychlovarná konvice', 790, 9, 3],
+    [9, 'Stolní lampa', 990, 0, 3],
+    [10, 'Podložka na jógu', 590, 18, 4],
+    [11, 'Láhev na pití', 290, 40, 4],
+    [12, 'Činky 2× 5 kg', 1490, 4, 4],
+    [13, 'Turistický batoh', 1990, 0, 4]],
+    { pk: ['id_produkt'], fk: { id_kategorie: 'KATEGORIE' } }),
+  OBJEDNAVKA: T(['id_objednavka', 'id_zakaznik', 'datum_vytvoreni', 'stav', 'zpusob_platby'], [
+    [101, 1, '2022-03-14', 'doručená', 'karta'],
+    [102, 2, '2022-11-02', 'doručená', 'převod'],
+    [103, 3, '2023-01-15', 'doručená', 'karta'],
+    [104, 1, '2023-02-20', 'doručená', 'karta'],
+    [105, 4, '2023-04-03', 'doručená', 'dobírka'],
+    [106, 5, '2023-05-18', 'doručená', 'karta'],
+    [107, 6, '2023-07-01', 'stornovaná', 'převod'],
+    [108, 7, '2023-09-12', 'doručená', 'karta'],
+    [109, 2, '2023-11-25', 'doručená', 'karta'],
+    [110, 8, '2024-01-08', 'doručená', 'dobírka'],
+    [111, 9, '2024-02-14', 'doručená', 'karta'],
+    [112, 10, '2024-03-30', 'doručená', 'karta'],
+    [113, 11, '2024-05-05', 'odeslaná', 'převod'],
+    [114, 3, '2024-06-21', 'doručená', 'karta'],
+    [115, 5, '2024-08-09', 'doručená', 'karta'],
+    [116, 6, '2024-10-10', 'doručená', 'karta'],
+    [117, 7, '2024-12-01', 'nová', 'karta'],
+    [118, 1, '2025-01-19', 'doručená', 'karta'],
+    [119, 9, '2025-03-03', 'odeslaná', 'dobírka'],
+    [120, 10, '2025-04-27', 'nová', 'karta'],
+    [121, 11, '2025-06-15', 'doručená', 'převod'],
+    [122, 8, '2025-09-02', 'nová', 'karta']],
+    { pk: ['id_objednavka'], fk: { id_zakaznik: 'ZAKAZNIK' } }),
+  // identifikační vztah: položka nemá vlastní id, PK = (id_objednavka, id_produkt)
+  POLOZKA_OBJEDNAVKY: T(['id_objednavka', 'id_produkt', 'pocet', 'cena_za_kus'], [
+    [101, 1, 1, 499], [101, 4, 2, 199],
+    [102, 5, 1, 650],
+    [103, 2, 1, 1290], [103, 1, 1, 499], [103, 4, 3, 199],
+    [104, 6, 2, 390], [104, 5, 1, 650],
+    [105, 7, 4, 149],
+    [106, 3, 1, 1890], [106, 4, 1, 199],
+    [107, 8, 1, 790], [107, 7, 6, 149],
+    [108, 10, 2, 590], [108, 11, 6, 290],
+    [109, 1, 3, 499], [109, 2, 3, 1290], [109, 4, 3, 199],
+    [110, 9, 1, 990], [110, 7, 10, 149],
+    [111, 6, 1, 390],
+    [112, 5, 6, 650], [112, 6, 6, 390],
+    [113, 11, 4, 290], [113, 10, 9, 590],
+    [114, 3, 2, 1890], [114, 1, 4, 499], [114, 4, 8, 199],
+    [115, 8, 2, 790], [115, 9, 4, 990],
+    [116, 7, 15, 149], [116, 11, 1, 290],
+    [117, 2, 1, 1290],
+    [118, 1, 2, 499], [118, 3, 1, 1890], [118, 5, 1, 650], [118, 7, 6, 149],
+    [119, 10, 1, 590], [119, 11, 14, 290],
+    [120, 4, 20, 199], [120, 1, 1, 499],
+    [121, 6, 4, 390],
+    [122, 9, 1, 990], [122, 8, 3, 790]],
+    { pk: ['id_objednavka', 'id_produkt'], fk: { id_objednavka: 'OBJEDNAVKA', id_produkt: 'PRODUKT' }, id: 1 }),
+  KOMENTAR: T(['id_komentar', 'id_zakaznik', 'id_produkt', 'hodnoceni', 'text', 'datum_vlozeni'], [
+    [1, 1, 1, 5, 'Skvělá myš, sedí do ruky.', '2022-03-20'],
+    [2, 2, 5, 4, 'Dobrá kniha ke zkoušce.', '2022-11-10'],
+    [3, 3, 2, 3, 'Trochu hlučná.', '2023-01-25'],
+    [4, 7, 10, 5, 'Neklouže, doporučuji.', '2023-09-20'],
+    [5, 2, 1, 4, 'Funguje bez problémů.', '2023-12-01'],
+    [6, 12, 3, 2, 'Zkoušela jsem v prodejně, slabé basy.', '2024-01-15'],
+    [7, 13, 6, 5, 'Konečně chápu JOIN.', '2024-04-02'],
+    [8, 10, 5, 5, 'Výborně vysvětlená normalizace.', '2024-04-10'],
+    [9, 8, 9, 4, 'Hezká lampa.', '2024-02-01'],
+    [10, 3, 1, 3, 'Po roce vypadává kolečko.', '2024-07-01'],
+    [11, 9, 10, 4, 'Dobrá podložka.', '2025-03-15']],
+    { pk: ['id_komentar'], fk: { id_zakaznik: 'ZAKAZNIK', id_produkt: 'PRODUKT' } }),
+
+  // malý anglický model (relační algebra „v angličtině“)
+  STUDENT: T(['student_id', 'name', 'city'], [
+    [1, 'Alice', 'Prague'], [2, 'Bob', 'Brno'], [3, 'Carol', 'Prague'], [4, 'Dave', 'Ostrava'], [5, 'Eve', 'Brno']],
+    { pk: ['student_id'] }),
+  COURSE: T(['course_id', 'title', 'credits'], [
+    [10, 'Databases', 6], [20, 'Networks', 4], [30, 'Statistics', 5]],
+    { pk: ['course_id'] }),
+  ENROLLMENT: T(['student_id', 'course_id', 'grade'], [
+    [1, 10, 1], [1, 20, 2], [1, 30, 1], [2, 10, 3], [2, 20, 4], [3, 10, 2], [3, 30, 3], [4, 20, 1]],
+    { pk: ['student_id', 'course_id'], fk: { student_id: 'STUDENT', course_id: 'COURSE' }, id: 1 })
+};
+
+export const ESHOP_TABLES = ['ZAKAZNIK', 'OBJEDNAVKA', 'POLOZKA_OBJEDNAVKY', 'PRODUKT', 'KATEGORIE', 'KOMENTAR'];
+export const EN_TABLES = ['STUDENT', 'ENROLLMENT', 'COURSE'];

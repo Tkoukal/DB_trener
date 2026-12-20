@@ -74,7 +74,7 @@ export function skeleton(sol, lang) {
     return '…';
   });
 }
-export const HINT_STEPS = { sql: 2, ra: 2, txt: 2, gap: 1, build: 1, mc: 1, fill: 1, norm: 1 };
+export const HINT_STEPS = { sql: 2, ra: 2, txt: 2, gap: 1, build: 1, mc: 1, fill: 1, norm: 1, cmds: 1 };
 // vrátí { text, code?, hide? } pro danou úroveň (1..n)
 export function hint(it, level) {
   const lang = it.t === 'ra' || it.lang === 'ra' ? 'ra' : 'sql';
@@ -93,6 +93,7 @@ export function hint(it, level) {
   if (it.t === 'build') { const w = it.sol.split(' '); return { text: 'Začni takhle:', code: w.slice(0, Math.max(2, Math.ceil(w.length / 3))).join(' ') + ' …' }; }
   if (it.t === 'mc') { return { text: 'Dvě špatné možnosti jsem skryl.', hide: it.o.map((_, i) => i).filter(i => i !== it.a).slice(0, Math.max(1, it.o.length - 2)) }; }
   if (it.t === 'fill') { const a = it.a[0]; return { text: 'Odpověď začíná „' + a.slice(0, 2).toUpperCase() + '…“ a má ' + a.length + ' znaků.' }; }
+  if (it.t === 'cmds') return { text: 'Projdi skupiny: DDL (CREATE, ALTER, DROP, TRUNCATE), DML (INSERT, UPDATE, DELETE), DCL (GRANT, REVOKE), TCL (COMMIT, ROLLBACK, SAVEPOINT).' };
   if (it.t === 'norm') {
     const fk = it.attrs.filter(a => it.tables.filter(t => t.a.includes(a)).length > 1);
     return { text: 'Do dvou tabulek patří: ' + fk.join(', ') + '. Každý další atribut patří jen do jedné tabulky.' };
