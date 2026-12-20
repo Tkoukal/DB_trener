@@ -6,6 +6,13 @@ function prepSQL(src) {
   let s = String(src).replace(/[„“”]/g, "'").replace(/[‚‘’]/g, "'").replace(/ /g, ' ');
   s = s.split('\n').map(l => l.replace(/^\s*SQL\s*>\s*/i, '').replace(/^\s*\d+\s+(?=[A-Za-z(])/, '')).join('\n');
   s = s.replace(/\bMINUS\b/gi, 'EXCEPT');
+  // PostgreSQL → SQLite
+  s = s.replace(/\bEXTRACT\s*\(\s*(YEAR|MONTH|DAY)\s+FROM\s+([^()]+?)\)/gi, (m, part, e) => "CAST(strftime('" + { YEAR: '%Y', MONTH: '%m', DAY: '%d' }[part.toUpperCase()] + "', " + e + ') AS INTEGER)');
+  s = s.replace(/\bDATE_PART\s*\(\s*'(year|month|day)'\s*,\s*([^()]+?)\)/gi, (m, part, e) => "CAST(strftime('" + { year: '%Y', month: '%m', day: '%d' }[part.toLowerCase()] + "', " + e + ') AS INTEGER)');
+  s = s.replace(/\b(DATE|TIMESTAMP)\s+'([^']*)'/gi, "'$2'");
+  s = s.replace(/::\s*(date|text|int(eger)?|numeric|varchar|timestamp)\b/gi, '');
+  s = s.replace(/\bILIKE\b/gi, 'LIKE');
+  s = s.replace(/\bFETCH\s+(FIRST|NEXT)\s+(\d+)\s+ROWS?\s+ONLY\b/gi, 'LIMIT $2');
   return s;
 }
 

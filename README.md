@@ -2,8 +2,9 @@
 
 Trenažér na písemku z databází ve stylu Duolinga: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**.
 
-- 22 lekcí, 296 úloh od úplných základů po expertní dotazy
-- vše nad jednou velkou databází nemocnice (oddělení, lékaři, pacienti, pojišťovny, pokoje, hospitalizace, vyšetření, léky, předpisy)
+- 28 lekcí, přes 370 úloh od úplných základů po expertní dotazy
+- sekce **Zkouška 2026**: popis zkoušky od spolužáků, cvičný test jako na zkoušce (9 úloh, 90 minut, 30 bodů: 5× SQL nad e-shopem, 2× RA, 10 příkazů mimo SELECT, konceptuální schéma) a stránka **Teorie k ústní** (databáze, záznam, klíče, vztahy, transakce, ACID…)
+- většina úloh nad jednou velkou databází nemocnice, zkouškové úlohy nad e-shopem ze zkoušky 2026 (oddělení, lékaři, pacienti, pojišťovny, pokoje, hospitalizace, vyšetření, léky, předpisy)
 - před každou lekcí krátký výklad s ukázkou dotazu a živým výsledkem
 - postupná obtížnost: výběr a doplňování → skládání z dílků → psaní celých dotazů
 - nápověda ve třech krocích (postrčení → kostra řešení → řešení) a vysvětlení, co je v odpovědi špatně
@@ -35,8 +36,10 @@ npm run build    # produkční build do dist/
 | Soubor | Obsah |
 | --- | --- |
 | `src/data.js` | databáze nemocnice a všechny lekce/úlohy |
+| `src/eshop.js` | databáze e-shopu ze zkoušky 2026 a malý anglický model (klíče `pk`/`fk`) |
+| `src/exam.js` | teorie k ústní, popis zkoušky a tipy (`EXAM_INFO` – sem doplňuj další zkušenosti) a lekce sekce Zkouška 2026 |
 | `src/ra.js` | parser a vyhodnocovač relační algebry |
-| `src/grade.js` | vyhodnocování odpovědí (porovnání výsledků, převod Oracle zápisu) |
+| `src/grade.js` | vyhodnocování odpovědí (porovnání výsledků, převod Oracle a PostgreSQL zápisu) |
 | `src/content.js` | výklad před lekcemi, lekce od nuly, snadné úlohy a SQL ↔ RA dvojice |
 | `src/coach.js` | nápovědy, vysvětlení chyb, doplňovačky |
 | `src/app.js` | rozhraní aplikace |

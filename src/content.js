@@ -1,5 +1,6 @@
 /* Výuková vrstva: výklad před lekcemi, lekce od nuly, snadné úlohy navíc a SQL ↔ RA protějšky */
 import { DB, SECTIONS as BASE, LEVELS } from './data.js';
+import { EXAM_SECTION, EXAM_INTROS } from './exam.js';
 
 const mc = (q, o, a, ex, x = {}) => ({ t: 'mc', q, o, a, ex, ...x });
 const fill = (q, a, ex, x = {}) => ({ t: 'fill', q, a, ex, ...x });
@@ -233,7 +234,8 @@ const EQ = [];
 
 /* ---------- sestavení ---------- */
 const clone = o => ({ ...o, lessons: o.lessons.map(l => ({ ...l, items: l.items.slice() })) });
-export const SECTIONS = BASE.map(clone);
+export const SECTIONS = BASE.concat([EXAM_SECTION]).map(clone);
+Object.assign(INTROS, EXAM_INTROS);
 for (const s of SECTIONS) {
   s.lessons = (NEW[s.id] || []).map(l => ({ ...l, items: l.items.slice() })).concat(s.lessons);
   for (const l of s.lessons) {

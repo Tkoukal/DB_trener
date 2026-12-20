@@ -4,6 +4,7 @@ import { DB, SECTIONS, EQ_MISSES } from '../src/content.js';
 import { checkGap, gapSolution, hint, skeleton, diagnoseSQL, explainSQLError } from '../src/coach.js';
 import { GRADE as G } from '../src/grade.js';
 import { RA } from '../src/ra.js';
+import { countCommands, THEORY, EXAM_SECTION } from '../src/exam.js';
 
 let SQL;
 const schema = G.schemaSQL(DB);
@@ -50,6 +51,8 @@ describe('obsah lekcí', () => {
         expect(x.a).toBeLessThan(x.o.length);
       } else if (x.t === 'fill') {
         expect(G.checkFill(x.a[0], x.a)).toBe(true);
+      } else if (x.t === 'cmds') {
+        expect(countCommands(x.sol, x.grp).n).toBeGreaterThanOrEqual(x.need);
       } else if (x.t === 'norm') {
         for (const t of x.tables) for (const a of t.a) expect(x.attrs).toContain(a);
       }
@@ -129,5 +132,41 @@ describe('záloha pokroku', () => {
   it('špatný kód vysvětlí chybu', () => {
     expect(() => decodeProgress('ahoj')).toThrow(/DBT1-/);
     expect(() => decodeProgress('DBT1-xyz')).toThrow(/poškozený/);
+  });
+});
+
+describe('zkouška 2026', () => {
+  it('PostgreSQL zápis se převede na SQLite', () => {
+    const r = runSQL("SELECT jmeno || ' ' || prijmeni AS fullname FROM ZAKAZNIK WHERE EXTRACT(YEAR FROM datum_registrace) = 2024 AND datum_registrace >= DATE '2024-01-01' ORDER BY fullname FETCH FIRST 2 ROWS ONLY;");
+    expect(r.values.map(v => v[0])).toEqual(['Adéla Králová', 'David Hájek']);
+    expect(runSQL("SELECT CONCAT(jmeno, ' ', prijmeni) FROM ZAKAZNIK WHERE date_part('year', datum_registrace::date) = 2025 AND jmeno ILIKE 'b%';").values).toEqual([['Barbora Růžičková']]);
+  });
+  it('zapamatované dotazy ze zkoušky dávají smysl', () => {
+    const easy = runSQL("SELECT jmeno || ' ' || prijmeni AS fullname FROM ZAKAZNIK WHERE id_zakaznik NOT IN (SELECT id_zakaznik FROM OBJEDNAVKA) AND id_zakaznik NOT IN (SELECT id_zakaznik FROM KOMENTAR) ORDER BY 1;");
+    expect(easy.values.map(v => v[0])).toEqual(['Adéla Králová', 'Barbora Růžičková', 'Filip Jelínek']);
+    const hard = EXAM_SECTION.lessons.find(l => l.id === 'zk3').items.find(i => /top 10/.test(i.q));
+    const r = runSQL(hard.sol);
+    expect(r.values.length).toBe(10);
+    const tot = r.values.map(v => v[3]);
+    expect(new Set(tot).size).toBe(10); // žádné shody → pořadí je jednoznačné
+    const all = runSQL(hard.sol.replace('LIMIT 10', ''));
+    expect(all.values.length).toBeGreaterThan(10);
+    expect(all.values[10][3]).toBeLessThan(tot[9]);
+  });
+  it('úlohy s pořadím mají jednoznačné řazení', () => {
+    for (const it of EXAM_SECTION.lessons.flatMap(l => l.items).filter(i => i.t === 'sql' && i.ord)) {
+      const r = runSQL(it.sol);
+      const keys = r.values.map(v => JSON.stringify(v));
+      expect(new Set(keys).size, it.q).toBe(keys.length);
+    }
+  });
+  it('počítání příkazů mimo SELECT', () => {
+    expect(countCommands('select\ncreate table\ninsert into\nrollback\ngrant').n).toBe(4);
+    expect(countCommands('commit, rollback, savepoint, grant', 'TCL').n).toBe(3);
+    expect(countCommands('rollback to savepoint a').found).toEqual(['SAVEPOINT', 'ROLLBACK TO SAVEPOINT']);
+  });
+  it('teorie obsahuje všechny pojmy z ústní', () => {
+    const terms = THEORY.filter(t => t.oral).map(t => t.term);
+    expect(terms).toEqual(['Databáze', 'Záznam', 'Primární klíč', 'Cizí klíč', 'Vztahy (vazby)', 'Transakce', 'ACID']);
   });
 });

@@ -23,7 +23,7 @@ const unb64 = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/
 export function encodeProgress(S) {
   const L = {};
   for (const [id, st] of Object.entries(S.lessons || {})) L[id] = st.best != null ? [st.done || 0, st.best] : [st.done || 0];
-  const o = { x: S.xp || 0, s: S.streak || 0, l: S.last, d: S.day, y: S.dayXp || 0, L, o: pack(S.ok), w: pack(S.wrong), e: (S.exams || []).map(e => [e.d, e.pct]) };
+  const o = { x: S.xp || 0, s: S.streak || 0, l: S.last, d: S.day, y: S.dayXp || 0, L, o: pack(S.ok), w: pack(S.wrong), e: (S.exams || []).map(e => e.pts != null ? [e.d, e.pct, e.pts] : [e.d, e.pct]) };
   return PREFIX + b64(JSON.stringify(o));
 }
 
@@ -35,5 +35,5 @@ export function decodeProgress(code) {
   if (!o || typeof o !== 'object' || typeof o.L !== 'object') throw new Error('Kód je poškozený nebo neúplný. Zkopíruj ho celý.');
   const lessons = {};
   for (const [id, a] of Object.entries(o.L)) lessons[id] = a.length > 1 ? { done: +a[0] || 0, best: +a[1] } : { done: +a[0] || 0 };
-  return { xp: +o.x || 0, streak: +o.s || 0, last: o.l || null, day: o.d || null, dayXp: +o.y || 0, lessons, ok: unpack(o.o), wrong: unpack(o.w), exams: (o.e || []).map(([d, pct]) => ({ d, pct })) };
+  return { xp: +o.x || 0, streak: +o.s || 0, last: o.l || null, day: o.d || null, dayXp: +o.y || 0, lessons, ok: unpack(o.o), wrong: unpack(o.w), exams: (o.e || []).map(([d, pct, pts]) => pts != null ? { d, pct, pts } : { d, pct }) };
 }
