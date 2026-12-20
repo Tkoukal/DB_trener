@@ -5,7 +5,7 @@ const low = s => String(s).toLowerCase();
 function tokenize(src) {
   const s = src.replace(/[„“”‚‘’]/g, "'").replace(/ /g, ' ');
   const toks = []; let i = 0;
-  const multi = ['!<*', '!*>', '<*', '*>', '<>', '!=', '<=', '>=', '->', '⋉', '⋊', '▷', '◁'];
+  const multi = [':=', '!<*', '!*>', '!<', '![', '<*', '*>', '<>', '!=', '<=', '>=', '->', '⋉', '⋊', '▷', '◁'];
   while (i < s.length) {
     const c = s[i];
     if (/\s/.test(c)) { i++; continue; }
@@ -33,6 +33,15 @@ function tokenize(src) {
   function prevIsOp(t) { const p = t[t.length - 1]; return !p || (p.t === 'op' && !')]}'.includes(p.v)); }
 }
 
+// data jako na DBS portálu: 'DD.MM.RRRR' nebo '06/12/1995 00:00:00' (MM/DD/RRRR) → RRRR-MM-DD
+function isoDate(v) {
+  let m = /^\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})(\s+0?0:00(:00)?)?\s*$/.exec(v);
+  if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  m = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})(\s+0?0:00(:00)?)?\s*$/.exec(v);
+  if (m) return m[3] + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0');
+  return v;
+}
+
 const CMP = ['=', '<>', '!=', '<', '>', '<=', '>=', '≠', '≤', '≥'];
 const KW = { union: '∪', intersect: '∩', minus: '\\', except: '\\', divide: '÷', cross: '×', join: '*', and: 'AND', or: 'OR', not: 'NOT' };
 
@@ -57,6 +66,23 @@ function parse(src) {
     return false;
   }
 
+  // R[p>S: index „>“, který ukončuje podmínku (následuje relace a za ní už ne porovnání)
+  function rightSemiEnd(from) {
+    let d = 0;
+    for (let k = from + 1; k < toks.length; k++) {
+      const t = toks[k];
+      if (t.t === 'op' && (t.v === '(' || t.v === '[')) d++;
+      else if (t.t === 'op' && (t.v === ')' || t.v === ']')) { if (d === 0) return -1; d--; }
+      else if (d === 0 && t.t === 'op' && t.v === '>' && startsPrimary(k + 1 - p)) {
+        const n2 = toks[k + 2];
+        if (toks[k + 1].t === 'id' && n2 && n2.t === 'op' && (CMP.includes(n2.v) || n2.v === '∧' || n2.v === '∨')) continue;
+        if (toks[k + 1].t === 'id' && n2 && n2.t === 'id' && ['and', 'or'].includes(low(n2.v))) continue;
+        return k;
+      }
+    }
+    return -1;
+  }
+
   function expr() {
     let left = term();
     for (;;) {
@@ -65,7 +91,16 @@ function parse(src) {
       let op = null;
       if (t.t === 'op' && ['*', '⋈', '×', '⨯', '∪', '∩', '\\', '÷', '<*', '*>', '!<*', '!*>', '⋉', '⋊', '▷', '◁'].includes(t.v)) { op = t.v; p++; }
       else if (t.t === 'id' && ['union', 'intersect', 'minus', 'except', 'divide', 'cross', 'join'].includes(low(t.v))) { op = KW[low(t.v)]; p++; }
-      else if (isOp('[')) {
+      else if (isOp('<') || isOp('!<')) {
+        // Θ-polospojení R<p]S, Θ-antispojení R!<p]S
+        const anti = peek().v === '!<'; p++; const c = cond(); expect(']');
+        const right = term(); left = { k: 'thsemi', l: left, r: right, c, left: true, anti }; continue;
+      } else if ((isOp('[') || isOp('![')) && rightSemiEnd(p) > 0) {
+        // Θ-polospojení zprava R[p>S, Θ-antispojení zprava R![p>S
+        const anti = peek().v === '!['; const end = rightSemiEnd(p);
+        toks[end] = { t: 'op', v: '#END' }; p++; const c = cond(); expect('#END');
+        const right = term(); left = { k: 'thsemi', l: left, r: right, c, left: false, anti }; continue;
+      } else if (isOp('[')) {
         const close = findClose('[', ']', p);
         if (close > 0 && bracketHasCmp(p, close) && startsPrimary(close - p + 1)) {
           p++; const c = cond(); expect(']');
@@ -100,6 +135,7 @@ function parse(src) {
         p++; const c = cond(); expect(')'); node = { k: 'sel', r: node, c }; continue;
       }
       if (isOp('[')) {
+        if (rightSemiEnd(p) > 0) break; // Θ-polospojení zprava R[p>S
         const close = findClose('[', ']', p);
         if (close < 0) throw new RAError('Chybí uzavírací „]“.');
         if (bracketHasCmp(p, close)) {
@@ -111,7 +147,7 @@ function parse(src) {
         for (;;) {
           const t = peek(); if (!t || t.t !== 'id') throw new RAError('V projekci očekávám název atributu.');
           p++;
-          if (isOp('->') || isOp('→')) { p++; const n = peek(); if (!n || n.t !== 'id') throw new RAError('Po šipce očekávám nový název.'); p++; cols.push({ ref: t.v, as: n.v }); }
+          if (isOp('->') || isOp('→')) { p++; const n = peek(); if (!n || (n.t !== 'id' && n.t !== 'str')) throw new RAError('Po šipce očekávám nový název.'); p++; cols.push({ ref: t.v, as: n.v }); }
           else cols.push({ ref: t.v });
           if (isOp(',')) { p++; continue; }
           break;
@@ -158,7 +194,7 @@ function parse(src) {
   function operand() {
     const t = peek();
     if (!t) throw new RAError('Podmínka končí příliš brzy.');
-    if (t.t === 'str') { p++; return { k: 'lit', v: t.v }; }
+    if (t.t === 'str') { p++; return { k: 'lit', v: isoDate(t.v) }; }
     if (t.t === 'num') { p++; return { k: 'lit', v: t.v }; }
     if (t.t === 'id') { p++; return { k: 'attr', v: t.v }; }
     throw new RAError('V podmínce nečekám „' + t.v + '“.');
@@ -259,6 +295,19 @@ function evaluate(node, db) {
       for (const a of L.rows) for (const b of R.rows) if (f([a, b])) rows.push(a.concat(b));
       return { cols: qualify(L.cols.concat(R.cols)), rows: dedup(rows) };
     }
+    case 'thsemi': {
+      const L = evaluate(node.l, db), R = evaluate(node.r, db);
+      const resolve = (op, side) => {
+        if (op.k === 'lit') return () => op.v;
+        for (const [s, C] of side === 0 ? [[0, L.cols], [1, R.cols]] : [[1, R.cols], [0, L.cols]]) {
+          const i = findCol(C, op.v); if (i >= 0) return row => row[s][i];
+        }
+        throw new RAError('Atribut „' + op.v + '“ v podmínce polospojení nenajdu ani v jedné relaci.');
+      };
+      const f = condFn(node.c, resolve);
+      if (node.left) return { cols: L.cols, rows: L.rows.filter(a => R.rows.some(b => f([a, b])) !== node.anti) };
+      return { cols: R.cols, rows: R.rows.filter(b => L.rows.some(a => f([a, b])) !== node.anti) };
+    }
     case 'bin': {
       const L = evaluate(node.l, db), R = evaluate(node.r, db);
       switch (node.op) {
@@ -306,6 +355,18 @@ function qualify(cols) { return cols.map(c => ({ ...c })); }
 
 function run(src, db) {
   if (!String(src).trim()) throw new RAError('Napiš výraz relační algebry.');
+  // mezikroky „X := výraz“ (každé přiřazení na vlastním řádku, zbytek je výsledný výraz)
+  const lines = String(src).split('\n'); const rest = [];
+  for (const line of lines) {
+    const m = /^\s*([\p{L}_][\p{L}\p{N}_]*)\s*:=\s*(.*)$/u.exec(line);
+    if (!m) { rest.push(line); continue; }
+    if (rest.join('').trim()) throw new RAError('Přiřazení „' + m[1] + ' := …“ musí být před výsledným výrazem.');
+    if (!m[2].trim()) throw new RAError('Za „' + m[1] + ' :=“ chybí výraz.');
+    const v = evaluate(parse(m[2]), db);
+    db = { ...db, [m[1]]: { cols: v.cols.map(c => c.n), rows: v.rows } };
+  }
+  if (!rest.join('').trim()) throw new RAError('Za přiřazeními chybí poslední řádek s výsledným výrazem.');
+  src = rest.join('\n');
   const r = evaluate(parse(src), db);
   const names = r.cols.map(c => c.n); const dup = new Set(names.filter((n, i) => names.indexOf(n) !== i));
   return { columns: r.cols.map(c => (dup.has(c.n) && c.q ? c.q + '.' + c.n : c.n)), values: r.rows };

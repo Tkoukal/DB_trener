@@ -7,6 +7,8 @@ import { GRADE as G } from './grade.js';
 import { RA } from './ra.js';
 import { THEORY, EXAM_INFO, countCommands } from './exam.js';
 import { ESHOP_TABLES } from './eshop.js';
+import { HOSP_TABLES, OFFICE_TABLES } from './hospital.js';
+import { MOODLE_INFO } from './moodle.js';
 import '@fontsource/space-grotesk/500.css';
 import '@fontsource/space-grotesk/700.css';
 import '@fontsource/inter/400.css';
@@ -127,7 +129,7 @@ function renderHome() {
     '<div class="actions">' + (nl ? '<button class="btn primary big" data-go="' + nl.id + '">' + (finished ? 'Pokračovat' : 'Začít') + ': ' + esc(nl.name) + '</button>' : '<button class="btn primary big" data-exam>Zkouškový simulátor</button>') + '</div>' +
     '<p class="muted small">Hotovo ' + finished + ' z ' + total + ' lekcí. Postup se ukládá v tomto prohlížeči.</p><p class="small backupline"><button class="linkbtn" data-backup>Záloha pokroku (kód)</button> · <button class="linkbtn" data-jump>Přeskočit na lekci</button></p></div>' +
     '<div class="cards">' +
-    '<button class="card c-exam" data-examinfo><b>Zkouška 2026</b><span>Jak zkouška vypadá, tipy od spolužáků a cvičný test: 9 úloh, 90 minut, 30 bodů.</span></button>' +
+    '<button class="card c-exam" data-examinfo><b>Zkouška 2026</b><span>Jak zkouška vypadá, oficiální pravidla z Moodle, tipy od spolužáků a cvičný test: 9 úloh, 90 minut, 30 bodů.</span></button>' +
     '<button class="card c-teo" data-theory><b>Teorie k ústní</b><span>Databáze, klíče, vztahy, transakce, ACID: definice, jak je rozvést a doplňující otázky.</span></button>' +
     '<button class="card c-old" data-exam><b>Starší simulátor</b><span>8 otázek ze starších písemek (nemocnice), se známkou na konci.</span></button>' +
     '<button class="card c-wrong" data-wrong ' + (wrongN ? '' : 'disabled') + '><b>Opakovat chyby' + (wrongN ? ' (' + wrongN + ')' : '') + '</b><span>' + (wrongN ? 'Úlohy, ve kterých ses spletl.' : 'Zatím žádné chyby k opakování.') + '</span></button>' +
@@ -486,7 +488,7 @@ function finishExam26() {
 // ---------- stránka o zkoušce ----------
 function renderExamInfo() {
   view = 'examinfo'; renderTop();
-  const I = EXAM_INFO, best = S.exams.filter(e => e.pts != null);
+  const I = EXAM_INFO, M = MOODLE_INFO, best = S.exams.filter(e => e.pts != null);
   const row = r => '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>';
   $('#main').innerHTML = '<section class="band cheat"><div class="lbar"><button class="iconbtn" data-home aria-label="Zpět">' + ICON.x + '</button><h1>Zkouška 2026</h1></div>' +
     '<p class="lead">' + esc(I.sources) + '</p>' +
@@ -497,7 +499,15 @@ function renderExamInfo() {
     '<h2>Zapamatovaná zadání</h2>' + I.remembered.map(r => '<article class="icard"><h3>' + esc(r[0]) + '</h3><p>' + esc(r[1]) + '</p></article>').join('') +
     '<p class="muted">Oba dotazy najdeš v lekci <button class="linkbtn" data-force="zk3">SQL nad e-shopem</button> i s řešením.</p>' +
     '<h2>Tipy</h2><ul class="tiplist">' + I.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
-    '<h2>Databáze e-shopu</h2><p class="muted">Podtržené = primární klíč, → = cizí klíč. Takhle podobně vypadal seznam tabulek pod SQL editorem na zkoušce.</p>' + schemaBox(ESHOP_TABLES) + '</section>';
+    '<h2>Oficiální pravidla (Moodle a Cookbook)</h2><p class="muted">' + esc(M.source) + '</p>' +
+    '<table class="stack ref"><thead><tr><th>Část</th><th>Body</th><th>Co tam je</th></tr></thead><tbody>' + M.points.map(row).join('') + '</tbody></table>' +
+    '<table class="stack ref"><thead><tr><th>Body celkem</th><th>Známka</th></tr></thead><tbody>' + M.grades.map(r => '<tr><td>' + esc(r[0]) + '</td><td><b>' + esc(r[1]) + '</b></td></tr>').join('') + '</tbody></table>' +
+    '<h3>Okruhy zkouškového testu</h3><ul class="tiplist">' + M.topics.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
+    '<h3>Hinty z Moodle</h3><ul class="tiplist">' + M.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
+    '<div class="actions"><button class="btn primary" data-force="hs1">Procvičit RA na databázi hospital</button><button class="btn ghost" data-force="hs7">Kvíz: pravidla zkoušky</button></div>' +
+    '<h2>Databáze e-shopu</h2><p class="muted">Podtržené = primární klíč, → = cizí klíč. Takhle podobně vypadal seznam tabulek pod SQL editorem na zkoušce.</p>' + schemaBox(ESHOP_TABLES) +
+    '<h2>Databáze hospital (DBS portál)</h2><p class="muted">Na ní běží cvičení Lab 3 a Lab 4 z relační algebry. Na portálu: databáze hospital, uživatel i heslo ra_hospital.</p>' + schemaBox(HOSP_TABLES) +
+    '<h2>Ordinace (cvičení SQL)</h2>' + schemaBox(OFFICE_TABLES) + '</section>';
   window.scrollTo(0, 0);
 }
 
@@ -539,11 +549,12 @@ function sandRun() {
 // ---------- tahák ----------
 function renderCheat() {
   view = 'cheat'; renderTop();
-  const ra = [['Relace', 'R', 'ODDELENI'], ['Projekce', 'R[a, b]', 'POKOJ[CisloPokoje, Luzka]'], ['Selekce', 'R(podmínka)', "LEKAR(Specializace = 'chirurg')"], ['Selekce + projekce', 'R(p)[a]', 'POKOJ(Luzka > 2)[CisloPokoje]'], ['Přirozené spojení', 'R * S', 'LEKAR * ODDELENI'], ['Obecné spojení', 'R[a = b]S', 'ODDELENI[Primar = CisloLekare]LEKAR'], ['Levé polospojení', 'R <* S', 'POKOJ <* HOSPITALIZACE'], ['Levé antispojení', 'R !<* S', 'LEK !<* PREDPIS'], ['Pravé antispojení', 'R !*> S', 'PREDPIS !*> LEK'], ['Sjednocení', 'R ∪ S', 'LEKAR[Jmeno] ∪ PACIENT[Jmeno]'], ['Rozdíl', 'R \\ S', 'POKOJ[CisloPokoje] \\ HOSPITALIZACE[CisloPokoje]'], ['Průnik', 'R ∩ S', 'A[x] ∩ B[x]'], ['Kartézský součin', 'R × S', 'POJISTOVNA × ODDELENI'], ['Dělení', 'R ÷ S', 'VYSETRENI[RodneCislo, TypVys] ÷ VYSETRENI[TypVys]'], ['Přejmenování', 'R⟨a → b⟩', 'LEKAR⟨Plat → P2⟩'], ['Seskupení', '{ … }', '{LEKAR * ODDELENI}[Jmeno]']];
+  const ra = [['Relace', 'R', 'ODDELENI'], ['Projekce', 'R[a, b]', 'POKOJ[CisloPokoje, Luzka]'], ['Selekce', 'R(podmínka)', "LEKAR(Specializace = 'chirurg')"], ['Selekce + projekce', 'R(p)[a]', 'POKOJ(Luzka > 2)[CisloPokoje]'], ['Přirozené spojení', 'R * S', 'LEKAR * ODDELENI'], ['Obecné spojení', 'R[a = b]S', 'ODDELENI[Primar = CisloLekare]LEKAR'], ['Levé polospojení', 'R <* S', 'POKOJ <* HOSPITALIZACE'], ['Levé antispojení', 'R !<* S', 'LEK !<* PREDPIS'], ['Pravé antispojení', 'R !*> S', 'PREDPIS !*> LEK'], ['Sjednocení', 'R ∪ S', 'LEKAR[Jmeno] ∪ PACIENT[Jmeno]'], ['Rozdíl', 'R \\ S', 'POKOJ[CisloPokoje] \\ HOSPITALIZACE[CisloPokoje]'], ['Průnik', 'R ∩ S', 'A[x] ∩ B[x]'], ['Kartézský součin', 'R × S', 'POJISTOVNA × ODDELENI'], ['Dělení', 'R ÷ S', 'VYSETRENI[RodneCislo, TypVys] ÷ VYSETRENI[TypVys]'], ['Přejmenování', 'R⟨a → b⟩', 'LEKAR⟨Plat → P2⟩'], ['Seskupení', '{ … }', '{LEKAR * ODDELENI}[Jmeno]'], ['Přejmenování v projekci (DBS portál)', 'R[a->b]', "DOC[DNA->Doktor]"], ['Θ-polospojení zleva / zprava', 'R<p]S · R[p>S', 'DOC<DOC.DID=VIS.DID]VIS'], ['Θ-antispojení zleva / zprava', 'R!<p]S · R![p>S', 'DOC!<DOC.DID=VIS.DID]VIS'], ['Mezikrok', 'X := výraz', "X := DOC(SPE='orthoped')"]];
   const facts = [['Doménová integrita se definuje v', 'CREATE TABLE (ne CHECK)'], ['Coddovo pravidlo „každý údaj dosažitelný přes tabulku, sloupec a PK“', 'pravidlo přístupu'], ['Po agendovém zpracování následovalo', 'integrované zpracování dat'], ['Zdola nahoru', 'univerzální relace, do 25 atributů'], ['Shora dolů', 'nad 25 atributů (prakticky neomezeně), profesionální'], ['Počet tabulek 1:1 / 1:N / M:N', '1 / min. 2 / min. 3'], ['Trigger se spustí', 'při INSERT, UPDATE nebo DELETE'], ['Typy pohledů', 'jednoduchý (1 tabulka), komplexní (více tabulek)'], ['Vlastnosti normalizace', 'ověření modelu, dekompozice, není deterministická, kombinovatelná se syntézou'], ['Logická nezávislost dat', 'změna schématu nevynutí změnu programu'], ['Relačně úplný jazyk', 'umí všechny operace relační algebry'], ['Konec SQL*Plus dávky', 'prázdný řádek'], ['[ ] v syntaxi', 'nepovinná část příkazu'], ['COUNT(sloupec) vs COUNT(*)', 'COUNT(sloupec) nepočítá NULL'], ['Interní schéma popisuje', 'fyzické uložení dat'], ['DBS', 'DB + SŘBD']];
   $('#main').innerHTML = '<section class="band cheat"><div class="lbar"><button class="iconbtn" data-home aria-label="Zpět">' + ICON.x + '</button><h1>Tahák</h1></div>' +
     '<h2>Relační algebra (notace kuchařky)</h2><table class="stack ref"><thead><tr><th>Operace</th><th>Zápis</th><th>Příklad</th></tr></thead><tbody>' + ra.map(r => '<tr><td>' + esc(r[0]) + '</td><td><code>' + esc(r[1]) + '</code></td><td><code>' + esc(r[2]) + '</code></td></tr>').join('') + '</tbody></table>' +
     '<p class="muted">( ) = selekce, [ ] = projekce, { } = seskupení. Přirozené spojení spojuje přes všechny stejně pojmenované atributy – proto se před ním často projektuje. Agregace, ORDER BY a LIKE v čisté RA nejsou.</p>' +
+    '<p class="muted">DBS portál: selekce a projekce se váže jen k relaci těsně před ní, na výsledek spojení ji dáš přes { }. Hodnoty v apostrofech rozlišují velikost písmen, data piš \'01.01.1920\'. Negace rozdílem nebo !<*, nikdy přes !=. „Všechny“ = ÷.</p>' +
     '<h2>SQL – pořadí klauzulí</h2><pre>SELECT [DISTINCT] sloupce | agregace\nFROM tabulky\n[WHERE podmínka pro řádky]\n[GROUP BY sloupce]\n[HAVING podmínka pro skupiny]\n[ORDER BY sloupec [DESC]];</pre>' +
     '<pre>-- vnořený dotaz na minimum (zápočet 2022)\nSELECT CisloPokoje, TypPokoje FROM POKOJ\nWHERE Luzka = (SELECT MIN(Luzka) FROM POKOJ);\n\n-- role a práva (zkouška 2012, 2013)\nCREATE ROLE sestra;\nGRANT SELECT, UPDATE ON pacient TO sestra;\nGRANT sestra TO novakova, dvorakova;\n\n-- pohled\nCREATE VIEW aktualne_hospitalizovani (rodne_cislo, pokoj) AS\n  SELECT RodneCislo, CisloPokoje FROM hospitalizace\n  WHERE Propusteni IS NULL;</pre>' +
     '<h2>Fakta, která padají na písemce</h2><table class="stack ref"><thead><tr><th>Otázka</th><th>Odpověď</th></tr></thead><tbody>' + facts.map(r => '<tr><td>' + esc(r[0]) + '</td><td><b>' + esc(r[1]) + '</b></td></tr>').join('') + '</tbody></table></section>';

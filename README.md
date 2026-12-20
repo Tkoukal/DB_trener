@@ -4,6 +4,7 @@ Trenažér na písemku z databází ve stylu Duolinga: **SQL**, **relační alge
 
 - 30 lekcí, přes 400 úloh od úplných základů po expertní dotazy
 - sekce **Zkouška 2026**: popis zkoušky od spolužáků, cvičný test jako na zkoušce (9 úloh, 90 minut, 30 bodů: 5× SQL nad e-shopem, 2× RA, 10 příkazů mimo SELECT, konceptuální schéma) a stránka **Teorie k ústní** (databáze, záznam, klíče, vztahy, transakce, ACID…)
+- sekce **Nemocnice z Moodle (DBS portál)**: databáze hospital (PAT, DOC, VIS) z Labu 3 a 4 a ordinace (DOCTOR, PATIENT, VISITATION) ze cvičení SQL; RA v notaci editoru DBS portálu včetně Θ-polospojení `R<p]S`, `R[p>S`, mezikroků `X := …` a dat `'01.01.1920'`, SQL úlohy, klíče a uzávěry a kvíz s oficiálními pravidly zkoušky z Cookbooku
 - většina úloh nad jednou velkou databází nemocnice, zkouškové úlohy nad e-shopem ze zkoušky 2026 (oddělení, lékaři, pacienti, pojišťovny, pokoje, hospitalizace, vyšetření, léky, předpisy)
 - před každou lekcí krátký výklad s ukázkou dotazu a živým výsledkem
 - postupná obtížnost: výběr a doplňování → skládání z dílků → psaní celých dotazů
@@ -36,6 +37,8 @@ npm run build    # produkční build do dist/
 | Soubor | Obsah |
 | --- | --- |
 | `src/data.js` | databáze nemocnice a všechny lekce/úlohy |
+| `src/hospital.js` | databáze hospital z DBS portálu a doctors_office z Moodle ČZU |
+| `src/moodle.js` | sekce Nemocnice z Moodle a oficiální pravidla zkoušky (`MOODLE_INFO`) |
 | `src/eshop.js` | databáze e-shopu ze zkoušky 2026 a malý anglický model (klíče `pk`/`fk`) |
 | `src/exam.js` | teorie k ústní, popis zkoušky a tipy (`EXAM_INFO` – sem doplňuj další zkušenosti) a lekce sekce Zkouška 2026 |
 | `src/ra.js` | parser a vyhodnocovač relační algebry |

@@ -1,5 +1,6 @@
 /* Data (databáze nemocnice) a obsah lekcí */
 import { ESHOP } from './eshop.js';
+import { HOSPITAL } from './hospital.js';
 const T = (cols, rows) => ({ cols, rows });
 const DB = {
   ODDELENI: T(["KodOdd", "NazevOdd", "Patro", "Primar"], [
@@ -514,4 +515,5 @@ const SECTIONS = [
 
 const LEVELS = [[0, 'Začátečník'], [100, 'Učeň'], [300, 'Pokročilý'], [700, 'Znalec'], [1200, 'Expert'], [2000, 'Mistr databází']];
 Object.assign(DB, ESHOP); // e-shop ze zkoušky 2026 + anglický model
+Object.assign(DB, HOSPITAL); // databáze hospital z Moodle (DBS portál) + doctors_office
 export { DB, SECTIONS, LEVELS };

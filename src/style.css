@@ -54,7 +54,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px
 @media(max-width:400px){.cards{grid-template-columns:1fr}}
 /* sekce a stezka */
 .sec{border-top:1px solid var(--line);--c:var(--blue);--c2:var(--blue2)}
-.sec-ra{--c:var(--pink);--c2:var(--pink2)}.sec-teo{--c:var(--teal);--c2:var(--teal2)}
+.sec-ra{--c:var(--pink);--c2:var(--pink2)}.sec-hs{--c:var(--blue);--c2:var(--blue2)}.sec-teo{--c:var(--teal);--c2:var(--teal2)}
 .sec-h{background:var(--c);color:#fff;border-radius:20px;padding:18px 22px;max-width:760px;margin:0 auto 18px;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 70%,#000)}
 .sec-h h2{margin:0 0 4px}.sec-h p{margin:0;opacity:.92}
 .path{list-style:none;margin:0 auto;padding:10px 0;max-width:760px;display:flex;flex-direction:column;gap:18px}
