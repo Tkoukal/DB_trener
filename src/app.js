@@ -1,7 +1,7 @@
 import initSqlJs from 'sql.js/dist/sql-wasm.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { DB, SECTIONS, LEVELS } from './content.js';
-import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate } from './coach.js';
+import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
 import { encodeProgress, decodeProgress } from './backup.js';
 import { GRADE as G } from './grade.js';
 import { RA } from './ra.js';
@@ -64,6 +64,12 @@ function runSQL(src, post) {
     const l = r[r.length - 1];
     return l || { columns: [], values: [], note: 'Příkaz proběhl, ale nevrátil žádná data.' };
   } finally { db.close(); }
+}
+// odpověď člověka: špatné uvozovky jsou chyba zápisu, neopravují se potichu
+function runUser(lang, src, post) {
+  const q = quoteProblem(src);
+  if (q) throw new Error(q);
+  return lang === 'ra' ? RA.run(src, DB) : runSQL(src, post);
 }
 const czErr = m => String(m).replace(/^Error: /, '')
   .replace(/no such table: (\S+)/i, 'tabulka $1 neexistuje')
@@ -226,6 +232,8 @@ function startExam() {
   L.total = L.queue.length; view = 'lesson'; renderItem();
 }
 
+// ať klávesnice v mobilu nic sama neopravuje
+const NOFIX = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
 let cur = null; // stav aktuální úlohy
 function renderItem() {
   const it = L.queue[L.idx];
@@ -242,19 +250,19 @@ function renderItem() {
     body += '<div class="opts">' + cur.order.map((oi, k) => '<button class="opt" data-opt="' + oi + '"><kbd>' + (k + 1) + '</kbd><span>' + esc(it.o[oi]) + '</span></button>').join('') + '</div>';
   } else if (it.t === 'gap') {
     if (it.tb) body += schemaBox(it.tb);
-    if (it.lang === 'ra') body += symBar();
+    body += it.lang === 'ra' ? symBar(it.tb) : sqlBar(it.tb);
     let k = 0;
-    body += '<div class="gapline">' + gapParts(it.sol).map(p => p.blank ? '<input class="gapin" data-g="' + (k++) + '" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:' + Math.max(3, Math.max(...p.alts.map(a => a.length)) + 1.5) + 'ch" aria-label="Doplň">' : '<span>' + esc(p.text) + '</span>').join('') + '</div>';
+    body += '<div class="gapline">' + gapParts(it.sol).map(p => p.blank ? '<input class="gapin" data-g="' + (k++) + '" ' + NOFIX + ' style="width:' + Math.max(3, Math.max(...p.alts.map(a => a.length)) + 1.5) + 'ch" aria-label="Doplň">' : '<span>' + esc(p.text) + '</span>').join('') + '</div>';
   } else if (it.t === 'cmds') {
-    body += '<textarea id="ans" class="code" rows="10" spellcheck="false" autocapitalize="off" placeholder="CREATE TABLE\nINSERT\n…"></textarea>';
+    body += '<textarea id="ans" class="code" rows="10" ' + NOFIX + ' placeholder="CREATE TABLE\nINSERT\n…"></textarea>';
   } else if (it.t === 'fill') {
-    body += '<input id="ans" class="inp" autocomplete="off" spellcheck="false" placeholder="Tvoje odpověď">';
+    body += '<input id="ans" class="inp" ' + NOFIX + ' placeholder="Tvoje odpověď">';
   } else if (it.t === 'sql' || it.t === 'txt' || it.t === 'ra') {
     if (it.tb) body += schemaBox(it.tb);
-    if (it.t === 'ra') body += symBar();
-    body += '<textarea id="ans" class="code" rows="' + (it.t === 'txt' ? 5 : 4) + '" spellcheck="false" autocapitalize="off" placeholder="' + (it.t === 'ra' ? 'např. POKOJ(Luzka > 2)[CisloPokoje]' : 'SELECT …') + '"></textarea>';
+    body += it.t === 'ra' ? symBar(it.tb) : sqlBar(it.tb);
+    body += '<textarea id="ans" class="code" rows="' + (it.t === 'txt' ? 5 : 4) + '" ' + NOFIX + ' placeholder="' + (it.t === 'ra' ? 'např. POKOJ(Luzka > 2)[CisloPokoje]' : 'SELECT …') + '"></textarea>';
     if (it.t !== 'txt' && L.exam26) body += '<div class="runrow"><button class="btn ghost" data-syntax>Zkontrolovat syntaxi</button><span class="muted small">Jako na zkoušce: výsledek neuvidíš, jen jestli je dotaz zapsaný správně.</span></div><div id="preview"></div>';
-    else if (it.t !== 'txt') body += '<div class="runrow"><button class="btn ghost" data-run>Spustit a ukázat výsledek</button><span class="muted small">Ctrl+Enter = zkontrolovat</span></div><div id="preview"></div>';
+    else if (it.t !== 'txt') body += '<div class="runrow"><button class="btn ghost" data-run>Spustit a ukázat výsledek</button><span class="muted small keys">Ctrl+Enter = zkontrolovat</span></div><div id="preview"></div>';
   } else if (it.t === 'build') {
     if (it.tb) body += schemaBox(it.tb);
     cur.tokens = shuffle(it.sol.split(' ').concat(it.extra || [])).map((w, i) => ({ w, i }));
@@ -275,10 +283,16 @@ function renderBuild() {
   $('#slot').innerHTML = cur.chosen.length ? cur.chosen.map((t, k) => '<button class="tok on" data-unpick="' + k + '">' + esc(t.w) + '</button>').join('') : '<span class="muted">Klikej na dílky níže…</span>';
   $('#bank').innerHTML = cur.tokens.map(t => '<button class="tok' + (cur.chosen.includes(t) ? ' used' : '') + '" data-pick="' + t.i + '" ' + (cur.chosen.includes(t) ? 'disabled' : '') + '>' + esc(t.w) + '</button>').join('');
 }
-function answerText() { const a = $('#ans'); return a ? a.value : ''; }
+function answerText() { const a = $('#ans'); return a ? (a.matches('.code') ? plainPunct(a.value) : a.value) : ''; }
 const SYMS = ['*', '×', '∪', '∩', '\\', '÷', '<*', '*>', '!<*', '!*>', '∧', '∨', '¬', '{ }', '[ ]', '( )', "' '", '⟨ → ⟩'];
-function symBar() { return '<div class="sym">' + SYMS.map(s => '<button class="symb" data-sym="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>'; }
-function gapValues() { return [...document.querySelectorAll('.gapin')].map(i => i.value); }
+const SQL_SYMS = ["' '", ',', '(', ')', '=', '<', '>', '*', '%', '.', ';'];
+const SQL_WORDS = ['SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'NOT', 'IN', 'JOIN', 'ON', 'GROUP BY', 'HAVING', 'ORDER BY', 'DESC', 'DISTINCT', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'LIKE', 'BETWEEN', 'IS NULL', 'AS'];
+const symBtns = a => a.map(s => '<button class="symb" data-sym="' + esc(s) + '">' + esc(s) + '</button>').join('');
+// řádek s názvy tabulek a sloupců, ukáže se jen na dotykových zařízeních
+const nameBar = tb => tb && tb.length ? '<div class="sym touch line" role="group" aria-label="Tabulky a sloupce">' + symBtns([...new Set(tb.flatMap(n => [n, ...DB[n].cols]))]) + '</div>' : '';
+function symBar(tb) { return '<div class="sym">' + symBtns(SYMS) + '</div>' + nameBar(tb); }
+function sqlBar(tb) { return '<div class="sym touch line" role="group" aria-label="Znaky">' + symBtns(SQL_SYMS) + '</div><div class="sym touch line" role="group" aria-label="Klíčová slova">' + symBtns(SQL_WORDS) + '</div>' + nameBar(tb); }
+function gapValues() { return [...document.querySelectorAll('.gapin')].map(i => plainPunct(i.value)); }
 function showHint() {
   const it = cur.it, max = HINT_STEPS[it.t] || 1;
   if (cur.hint >= max) return check(true);
@@ -297,10 +311,14 @@ function evaluate(it) {
     const c = countCommands(answerText(), it.grp);
     return { ok: c.n >= it.need, score: Math.min(1, c.n / it.need), sol: '<pre>' + esc(it.sol) + '</pre>', note: 'Uznáno ' + c.n + ' z ' + it.need + (c.n ? ': ' + c.found.join(', ') : '') + '.' };
   }
+  if (it.t === 'txt' && quoteProblem(answerText())) return { ok: false, sol: '<pre>' + esc(it.sol) + '</pre>', retry: [quoteProblem(answerText())] };
   if (it.t === 'txt') { const c = G.checkTxt(answerText(), it.checks); return { ok: c.ok, sol: '<pre>' + esc(it.sol) + '</pre>', note: c.ok ? '' : 'Chybí nebo nesedí ' + c.missing + ' z ' + c.total + ' částí řešení.' }; }
   if (it.t === 'gap') {
     const vals = gapValues(), c = checkGap(it.sol, vals);
-    document.querySelectorAll('.gapin').forEach((inp, i) => inp.classList.add(c.res[i] ? 'gok' : 'gbad'));
+    const quote = vals.map(quoteProblem).find(Boolean);
+    if (quote) return { ok: false, sol: '<pre>' + esc(gapSolution(it.sol)) + '</pre>', retry: [quote] };
+    document.querySelectorAll('.gapin').forEach((inp, i) => { const ok = c.res[i] && !c.typos.some(t => t.i === i); inp.classList.toggle('gok', ok); inp.classList.toggle('gbad', !ok); });
+    if (c.ok && c.typos.length) return { ok: false, sol: '<pre>' + esc(gapSolution(it.sol)) + '</pre>', retry: c.typos.map(typoText) };
     const bad = c.res.map((ok, i) => ok ? null : i).filter(i => i !== null);
     const blanks = gapParts(it.sol).filter(p => p.blank);
     const note = c.ok ? '' : bad.map(i => (vals[i].trim() ? '„' + vals[i].trim() + '“' : 'Prázdné políčko') + ' → správně „' + blanks[i].alts[0] + '“').join(', ');
@@ -331,20 +349,34 @@ function evaluate(it) {
     const exp = runSQL(it.sol, it.post);
     let got = null, err = null;
     let rawErr = null;
-    try { got = runSQL(answerText(), it.post); } catch (e) { err = czErr(e.message); rawErr = e.message; }
+    try { got = runUser('sql', answerText(), it.post); } catch (e) { err = czErr(e.message); rawErr = e.message; }
     const ok = !err && G.sameResult(got, exp, !!it.ord);
     const tips = ok ? [] : rawErr ? explainSQLError(rawErr, answerText()) : diagnoseSQL(it, answerText(), got, exp);
-    return { ok, sol: '<pre>' + esc(it.sol) + '</pre>', tips, cmp: ok ? '' : '<div class="cmp"><div><h4>Tvůj výsledek</h4>' + (got ? table(got, 12) : '<p class="muted">—</p>') + '</div><div><h4>Očekávaný výsledek</h4>' + table(exp, 12) + '</div></div>' };
+    const retry = ok ? null : err ? tips : onlyTypos(it, 'sql', exp);
+    return { ok, retry, sol: '<pre>' + esc(it.sol) + '</pre>', tips, cmp: ok ? '' : '<div class="cmp"><div><h4>Tvůj výsledek</h4>' + (got ? table(got, 12) : '<p class="muted">—</p>') + '</div><div><h4>Očekávaný výsledek</h4>' + table(exp, 12) + '</div></div>' };
   }
   if (it.t === 'ra') {
     const exp = RA.run(it.sol, DB);
     let got = null, err = null;
-    try { got = RA.run(answerText(), DB); } catch (e) { err = e.message; }
+    try { got = runUser('ra', answerText()); } catch (e) { err = e.message; }
     const ok = !err && G.sameResult(got, exp, false);
     const tips = ok ? [] : err ? [err].concat(diagnoseRA(it, answerText(), null, null)).slice(0, 3) : diagnoseRA(it, answerText(), got, exp);
-    return { ok, sol: '<pre>' + esc(it.sol) + '</pre>', tips, cmp: ok ? '' : '<div class="cmp"><div><h4>Tvůj výsledek</h4>' + (got ? table(got, 12) : '<p class="muted">—</p>') + '</div><div><h4>Očekávaný výsledek</h4>' + table(exp, 12) + '</div></div>' };
+    const retry = ok ? null : err ? [err] : onlyTypos(it, 'ra', exp);
+    return { ok, retry, sol: '<pre>' + esc(it.sol) + '</pre>', tips, cmp: ok ? '' : '<div class="cmp"><div><h4>Tvůj výsledek</h4>' + (got ? table(got, 12) : '<p class="muted">—</p>') + '</div><div><h4>Očekávaný výsledek</h4>' + table(exp, 12) + '</div></div>' };
   }
 }
+// dotaz je dobře až na velikost písmen nebo diakritiku v textu → upozornění, jinak null
+function onlyTypos(it, lang, exp) {
+  const { fixed, typos } = repairLiterals(answerText(), it.sol);
+  if (!typos.length) return null;
+  try { return G.sameResult(runUser(lang, fixed, it.post), exp, lang === 'sql' && !!it.ord) ? typos.map(typoText) : null; } catch (e) { return null; }
+}
+// výsledek tlačítka Spustit; prázdný výsledek rovnou vysvětlí překlep v hodnotě
+function runPreview(lang, src, r, max) {
+  const tips = !r.values.length && !(L && L.exam) && (lang === 'ra' || /^\s*SELECT\b/i.test(src)) ? literalAdvice(src) : [];
+  return table(r, max) + (tips.length ? '<ul class="tips warnbox">' + tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '');
+}
+function clearWarn() { const c = $('#check.warn'); if (c) { c.classList.remove('warn'); $('#fb').innerHTML = ''; } }
 function hasAnswer(it) {
   if (it.t === 'mc') return cur.sel !== null;
   if (it.t === 'build') return cur.chosen.length > 0;
@@ -359,6 +391,15 @@ function check(skip) {
   if ((it.t === 'sql' || it.t === 'build') && !SQL) { $('#fb').innerHTML = '<p class="muted">' + (sqlErr ? 'SQL engine se nenačetl – obnov stránku.' : 'Ještě načítám SQL engine, zkus to za chvilku.') + '</p>'; return; }
   let r;
   try { r = skip ? Object.assign(evaluate(it), { ok: false, note: '', cmp: '' }) : evaluate(it); } catch (e) { r = { ok: false, sol: '', note: 'Chyba: ' + e.message }; }
+  if (r.retry && r.retry.length && !skip && !L.exam && !cur.warned) {
+    // chyba zápisu: poprvé jen upozornit, podruhé v téže úloze se počítá jako špatná odpověď
+    cur.warned = true;
+    $('#check').classList.add('warn');
+    $('#fb').innerHTML = '<h3>Oprav zápis a zkus to znovu</h3><ul class="tips">' + r.retry.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><p class="muted small">Teď se to nepočítá. Další chyba v zápisu u téhle úlohy už bude špatně.</p>';
+    return;
+  }
+  if (r.retry && !r.tips) r.tips = r.retry;
+  clearWarn();
   cur.state = 'feedback';
   if (L.exam) { L.answers.push({ it, ok: r.ok, r, given: skip ? '' : givenText(it) }); return next(); }
   if (r.ok) {
@@ -530,15 +571,16 @@ function renderSand() {
   view = 'sand'; renderTop();
   $('#main').innerHTML = '<section class="band sand"><div class="lbar"><button class="iconbtn" data-home aria-label="Zpět">' + ICON.x + '</button><h1>Pískoviště</h1></div>' +
     '<div class="seg"><button class="' + (sandMode === 'sql' ? 'on' : '') + '" data-mode="sql">SQL</button><button class="' + (sandMode === 'ra' ? 'on' : '') + '" data-mode="ra">Relační algebra</button></div>' +
-    (sandMode === 'ra' ? symBar() : '') +
-    '<textarea id="ans" class="code" rows="6" spellcheck="false" placeholder="' + (sandMode === 'sql' ? 'SELECT * FROM LEKAR;' : '{LEKAR * ODDELENI}[Jmeno, NazevOdd]') + '"></textarea>' +
+    (sandMode === 'ra' ? symBar() : sqlBar()) +
+    '<textarea id="ans" class="code" rows="6" ' + NOFIX + ' placeholder="' + (sandMode === 'sql' ? 'SELECT * FROM LEKAR;' : '{LEKAR * ODDELENI}[Jmeno, NazevOdd]') + '"></textarea>' +
     '<div class="runrow"><button class="btn primary" data-sandrun>Spustit</button>' + (sandMode === 'sql' ? '<button class="btn ghost" data-sandreset>Obnovit data</button><span class="muted small">Změny (INSERT, CREATE…) se tu drží, dokud data neobnovíš.</span>' : '') + '</div><div id="preview"></div>' +
     '<h3>Tabulky</h3>' + schemaBox(Object.keys(DB)) + '</section>';
 }
 function sandRun() {
   const src = answerText(), out = $('#preview');
   try {
-    if (sandMode === 'ra') { out.innerHTML = table(RA.run(src, DB), 200); return; }
+    if (sandMode === 'ra') { out.innerHTML = runPreview('ra', src, runUser('ra', src), 200); return; }
+    if (quoteProblem(src)) throw new Error(quoteProblem(src));
     if (!SQL) throw new Error('SQL engine se ještě načítá…');
     if (!sandDb) { sandDb = new SQL.Database(); sandDb.exec(schema); }
     const r = sandDb.exec(G.prepSQL(src));
@@ -566,11 +608,32 @@ document.addEventListener('focusin', e => { if (e.target.matches('#ans, .gapin')
 function insertSym(sym) {
   const a = (lastField && document.contains(lastField)) ? lastField : ($('#ans') || $('.gapin')); if (!a) return;
   const parts = { '{ }': ['{', '}'], '[ ]': ['[', ']'], '( )': ['(', ')'], "' '": ["'", "'"], '⟨ → ⟩': ['⟨', ' → ⟩'] }[sym];
-  const s = a.selectionStart, e = a.selectionEnd, v = a.value;
-  if (parts) { a.value = v.slice(0, s) + parts[0] + v.slice(s, e) + parts[1] + v.slice(e); a.selectionStart = a.selectionEnd = s + parts[0].length + (e - s); }
-  else { const ins = (/[\w)\]}]$/.test(v.slice(0, s)) ? ' ' : '') + sym + ' '; a.value = v.slice(0, s) + ins + v.slice(e); a.selectionStart = a.selectionEnd = s + ins.length; }
-  a.focus();
+  const v = a.value; let s = a.selectionStart, e = a.selectionEnd;
+  // kurzor těsně před koncovým apostrofem: další znak patří až za text, ne do něj
+  const atEnd = s === e && v[s] === "'" && (v.slice(0, s).match(/'/g) || []).length % 2 === 1;
+  if (atEnd && sym !== '%') { s = ++e; if (sym === "' '") { a.focus(); a.setSelectionRange(s, s); return; } }
+  let pre = v.slice(0, s), ins, back = 0;
+  if (parts) { ins = parts[0] + v.slice(s, e) + parts[1]; back = parts[1].length; }
+  else if ('%.('.includes(sym)) ins = sym;
+  else if (',;)'.includes(sym)) { pre = pre.replace(/ +$/, ''); ins = sym + (sym === ',' ? ' ' : ''); }
+  else ins = (/[\p{L}\p{N}_)\]}'*]$/u.test(pre) ? ' ' : '') + sym + (/^(COUNT|SUM|AVG|MIN|MAX)$/.test(sym) ? '' : ' ');
+  a.value = pre + ins + v.slice(e);
+  const at = pre.length + ins.length - back;
+  a.focus(); a.setSelectionRange(at, at); clearWarn();
 }
+// klepnutí na lištu nesmí schovat klávesnici
+document.addEventListener('mousedown', e => { if (e.target.closest('.symb')) e.preventDefault(); });
+// chytré uvozovky a pomlčky z mobilu hned zobrazit jako obyčejné znaky
+function tidyField(e) {
+  const a = e.target; if (!a.matches || !a.matches('textarea.code, .gapin, .inp')) return;
+  if (e.type === 'input') clearWarn();
+  if (e.isComposing || a.matches('.inp')) return;
+  const t = plainPunct(a.value); if (t === a.value) return;
+  const at = plainPunct(a.value.slice(0, a.selectionStart)).length;
+  a.value = t; a.setSelectionRange(at, at);
+}
+document.addEventListener('input', tidyField);
+document.addEventListener('compositionend', tidyField);
 document.addEventListener('click', e => {
   const t = e.target.closest('button, [data-go]'); if (!t) return;
   const d = t.dataset;
@@ -594,12 +657,12 @@ document.addEventListener('click', e => {
   else if (d.sym) insertSym(d.sym);
   else if (d.run !== undefined && cur) {
     const out = $('#preview');
-    try { out.innerHTML = table(cur.it.t === 'ra' ? RA.run(answerText(), DB) : runSQL(answerText(), cur.it.post), 30); }
+    try { out.innerHTML = runPreview(cur.it.t, answerText(), runUser(cur.it.t, answerText(), cur.it.post), 30); }
     catch (err) { out.innerHTML = '<p class="err">Chyba: ' + esc(cur.it.t === 'ra' ? err.message : czErr(err.message)) + '</p>'; }
   }
   else if (d.syntax !== undefined && cur) {
     const out = $('#preview');
-    try { cur.it.t === 'ra' ? RA.run(answerText(), DB) : runSQL(answerText()); out.innerHTML = '<p class="okmsg">Syntaxe je v pořádku.</p>'; }
+    try { runUser(cur.it.t, answerText()); out.innerHTML = '<p class="okmsg">Syntaxe je v pořádku.</p>'; }
     catch (err) { out.innerHTML = '<p class="err">Chyba: ' + esc(cur.it.t === 'ra' ? err.message : czErr(err.message)) + '</p>'; }
   }
   else if (d.check !== undefined) check(false);
@@ -644,7 +707,7 @@ function showBackup() {
   modal('<h3>Záloha pokroku</h3><p>Když se ti v prohlížeči mažou data, zkopíruj si tenhle kód (třeba do poznámek nebo do e-mailu sobě). Příště ho vložíš dolů a pokračuješ, kde jsi skončil.</p>' +
     '<textarea id="bcode" class="code" rows="4" readonly spellcheck="false">' + esc(code) + '</textarea>' +
     '<div class="actions"><button class="btn primary" data-copycode>Kopírovat kód</button></div><p id="bmsg" class="muted small" aria-live="polite"></p>' +
-    '<h4>Načíst ze zálohy</h4><textarea id="bin" class="code" rows="3" spellcheck="false" autocapitalize="off" placeholder="Sem vlož kód DBT1-…"></textarea>' +
+    '<h4>Načíst ze zálohy</h4><textarea id="bin" class="code" rows="3" ' + NOFIX + ' placeholder="Sem vlož kód DBT1-…"></textarea>' +
     '<div class="actions"><button class="btn" data-loadcode>Načíst pokrok</button><button class="btn ghost" data-close>Zavřít</button></div><p id="berr" class="small" aria-live="polite"></p>');
 }
 function copyCode() {

@@ -26,7 +26,17 @@ const normBlank = s => G.strip(String(s)).toLowerCase().replace(/[„“”‚�
 export function checkGap(sol, values) {
   const blanks = gapParts(sol).filter(p => p.blank);
   const res = blanks.map((b, i) => b.alts.some(a => normBlank(a) === normBlank(values[i] || '')));
-  return { ok: res.every(Boolean), res };
+  // typos: políčko sedí až na velikost písmen nebo diakritiku v textové hodnotě ('BRNO' místo 'Brno')
+  const typos = []; let before = '', k = 0;
+  for (const part of gapParts(sol)) {
+    if (!part.blank) { before += part.text; continue; }
+    const val = String(values[k] || '').trim(), inside = (before.match(/'/g) || []).length % 2 === 1;
+    const lits = x => (inside ? [x.trim()] : [...x.matchAll(/'([^']*)'/g)].map(m => m[1])).join('\n');
+    const same = part.alts.filter(a => normBlank(a) === normBlank(val));
+    if (same.length && !same.some(a => lits(a) === lits(val))) typos.push({ i: k, got: val, want: same[0] });
+    before += part.alts[0]; k++;
+  }
+  return { ok: res.every(Boolean), res, typos };
 }
 
 // ---------- nápovědy ----------
@@ -104,7 +114,35 @@ export function hint(it, level) {
 // ---------- vysvětlení chyb ----------
 const DBSTR = new Set(); for (const t of Object.values(DB)) for (const r of t.rows) for (const v of r) if (typeof v === 'string') DBSTR.add(v);
 const fold = s => G.strip(s).toLowerCase().trim();
-function literalAdvice(src) {
+// text zapsaný jinak velkými písmeny nebo bez diakritiky → opravená podoba; napřed podle řešení, pak podle dat
+export function repairLiterals(src, sol) {
+  const want = [...String(sol).matchAll(/'([^']*)'/g)].map(m => m[1]), typos = [];
+  const fixed = String(src).replace(/'([^']*)'/g, (all, v) => {
+    if (want.includes(v)) return all;
+    const near = want.find(w => fold(w) === fold(v)) ?? (DBSTR.has(v) ? undefined : [...DBSTR].find(d => fold(d) === fold(v)));
+    if (near === undefined) return all;
+    typos.push({ got: v, want: near });
+    return "'" + near + "'";
+  });
+  return { fixed, typos };
+}
+export const typoText = t => 'Máš tam „' + t.got + '“, správně je „' + t.want + '“. V textu záleží na velkých a malých písmenech i na diakritice.';
+
+// znaky, které mobilní klávesnice sama vymění za „hezčí“ → zpět na ty, které člověk stiskl
+export const plainPunct = s => String(s).replace(/[‘’‚‛]/g, "'").replace(/[“”„‟]/g, '"').replace(/—/g, '--').replace(/–/g, '-').replace(/\u00a0/g, ' ');
+
+// špatné uvozovky kolem textu; vrací vysvětlení, nebo null
+const NAMES = new Set(Object.entries(DB).flatMap(([n, t]) => [n, ...t.cols]).map(x => x.toLowerCase()));
+export function quoteProblem(src) {
+  const s = String(src), bad = /[´`′ʹ＇]/.exec(s);
+  if (bad) return 'Špatný apostrof: místo „' + bad[0] + '“ patří kolem textu rovný apostrof \', např. \'Brno\'.';
+  const code = s.replace(/'[^']*'/g, m => ' '.repeat(m.length));
+  for (const m of code.matchAll(/(?:(?<!-)[=<>≠≤≥(,]|\b(?:LIKE|BETWEEN|AND))\s*"([^"]*)"/gi)) {
+    if (!NAMES.has(m[1].toLowerCase().replace(/^.*\./, ''))) return 'Špatné uvozovky: text patří do apostrofů, tedy \'' + m[1] + '\', ne "' + m[1] + '".';
+  }
+  return null;
+}
+export function literalAdvice(src) {
   const out = [];
   for (const m of String(src).replace(/[„“”‚‘’]/g, "'").matchAll(/'([^']*)'/g)) {
     const v = m[1]; if (/[%_]/.test(v) || DBSTR.has(v)) continue;
