@@ -1,0 +1,19 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "progress": {
+      ".indexOn": "t",
+      ".read": "query.orderByChild === 't' && query.endAt <= now - 15811200000",
+      "$id": {
+        ".read": "$id.matches(/^[0-9a-f]{64}$/)",
+        ".write": "$id.matches(/^[0-9a-f]{64}$/) && (newData.exists() || data.child('t').val() < now - 15811200000)",
+        ".validate": "newData.hasChildren(['c', 'r', 't'])",
+        "c": { ".validate": "newData.isString() && newData.val().beginsWith('DBT1-') && newData.val().length < 20000" },
+        "r": { ".validate": "newData.isString() && newData.val().length <= 32" },
+        "t": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

@@ -182,3 +182,10 @@ table.ref{border-collapse:collapse;width:100%;margin:8px 0 12px}.ref th,.ref td{
 .qa{border-top:1px solid var(--line);padding:8px 0}.qa summary{cursor:pointer;font-weight:600}.qa p{margin:6px 0 0;color:var(--mut)}
 .th{scroll-margin-top:80px}
 .okmsg{color:var(--good);font-weight:600}
+/* účet */
+.accbtn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:700;border-radius:99px;padding:6px 12px;min-height:36px;max-width:160px;flex:none}
+.accbtn.in{background:var(--blue2);border-color:var(--blue2);color:light-dark(var(--blue),#c9cfff)}
+.accbtn svg{width:16px;height:16px;flex:none}.accbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld{display:block;font-weight:600;margin:10px 0}.fld .inp{display:block;width:100%;box-sizing:border-box;margin-top:4px}
+.accbtn i{font-style:normal}.accbtn span::first-letter{text-transform:uppercase}
+@media(max-width:600px){.accbtn{max-width:112px;padding:6px 10px}.accbtn i{display:none}}

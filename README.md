@@ -14,6 +14,7 @@ Trenažér na písemku z databází ve stylu Duolinga: **SQL**, **relační alge
 - okamžitá zpětná vazba: tvůj výsledek vedle očekávaného
 - zkouškový simulátor (8 otázek, známka), opakování chyb, pískoviště, tahák
 - XP, denní cíl a série dní; postup se ukládá v prohlížeči
+- účet jen na jméno, bez hesla: stejné jméno na jiném zařízení načte stejný postup (viz [Účty](#účty))
 - záloha pokroku jako kód ke zkopírování a přeskočení na libovolnou lekci (hodí se na PC, kde se mažou data prohlížeče)
 - instalovatelná aplikace (PWA) – funguje na mobilu i PC a i offline
 
@@ -58,6 +59,15 @@ mc('Otázka?', ['správně', 'špatně', 'špatně'], 0, 'Vysvětlení.'),
 ```
 
 Úloha se kontroluje porovnáním výsledku odpovědi s výsledkem vzorového řešení. `npm test` ověří, že každé řešení vrací data.
+
+## Účty
+
+Postup se ukládá do Firebase Realtime Database (bezplatný tarif Spark). Adresa databáze je v `src/config.js`; když je prázdná, účty jsou vypnuté.
+
+- Jméno se v prohlížeči zahashuje a hash je adresa záznamu. Heslo není, takže kdo zná jméno, dostane se k postupu.
+- Změny ze dvou zařízení slučuje `src/merge.js`, komunikaci řeší `src/cloud.js`.
+- Záznam, do kterého se půl roku nic neuložilo, smaže aplikace při dalším spuštění u kohokoli.
+- Pravidla databáze jsou v `database.rules.json` a vkládají se ručně ve Firebase konzoli (Realtime Database → Rules).
 
 ## Nasazení
 
