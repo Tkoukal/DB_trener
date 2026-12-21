@@ -101,6 +101,18 @@ describe('relační algebra', () => {
     ok('VYSETRENI[RodneCislo, TypVys] ÷ VYSETRENI[TypVys]', 1);
     ok('POJISTOVNA × ODDELENI', 45);
   });
+  it('notace DBS portálu (databáze hospital)', () => {
+    ok('DOC<DOC.DID=VIS.DID]VIS', 5);
+    ok('DOC!<DOC.DID=VIS.DID]VIS', 1);
+    ok('VIS[VIS.DID=DOC.DID>DOC', 5);
+    ok('VIS![VIS.DID=DOC.DID>DOC', 1);
+    ok("PAT(PDB<'01.01.1920')[PNA,PAD]", 1);
+    ok("VIS(DVI='06/12/1995 00:00:00')[DID]", 1);
+    ok('{DOC!<*VIS}[DNA->"LAZY MAN"]', 1);
+    ok("X := DOC(SPE='orthoped')\nX[DNA]", 2);
+    ok("VIS[PID,DID] ÷ DOC(SPE='orthoped')[DID]", 2);
+    expect(() => RA.run('X := DOC\n', DB)).toThrow(/výsledným výrazem/);
+  });
   it('srozumitelné chyby', () => {
     expect(() => RA.run('POKOJ[Luzka > 5]', DB)).toThrow(/kulaté závorky/);
     expect(() => RA.run('XYZ', DB)).toThrow(/neexistuje/);
