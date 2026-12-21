@@ -506,11 +506,11 @@ function renderTheory() {
   view = 'theory'; renderTop();
   $('#main').innerHTML = '<section class="band cheat theory"><div class="lbar"><button class="iconbtn" data-home aria-label="Zpět">' + ICON.x + '</button><h1>Teorie k ústní</h1></div>' +
     '<p class="lead">U ústní části dostaneš dva pojmy. Odpověz definicí jednou větou, dej příklad (třeba z e-shopu) a přidej pár věcí navíc. Pak přijdou doplňující otázky – rozklikni si je a zkus odpovědět dřív, než uvidíš řešení.</p>' +
-    '<div class="actions"><button class="btn primary" data-go="zk1">Procvičit pojmy</button><button class="btn ghost" data-go="zk2">Doplňující otázky</button></div>' +
+    '<div class="actions"><button class="btn primary" data-go="zk1">Procvičit pojmy</button><button class="btn ghost" data-force="zk2">Doplňující otázky</button></div>' +
     '<nav class="toc">' + THEORY.map((t, i) => '<a href="#th' + i + '">' + esc(t.term) + '</a>').join('') + '</nav>' +
     THEORY.map((t, i) => '<article class="icard th" id="th' + i + '"><h3>' + esc(t.term) + (t.oral ? ' <span class="tag ex">Padá na ústní</span>' : '') + '</h3><p><b>' + esc(t.def) + '</b></p>' +
       '<ul>' + t.more.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul>' +
-      (t.ask && t.ask.length ? '<h4>Doplňující otázky</h4>' + t.ask.map(q => '<details class="qa"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>').join('') : '') + '</article>').join('') + '</section>';
+      (t.ask && t.ask.length ? '<h4>Doplňující otázky</h4>' + t.ask.map(q => '<details class="qa"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>').join('') : '') + '</article>').join('') + '<p class="muted small">' + esc(EXAM_INFO.older) + ' ' + esc(EXAM_INFO.web) + '</p><div class="actions"><button class="btn ghost" data-force="zk8">Procvičit otázky z roku 2021</button></div><div class="actions"><button class="btn primary" data-force="zk7">Procvičit rozšířené okruhy</button></div></section>';
   window.scrollTo(0, 0);
 }
 
