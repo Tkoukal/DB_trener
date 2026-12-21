@@ -125,6 +125,13 @@ table.matrix{border-collapse:collapse;margin-top:6px}
 .sol span{font-weight:700;font-size:14px}.note{font-weight:600;margin:4px 0}
 .cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}.cmp h4{margin:0;font-size:13px;color:var(--mut)}
 @media(max-width:600px){.cmp{grid-template-columns:1fr}.cbtns{width:100%}.cbtns .btn{flex:1}}
+/* dotyková zařízení: lišta se znaky a názvy, chyba zápisu */
+.sym.touch{display:none}
+.sym.line{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*max(4vw,16px));padding-right:max(4vw,16px)}
+.sym.line .symb{flex:none;min-height:44px;font-size:15px}
+@media(any-pointer:coarse){.sym.touch{display:flex}.symb{min-height:44px;touch-action:manipulation}.keys{display:none}}
+.check.warn{background:light-dark(#fff6dc,#2e2510);border-color:var(--gold)}
+.tips.warnbox{border-left:5px solid var(--gold);background:light-dark(#fff6dc,#2e2510);border-radius:10px;padding:10px 14px 10px 30px}
 /* konec */
 .done{text-align:center;max-width:860px;margin:0 auto}
 .burst{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;background:var(--gold);display:grid;place-items:center;color:#fff;box-shadow:0 8px 0 #b37800}.burst svg{width:56px;height:56px}
@@ -182,10 +189,3 @@ table.ref{border-collapse:collapse;width:100%;margin:8px 0 12px}.ref th,.ref td{
 .qa{border-top:1px solid var(--line);padding:8px 0}.qa summary{cursor:pointer;font-weight:600}.qa p{margin:6px 0 0;color:var(--mut)}
 .th{scroll-margin-top:80px}
 .okmsg{color:var(--good);font-weight:600}
-/* dotyková zařízení: lišta se znaky a názvy, chyba zápisu */
-.sym.touch{display:none}
-.sym.line{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*max(4vw,16px));padding-right:max(4vw,16px)}
-.sym.line .symb{flex:none;min-height:44px;font-size:15px}
-@media(any-pointer:coarse){.sym.touch{display:flex}.symb{min-height:44px;touch-action:manipulation}.keys{display:none}}
-.check.warn{background:light-dark(#fff6dc,#2e2510);border-color:var(--gold)}
-.tips.warnbox{border-left:5px solid var(--gold);background:light-dark(#fff6dc,#2e2510);border-radius:10px;padding:10px 14px 10px 30px}
