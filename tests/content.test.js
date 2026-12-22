@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import initSqlJs from 'sql.js';
 import { DB, SECTIONS, EQ_MISSES } from '../src/content.js';
-import { checkGap, gapSolution, hint, skeleton, diagnoseSQL, explainSQLError } from '../src/coach.js';
+import { checkGap, gapSolution, hint, skeleton, diagnoseSQL, explainSQLError, repairLiterals, plainPunct, quoteProblem } from '../src/coach.js';
 import { GRADE as G } from '../src/grade.js';
 import { RA } from '../src/ra.js';
 import { countCommands, THEORY, EXAM_SECTION } from '../src/exam.js';
@@ -180,5 +180,33 @@ describe('zkouška 2026', () => {
   it('teorie obsahuje všechny pojmy z ústní', () => {
     const terms = THEORY.filter(t => t.oral).map(t => t.term);
     expect(terms).toEqual(['Databáze', 'Záznam', 'Primární klíč', 'Cizí klíč', 'Vztahy (vazby)', 'Transakce', 'ACID']);
+  });
+});
+
+describe('psaní na mobilu', () => {
+  it('chytré uvozovky a pomlčky se vrátí na obyčejné', () => {
+    expect(plainPunct('‚Brno‘ ’x’ „a“ — –')).toBe("'Brno' 'x' \"a\" -- -");
+  });
+  it('špatný apostrof nebo uvozovky kolem textu jsou chyba zápisu', () => {
+    for (const q of ['Mesto = ´Brno´', 'Mesto = `Brno`']) expect(quoteProblem(q)).toMatch(/apostrof/);
+    for (const q of ['Mesto = "Brno"', 'Mesto IN ("Brno", \'Praha\')', 'Jmeno LIKE "N%"']) expect(quoteProblem(q)).toMatch(/uvozovky/);
+    for (const q of ["Mesto = 'Brno'", 'SELECT Jmeno "Celé jméno", Mesto AS "Město" FROM PACIENT', 'SELECT "Jmeno", "Mesto" FROM PACIENT']) expect(quoteProblem(q)).toBe(null);
+  });
+  it('žádné vzorové řešení nehlásí špatné uvozovky', () => {
+    for (const x of items) if (['sql', 'ra', 'txt'].includes(x.t)) expect(quoteProblem(x.sol), x.id).toBe(null);
+  });
+  it('najde text s jinou velikostí písmen', () => {
+    const sol = "SELECT Jmeno FROM PACIENT WHERE Mesto = 'Brno';";
+    const r = repairLiterals("select Jmeno from pacient where Mesto = 'BRNO'", sol);
+    expect(r.typos).toEqual([{ got: 'BRNO', want: 'Brno' }]);
+    expect(G.sameResult(runSQL(r.fixed), runSQL(sol))).toBe(true);
+    expect(repairLiterals(sol, sol).typos).toEqual([]);
+    expect(repairLiterals("Mesto = 'Praha'", sol).typos).toEqual([]);
+  });
+  it('doplňovačka pozná velikost písmen v textu, ale ne v příkazech', () => {
+    expect(checkGap("SELECT * ⟦FROM⟧ T WHERE Mesto = ⟦'Brno'⟧", ['from', "'BRNO'"]).typos).toHaveLength(1);
+    expect(checkGap("WHERE Mesto = '⟦Brno⟧'", ['brno']).typos).toHaveLength(1);
+    expect(checkGap("SELECT * ⟦FROM⟧ T WHERE Mesto = ⟦'Brno'⟧", ['from', "'Brno'"]).typos).toEqual([]);
+    for (const x of items.filter(i => i.t === 'gap')) expect(checkGap(x.sol, [...x.sol.matchAll(/⟦(.*?)⟧/g)].map(m => m[1].split('|')[0])).typos, x.id).toEqual([]);
   });
 });

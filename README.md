@@ -11,6 +11,8 @@ Trenažér na písemku z databází ve stylu Duolinga: **SQL**, **relační alge
 - nápověda ve třech krocích (postrčení → kostra řešení → řešení) a vysvětlení, co je v odpovědi špatně
 - SQL a relační algebra vedle sebe u výkladu i u řešení
 - SQL se spouští přímo v prohlížeči (SQLite přes [sql.js](https://sql.js.org)), relační algebru vyhodnocuje vlastní parser
+- špatný apostrof, velikost písmen v textu (`'BRNO'` místo `'Brno'`) nebo syntaktická chyba: poprvé jen upozornění a nový pokus, podruhé v téže úloze se počítá jako špatně
+- na mobilu a tabletu lišta se znaky, klíčovými slovy a názvy sloupců; automatické opravy klávesnice jsou vypnuté
 - okamžitá zpětná vazba: tvůj výsledek vedle očekávaného
 - zkouškový simulátor (8 otázek, známka), opakování chyb, pískoviště, tahák
 - XP, denní cíl a série dní; postup se ukládá v prohlížeči
