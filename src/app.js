@@ -3,6 +3,9 @@ import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { DB, SECTIONS, LEVELS } from './content.js';
 import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate } from './coach.js';
 import { encodeProgress, decodeProgress } from './backup.js';
+import { CLOUD_URL } from './config.js';
+import { accountId, createStore, syncOnce, normName } from './cloud.js';
+import { emptyProgress, hasProgress } from './merge.js';
 import { GRADE as G } from './grade.js';
 import { RA } from './ra.js';
 import { THEORY, EXAM_INFO, countCommands } from './exam.js';
@@ -28,9 +31,15 @@ const DAILY = 50, PER_LESSON = 8;
 
 // ---------- stav ----------
 const KEY = 'dbtrener-v1';
-let S = { xp: 0, streak: 0, last: null, day: null, dayXp: 0, lessons: {}, wrong: {}, ok: {}, exams: [] };
+let S = emptyProgress();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+const save = () => { saveLocal(); queueSync(); };
+// účet (viz cloud.js); base = stav po poslední synchronizaci
+const ACC_KEY = 'dbtrener-ucet';
+const store = CLOUD_URL ? createStore(CLOUD_URL) : null;
+let acc = null, syncState = 'ok', syncTimer = 0, syncing = null, syncAgain = false, joining = null;
+try { if (store) acc = JSON.parse(localStorage.getItem(ACC_KEY)); } catch (e) { }
 const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return today(d); };
 const curStreak = () => (S.last === today() || S.last === yesterday()) ? S.streak : 0;
@@ -93,6 +102,7 @@ const ICON = {
   crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 5 4 4-7 4 7 5-4-2 12H5z" fill="currentColor"/></svg>',
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>',
   db: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3" fill="currentColor"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5c0 1.7-3.6 3-8 3S4 6.7 4 5zm0 8v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6c0 1.7-3.6 3-8 3s-8-1.3-8-3z" fill="currentColor" opacity=".75"/></svg>',
+  user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'
 };
 
@@ -103,7 +113,8 @@ function renderTop() {
     '<span class="stat fire' + (curStreak() ? '' : ' off') + '" title="Série dní v řadě">' + ICON.flame + curStreak() + '</span>' +
     '<span class="stat xp" title="Celkem XP">' + ICON.bolt + S.xp + '</span>' +
     '<span class="ring" title="Denní cíl ' + DAILY + ' XP" style="--p:' + (d * 100) + '"><span>' + Math.min(dayXp(), DAILY) + '/' + DAILY + '</span></span>' +
-    '<span class="lvl">' + esc(lv.name) + '</span>';
+    '<span class="lvl">' + esc(lv.name) + '</span>' +
+    (store ? '<button class="accbtn' + (acc ? ' in' : '') + '" data-account>' + ICON.user + '<span>' + (acc ? esc(acc.name) : '<i>Zadat </i>jméno') + '</span></button>' : '');
 }
 
 // ---------- domovská stránka ----------
@@ -127,7 +138,7 @@ function renderHome() {
     '<p class="lead">SQL, relační algebra, normalizace a teorie. Začni úplně od nuly: každá lekce má krátký výklad s ukázkou, pak výběr, doplňování a skládání dílků, a teprve potom psaní celých dotazů. Úlohy vychází ze zkouškových variant, zápočtu 2022 a kuchařky relační algebry.</p>' +
     '<div class="lvbar"><div><b>' + esc(lv.name) + '</b><span>' + (lv.to ? S.xp + ' / ' + lv.to + ' XP do další úrovně' : 'Nejvyšší úroveň') + '</span></div><i style="width:' + pct + '%"></i></div>' +
     '<div class="actions">' + (nl ? '<button class="btn primary big" data-go="' + nl.id + '">' + (finished ? 'Pokračovat' : 'Začít') + ': ' + esc(nl.name) + '</button>' : '<button class="btn primary big" data-exam>Zkouškový simulátor</button>') + '</div>' +
-    '<p class="muted small">Hotovo ' + finished + ' z ' + total + ' lekcí. Postup se ukládá v tomto prohlížeči.</p><p class="small backupline"><button class="linkbtn" data-backup>Záloha pokroku (kód)</button> · <button class="linkbtn" data-jump>Přeskočit na lekci</button></p></div>' +
+    '<p class="muted small">Hotovo ' + finished + ' z ' + total + ' lekcí. <span id="syncline">' + esc(syncText()) + '</span></p><p class="small backupline"><button class="linkbtn" data-backup>Záloha pokroku (kód)</button> · <button class="linkbtn" data-jump>Přeskočit na lekci</button></p></div>' +
     '<div class="cards">' +
     '<button class="card c-exam" data-examinfo><b>Zkouška 2026</b><span>Jak zkouška vypadá, oficiální pravidla z Moodle, tipy od spolužáků a cvičný test: 9 úloh, 90 minut, 30 bodů.</span></button>' +
     '<button class="card c-teo" data-theory><b>Teorie k ústní</b><span>Databáze, klíče, vztahy, transakce, ACID: definice, jak je rozvést a doplňující otázky.</span></button>' +
@@ -609,9 +620,16 @@ document.addEventListener('click', e => {
   else if (d.sandrun !== undefined) sandRun();
   else if (d.sandreset !== undefined) { if (sandDb) sandDb.close(); sandDb = null; $('#preview').innerHTML = '<p class="muted">Data obnovena.</p>'; }
   else if (d.reset !== undefined) showReset();
-  else if (d.doreset !== undefined) { S = { xp: 0, streak: 0, last: null, day: null, dayXp: 0, lessons: {}, wrong: {}, ok: {}, exams: [] }; save(); $('#modal').hidden = true; renderHome(); }
+  else if (d.doreset !== undefined) { S = emptyProgress(); save(); $('#modal').hidden = true; renderHome(); }
   else if (d.close !== undefined) $('#modal').hidden = true;
   else if (d.backup !== undefined) showBackup();
+  else if (d.account !== undefined) showAccount();
+  else if (d.login !== undefined) login();
+  else if (d.accmerge !== undefined) finishLogin('merge');
+  else if (d.accremote !== undefined) finishLogin('remote');
+  else if (d.logout !== undefined) logout(false);
+  else if (d.logoutforce !== undefined) logout(true);
+  else if (d.syncnow !== undefined) syncNow().then(showAccount);
   else if (d.jump !== undefined) showSkip();
   else if (d.skipto) skipTo(d.skipto);
   else if (d.copycode !== undefined) copyCode();
@@ -655,12 +673,98 @@ function copyCode() {
 function loadCode() {
   try {
     const p = decodeProgress($('#bin').value);
-    S = Object.assign({ xp: 0, streak: 0, last: null, day: null, dayXp: 0, lessons: {}, wrong: {}, ok: {}, exams: [] }, p);
+    S = Object.assign(emptyProgress(), p);
     save(); $('#modal').hidden = true; renderHome();
     modal('<h3>Pokrok načten</h3><p>Hotových lekcí: ' + Object.values(S.lessons).filter(x => x.done).length + ', XP: ' + S.xp + '.</p><div class="actions"><button class="btn primary" data-close>Pokračovat</button></div>');
   } catch (e) { $('#berr').textContent = e.message; $('#berr').style.color = 'var(--bad)'; }
 }
-function showReset() { modal('<h3>Smazat celý postup?</h3><p>Přijdeš o XP, sérii i dokončené lekce v tomto prohlížeči.</p><div class="actions"><button class="btn no" data-doreset>Smazat</button><button class="btn ghost" data-close>Zrušit</button></div>'); }
+function showReset() { modal('<h3>Smazat celý postup?</h3><p>Přijdeš o XP, sérii i dokončené lekce ' + (acc ? 'uložené pod jménem ' + esc(acc.name) + ', tedy na všech zařízeních' : 'v tomto prohlížeči') + '.</p><div class="actions"><button class="btn no" data-doreset>Smazat</button><button class="btn ghost" data-close>Zrušit</button></div>'); }
+
+// ---------- účet a synchronizace ----------
+function saveAcc() { try { acc ? localStorage.setItem(ACC_KEY, JSON.stringify(acc)) : localStorage.removeItem(ACC_KEY); } catch (e) { } }
+function syncText() {
+  if (!store) return 'Postup se ukládá v tomto prohlížeči.';
+  if (!acc) return 'Postup je jen v tomto prohlížeči. Zadej svoje jméno a budeš ho mít všude.';
+  return { ok: 'Postup je uložený pod jménem ' + acc.name + '.', busy: 'Ukládám postup pod jménem ' + acc.name + '…', err: 'Server je teď nedostupný. Postup je uložený tady a odešle se později.' }[syncState];
+}
+function setSync(st) { syncState = st; const el = $('#syncline'); if (el) el.textContent = syncText(); }
+function queueSync(ms = 1500) { if (!store || !acc) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms); }
+function syncNow() {
+  clearTimeout(syncTimer);
+  if (!store || !acc) return Promise.resolve(false);
+  if (syncing) { syncAgain = true; return syncing; }
+  const a = acc, before = JSON.stringify(S);
+  setSync('busy');
+  syncing = syncOnce(store, a, () => S, s => { if (acc === a) { S = s; saveLocal(); } }, () => { if (acc === a) saveAcc(); })
+    .then(() => { setSync('ok'); return true; }, () => { setSync('err'); return false; })
+    .then(ok => {
+      syncing = null;
+      if (syncAgain) { syncAgain = false; queueSync(); }
+      if (acc === a && JSON.stringify(S) !== before) { if (view === 'home' && $('.hero')) { const y = window.scrollY; renderHome(); window.scrollTo(0, y); } else renderTop(); }
+      return ok;
+    });
+  return syncing;
+}
+const doneCount = s => Object.values(s.lessons).filter(x => x.done).length;
+const summary = s => 'hotové lekce: ' + doneCount(s) + ', XP: ' + s.xp;
+function showAccount() {
+  if (!store) return;
+  if (acc) {
+    modal('<h3>' + esc(acc.name) + '</h3><p>' + esc(syncText()) + '</p><p class="muted small">Na jiném zařízení zadej stejné jméno: ' + esc(acc.name) + '.</p>' +
+      '<div class="actions"><button class="btn primary" data-close>Zavřít</button><button class="btn ghost" data-syncnow>Synchronizovat</button><button class="btn ghost" data-logout>Odhlásit</button></div>');
+    return;
+  }
+  modal('<h3>Kdo jsi?</h3><p>Napiš svoje jméno nebo přezdívku. Na jiném zařízení zadej stejné a budeš pokračovat tam, kde jsi skončil. Žádné heslo není.</p>' +
+    '<form id="accform"><label class="fld">Jméno<input id="accname" class="inp" type="text" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="80"></label>' +
+    '<p class="muted small">Když se půl roku nic neuloží, postup se z účtu smaže.</p><p id="accerr" class="err small" aria-live="polite"></p>' +
+    '<div class="actions"><button class="btn primary" type="submit" data-login>Pokračovat</button><button class="btn ghost" type="button" data-close>Zavřít</button></div></form>');
+  $('#accname').focus();
+}
+async function login() {
+  const name = $('#accname').value.trim(), err = $('#accerr'), btn = $('[data-login]');
+  if (normName(name).length < 2) { err.textContent = 'Zadej jméno, aspoň 2 znaky.'; return; }
+  if (btn.disabled) return;
+  btn.disabled = true; err.textContent = '';
+  try {
+    const id = await accountId(name), remote = await store.load(id);
+    if (!btn.isConnected || $('#modal').hidden) return;
+    joining = { name, id, remote };
+  } catch (e) {
+    err.textContent = 'Nepodařilo se připojit. Zkontroluj internet a zkus to znovu. V práci může připojení blokovat firemní síť, pak použij Zálohu pokroku.';
+    btn.disabled = false; return;
+  }
+  const r = joining.remote, back = '<button class="btn ghost" data-account>Jiné jméno</button></div>';
+  if (!r) {
+    modal('<h3>' + esc(name) + ' je volné jméno</h3><p>' + (hasProgress(S) ? 'Uloží se pod něj postup z tohoto prohlížeče: ' + summary(S) + '.' : 'Začneš od nuly.') + ' Pokud už postup máš, zkontroluj, jestli jméno píšeš stejně.</p>' +
+      '<div class="actions"><button class="btn primary" data-accmerge>Začít jako ' + esc(name) + '</button>' + back);
+  } else if (hasProgress(S)) {
+    modal('<h3>' + esc(name) + ' už tu postup má. Jsi to ty?</h3><p>Pod jménem: ' + summary(r.S) + '.<br>V tomto prohlížeči: ' + summary(S) + '.</p><p>Pokud jsou oba tvoje, spoj je. Pokud v tomto prohlížeči cvičil někdo jiný, načti jen svůj.</p>' +
+      '<div class="actions"><button class="btn primary" data-accmerge>Spojit oba</button><button class="btn ghost" data-accremote>Načíst jen můj</button>' + back);
+  } else {
+    modal('<h3>' + esc(name) + ' už tu postup má. Jsi to ty?</h3><p>Uloženo: ' + summary(r.S) + '.</p><div class="actions"><button class="btn primary" data-accremote>Ano, pokračovat</button>' + back);
+  }
+}
+async function finishLogin(how) {
+  if (!joining) return;
+  const { name, id, remote } = joining; joining = null;
+  acc = { name, id, base: null, pending: null };
+  if (how === 'remote') { S = Object.assign(emptyProgress(), remote.S); acc.base = remote.S; saveLocal(); }
+  saveAcc(); $('#modal').hidden = true; L = null; renderHome();
+  if (!(await syncNow()) && acc) modal('<h3>Zatím neuloženo</h3><p>' + esc(syncText()) + '</p><div class="actions"><button class="btn primary" data-close>Pokračovat</button></div>');
+}
+async function logout(force) {
+  if (!acc) return;
+  if (!force && !(await syncNow())) {
+    modal('<h3>Postup se nepodařilo odeslat</h3><p>Když se teď odhlásíš, přijdeš o to, co ještě není odeslané.</p><div class="actions"><button class="btn primary" data-close>Zůstat přihlášený</button><button class="btn no" data-logoutforce>Přesto odhlásit</button></div>');
+    return;
+  }
+  clearTimeout(syncTimer);
+  acc = null; saveAcc(); S = emptyProgress(); saveLocal(); L = null; syncState = 'ok';
+  $('#modal').hidden = true; renderHome();
+}
+document.addEventListener('submit', e => { if (e.target.id === 'accform') e.preventDefault(); });
+document.addEventListener('visibilitychange', () => { syncNow(); });
+window.addEventListener('online', () => { syncNow(); });
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').hidden = true; });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#modal').hidden) { $('#modal').hidden = true; return; }
@@ -678,3 +782,5 @@ document.addEventListener('keydown', e => {
 });
 $('#brand').addEventListener('click', () => { L = null; renderHome(); });
 renderHome();
+syncNow();
+if (store) store.cleanup().catch(() => { });
