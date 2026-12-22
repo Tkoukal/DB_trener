@@ -49,6 +49,7 @@ npm run build    # produkční build do dist/
 | `src/content.js` | výklad před lekcemi, lekce od nuly, snadné úlohy a SQL ↔ RA dvojice |
 | `src/coach.js` | nápovědy, vysvětlení chyb, doplňovačky |
 | `src/app.js` | rozhraní aplikace |
+| `public/jak-funguje.html` | samostatná stránka s přehledem stavby aplikace a ER diagramy |
 
 ### Přidání úlohy
 

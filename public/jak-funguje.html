@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jak funguje DB trenér</title>
+<meta name="claude:search" content="Přehled stavby výukové aplikace DB trenér na SQL a relační algebru. Klikací schéma ukazuje, kudy tečou data mezi prohlížečem, Firebase a GitHubem, pod ním jsou ER diagramy cvičných databází a seznam, co aplikace umí a neumí. Architektura aplikace, schéma databází, vysvětlení.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--bg2:light-dark(#f1f2fd,#171a2b);--ink:light-dark(#14131a,#eef0ff);--mut:light-dark(#55586d,#a9adc8);--line:light-dark(#d5d8ea,#333854);--blue:#2537e8;--pink:light-dark(#d01a60,#ff6ba3);--hero:light-dark(#2537e8,#1a27ad);--gold:#ffc53d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px}
+p{margin:.6em 0;max-width:68ch}code,pre,svg .m{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.92em;overflow-wrap:anywhere}a{color:inherit}
+.band{padding:clamp(28px,4.5vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.alt{background:var(--bg2)}.mut{color:var(--mut)}.lead{font-size:18px}
+.hero{background:var(--hero);color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
+.tabs button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid #ffffff80;background:none;color:#fff;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#14131a}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#map{display:block;width:100%;height:auto}
+#map .off{opacity:.38}#map .e{fill:none;stroke:#fff;stroke-width:2}#map .e.on{stroke:var(--gold);stroke-width:3.5}
+#steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
+#steps li{border-top:2px solid var(--gold);padding-top:10px}#steps b{display:block;font-family:"Space Grotesk";font-size:18px}
+.two{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.db{display:grid;grid-template-columns:240px 1fr;gap:12px 36px;padding:30px 0;border-top:1px solid var(--line)}.db:first-of-type{margin-top:20px}
+@media(max-width:860px){.db{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}.scroll svg{display:block;width:100%;min-width:640px;height:auto}
+.bars{margin-top:18px}.bars div{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:4px 18px;align-items:center;padding:7px 0}.bars i{display:block;height:26px;border-radius:0 6px 6px 0;background:var(--blue)}.bars span{display:flex;align-items:center;gap:10px;white-space:nowrap}
+@media(max-width:600px){.bars div{grid-template-columns:1fr}}
+.can{margin:14px 0 0;padding:0;list-style:none}.can li{padding:12px 0;border-top:1px solid var(--line)}.can b{display:block}
+.not li{border-color:var(--pink)}
+table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:start;vertical-align:top;padding:11px 14px 11px 0;border-top:1px solid var(--line)}th{color:var(--mut);font-weight:600;border:0}
+@media(max-width:600px){thead{display:none}tr{display:block;padding:12px 0;border-top:1px solid var(--line)}td{display:block;border:0;padding:2px 0}td:first-child{font-weight:700}}
+</style></head><body>
+<header class="band hero"><div class="in">
+<h1>Jak funguje DB trenér</h1>
+<p class="lead">Skoro všechno běží přímo v tvém prohlížeči. Internet je potřeba jen ke stažení aplikace a k přenosu postupu mezi zařízeními. Klepni na situaci a uvidíš, kudy data tečou.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Situace"></div>
+<svg id="map" role="img" aria-label="Schéma: GitHub posílá aplikaci do prohlížeče, v něm běží aplikace, SQLite a parser relační algebry, postup se ukládá do prohlížeče a do Firebase."></svg>
+<ol id="steps" aria-live="polite"></ol>
+</div></header>
+
+<section class="band"><div class="in">
+<h2>Jsou tam dva úplně jiné druhy databází</h2>
+<div class="two" style="margin-top:22px">
+<div><h3>Cvičné tabulky</h3><p>24 tabulek a 421 řádků, nad kterými píšeš dotazy. Jsou zapsané přímo v kódu aplikace. Pro každou odpověď se v paměti prohlížeče vytvoří nová databáze SQLite, dotaz se spustí a databáze se zase zahodí.</p><p>Proto v úloze nejde nic rozbít. Když napíšeš <code>DELETE</code> bez <code>WHERE</code>, příště jsou data zpátky.</p>
+<pre>CREATE TABLE LEKAR (CisloLekare, Jmeno, …);
+INSERT INTO LEKAR VALUES (1, 'MUDr. Petr Novák', …);
+-- a teď tvůj dotaz
+SELECT Jmeno FROM LEKAR WHERE KodOdd = 'CHIR';</pre></div>
+<div><h3>Databáze postupu</h3><p>Firebase od Googlu, uložená v Belgii. Není v ní žádný SQL ani tabulky, jen dvojice klíč a hodnota. Každé jméno má jeden záznam s XP, sérií, hotovými lekcemi, chybami a výsledky zkoušek.</p><p>Místo jména je tam jen jeho otisk (hash SHA-256). Tvoje napsané odpovědi se nikam neposílají.</p>
+<pre>progress / 202a009648f9496d…
+  c: "DBT1-eyJ4Ijox…"   postup jako kód
+  r: "9f3c…"            číslo verze
+  t: 1797934500000      kdy se uložil</pre></div>
+</div></div></section>
+
+<section class="band alt"><div class="in">
+<h2>Cvičné databáze a jejich vazby</h2>
+<p>Šipka vede od cizího klíče (FK) k primárnímu klíči (PK) tabulky, na kterou ukazuje. Číslo v hlavičce je počet řádků.</p>
+<div id="dbs"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>503 úloh ve 38 lekcích</h2>
+<div class="bars" id="bars"></div>
+<p>Celý dotaz píšeš ve 103 úlohách na SQL a v 99 na relační algebru. Zbytek je výběr z možností, doplňování, skládání z dílků, psaní příkazů a návrh schématu. Jedna lekce z nich vybere nejvýš 8, přednostně ty, které ještě neumíš.</p>
+</div></section>
+
+<section class="band alt"><div class="in two">
+<div><h2>Co umí</h2><ul class="can">
+<li><b>Učit od nuly</b>Před lekcí je výklad s živým výsledkem. Úlohy jdou od výběru přes doplňování až po psaní celých dotazů.</li>
+<li><b>Opravdu spustit tvůj dotaz</b>Uzná každé řešení, které vrátí správná data, i když je napsané jinak než vzor.</li>
+<li><b>Říct, co je špatně</b>Ukáže tvůj výsledek vedle správného a poradí. Nápověda má u psaní dotazů tři kroky.</li>
+<li><b>Hlídat zápis</b>Špatný apostrof, velikost písmen nebo syntaxe: poprvé upozorní, podruhé je to chyba. Ve zkoušce neupozorňuje.</li>
+<li><b>Zkouška nanečisto</b>9 úloh, 90 minut, 30 bodů jako v prosinci 2026. K tomu starší simulátor s 8 otázkami a známkou.</li>
+<li><b>Držet tě u toho</b>XP, 6 úrovní, denní cíl 50 XP, série dní a opakování chyb.</li>
+<li><b>Fungovat offline a jako appka</b>Po prvním načtení běží bez internetu. Jde přidat na plochu mobilu, tabletu i PC.</li>
+<li><b>Přenést postup</b>Stejné jméno na jiném zařízení, nebo ručně kód zálohy.</li>
+<li><b>Pískoviště, tahák a teorie k ústní</b>Volné psaní nad všemi tabulkami a 28 okruhů teorie.</li>
+</ul></div>
+<div class="not"><h2>Co neumí</h2><ul class="can">
+<li><b>Chránit účet heslem</b>Kdo zná tvoje jméno, může tvůj postup načíst i přepsat. Je to tak schválně, aby bylo přihlášení co nejjednodušší.</li>
+<li><b>Rozlišit dva lidi se stejným jménem</b>Aplikace se jen zeptá „Jsi to ty?“. Když druhý potvrdí, sdílíte jeden postup.</li>
+<li><b>Držet nepoužívaný postup navždy</b>Záznam, do kterého se půl roku nic neuložilo, se z Firebase smaže.</li>
+<li><b>Být přesně jako PostgreSQL</b>Dotazy běží v SQLite. Běžné rozdíly aplikace převede, ale některé funkce, třeba <code>TO_CHAR</code>, nepůjdou.</li>
+<li><b>Spustit práva a triggery v úlohách</b>U <code>GRANT</code>, <code>CREATE ROLE</code> nebo triggerů jen kontroluje, jestli text obsahuje správné části.</li>
+<li><b>Hlídat klíče v datech</b>Tabulky vznikají bez <code>PRIMARY KEY</code> a <code>FOREIGN KEY</code>, takže pískoviště pustí i duplicitní řádek.</li>
+<li><b>Známkovat jako vyučující</b>Za skoro správný dotaz nedá částečné body. Dělí je jen u schématu a seznamu příkazů.</li>
+<li><b>Vymýšlet nové úlohy</b>Není v ní umělá inteligence. Každá úloha je napsaná v kódu a nová se musí přidat tam.</li>
+<li><b>Porovnat tě se spolužáky</b>Žebříček ani společný přehled v ní není.</li>
+</ul></div></div></section>
+
+<section class="band"><div class="in">
+<h2>Jak by se tomu řeklo v IT</h2>
+<p>Je to statická webová aplikace bez vlastního serveru. To, co by jinde dělal server, tu dělá prohlížeč a hotové služby zdarma.</p>
+<table><thead><tr><th>Pojem</th><th>Co to je tady</th><th>Kde v kódu</th></tr></thead><tbody id="it"></tbody></table>
+<p class="mut">Stav k 22. 12. 2026. Adresa: <a href="https://tkoukal.github.io/DB_trener/">tkoukal.github.io/DB_trener</a>, kód: <a href="https://github.com/Tkoukal/DB_trener">github.com/Tkoukal/DB_trener</a>. Některé firemní sítě můžou Firebase blokovat, pak pomůže kód zálohy.</p>
+</div></section>
+<script>{
+const $=i=>document.getElementById(i);
+// uzly: [název, popis, široké x y š v, úzké x y š v]
+const N={
+ dev:['Druhé zařízení','stejné jméno',[20,40,170,76],[10,10,150,58]],
+ fb:['Firebase','postup pod jménem',[250,30,170,92],[200,6,150,66]],
+ gh:['GitHub','kód a úlohy',[480,40,145,76],[10,520,98,58]],
+ act:['Actions','testy a sestavení',[680,40,145,76],[131,520,98,58]],
+ pg:['Pages','rozdává web',[880,40,140,76],[252,520,98,58]],
+ app:['Aplikace','lekce, kontrola odpovědí, XP',[50,245,620,80],[25,150,310,62]],
+ sw:['Offline kopie','service worker',[860,245,150,80],[200,400,135,58]],
+ sql:['SQLite','spouští SQL',[50,425,190,80],[25,280,94,62]],
+ ra:['Parser RA','počítá algebru',[265,425,190,80],[133,280,94,62]],
+ ls:['Úložiště','localStorage',[480,425,190,80],[241,280,94,62]]};
+const E={
+ dev:[[[190,76],[250,76]],[[160,39],[200,39]],1],
+ sync:[[[335,122],[335,245]],[[275,72],[275,150]],1],
+ push:[[[625,78],[680,78]],[[108,549],[131,549]]],
+ dep:[[[825,78],[880,78]],[[229,549],[252,549]]],
+ web:[[[950,116],[950,245]],[[301,520],[301,458]]],
+ load:[[[860,285],[670,285]],[[200,429],[14,429],[14,181],[25,181]]],
+ sql:[[[145,325],[145,425]],[[72,212],[72,280]],1],
+ ra:[[[360,325],[360,425]],[[180,212],[180,280]],1],
+ ls:[[[575,325],[575,425]],[[288,212],[288,280]],1]};
+const L=[ // popisky v širokém / úzkém: text, x, y
+ [['ukládá a načítá postup',356,162],['stažení',964,162],['spouští aplikaci',765,312,'middle'],['dotaz a výsledek',168,380],['výraz a výsledek',383,380],['postup',598,380]],
+ [['postup',293,124],['stažení',296,494,'end']]];
+const T=[
+ ['Celá stavba',[],[['Prohlížeč','Tady se učíš. Aplikace sama kontroluje odpovědi a nepotřebuje k tomu server.'],['GitHub','Drží kód a všechny úlohy. Po každé změně je sám otestuje a vystaví na web.'],['Firebase','Jediné místo na internetu, kam se ukládá tvůj postup.'],['Druhé zařízení','Pod stejným jménem si z Firebase stáhne stejný postup.']]],
+ ['Odpovím na SQL',['app','sql','ls','fb'],[['Kontrola zápisu','Aplikace zkontroluje apostrofy a zápis z Oraclu nebo PostgreSQL převede pro SQLite.'],['Spuštění','SQLite vytvoří čerstvé tabulky a spustí tvůj dotaz i vzorové řešení.','sql'],['Porovnání a uložení','Porovnají se vrácená data, ne text dotazu. Výsledek se zapíše v prohlížeči.','ls'],['Odeslání','Pokud máš zadané jméno, postup odejde asi za 1,5 sekundy do Firebase.','sync']]],
+ ['Odpovím na algebru',['app','ra','ls','fb'],[['Čtení výrazu','Prohlížeče relační algebru neumí, proto má aplikace vlastní parser. Rozloží zápis na jednotlivé operace.','ra'],['Výpočet a porovnání','Operace se provedou nad stejnými tabulkami jako SQL a výsledek se porovná se vzorem. Pak se zapíše v prohlížeči.','ls'],['Odeslání','Postup odejde pod tvým jménem do Firebase.','sync']]],
+ ['Přejdu na jiné zařízení',['dev','fb','app','ls'],[['Zadáš jméno','Prohlížeč z něj spočítá otisk a pod ním hledá záznam. Háčky ani velká písmena nerozhodují.','dev'],['Sloučení','Postup z obou zařízení se spojí. XP se sečtou a nic se nepočítá dvakrát.','sync'],['Dál automaticky','Synchronizuje se při spuštění, po odpovědi a po návratu do aplikace nebo na internet.','ls']]],
+ ['Nemám internet',['sw','app','sql','ra','ls'],[['Spuštění z kopie','Při první návštěvě se celá aplikace uložila do zařízení, teď se otevře odtud.','load'],['Cvičíš normálně','SQLite i parser jsou součástí aplikace, takže vyhodnocení funguje dál.','sql'],['Odešle se později','Postup počká v prohlížeči a do Firebase odejde, až budeš online.','ls']]],
+ ['Přidáme novou úlohu',['gh','act','pg','sw','app'],[['Změna v kódu','Úloha se dopíše do souboru a schválí na GitHubu.','push'],['Testy','Projede se 536 kontrol, třeba že vzorová řešení fungují. Když něco spadne, nová verze se nevydá.','dep'],['Vydání','GitHub Pages vystaví novou verzi na stejné adrese.','web'],['Aktualizace u tebe','Aplikace si ji stáhne na pozadí. Někdy je potřeba ji otevřít dvakrát.','load']]]];
+let cur=1,nar=null;
+function draw(){
+ const n=nar?1:0,W=nar?360:1040,Hh=nar?590:530,[,on,st]=T[cur],all=!on.length,num={};
+ st.forEach((s,i)=>{if(s[2])num[s[2]]=i+1});
+ let h='<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffc53d"/></marker></defs>';
+ const d=nar?[6,108,348,362]:[20,190,1010,330];
+ h+=`<rect x="${d[0]}" y="${d[1]}" width="${d[2]}" height="${d[3]}" rx="22" fill="#ffffff1f" stroke="#ffffff66" stroke-width="1.5"/><text x="${d[0]+(nar?20:30)}" y="${d[1]+(nar?27:35)}" fill="#fff" font-weight="700" font-size="${nar?15:18}">Tvoje zařízení</text>`;
+ if(!nar)h+='<text x="850" y="452" fill="#fff" font-size="16" text-anchor="middle"><tspan x="850">Odpovědi se kontrolují tady,</tspan><tspan x="850" dy="24">ven odchází jen postup.</tspan></text>';
+ for(const k in E){const e=E[k],p=e[n],o=num[k],m=o?'b':'a';h+=`<path class="e ${o?'on':all?'':'off'}" d="M${p.map(q=>q.join(' ')).join('L')}" marker-end="url(#${m})" ${e[2]?`marker-start="url(#${m})"`:''}/>`}
+ for(const t of L[n])h+=`<text x="${t[1]}" y="${t[2]}" fill="#fff" font-size="${nar?13:15}" text-anchor="${t[3]||'start'}">${t[0]}</text>`;
+ for(const k in N){const q=N[k],[x,y,w,v]=q[2+n],o=all||on.includes(k),c=k=='fb'?14-4*n:0;
+  const f=o?'#fff':'#ffffff',shape=c?`<path d="M${x} ${y+c}V${y+v-c}A${w/2} ${c} 0 0 0 ${x+w} ${y+v-c}V${y+c}" fill="${f}"/><ellipse cx="${x+w/2}" cy="${y+c}" rx="${w/2}" ry="${c}" fill="#cfd5ff"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${v}" rx="12" fill="${f}"/>`;
+  const long=nar&&w<100,cy=y+v/2+c*.8;
+  h+=`<g class="${o?'':'off'}">${shape}<text x="${x+w/2}" y="${cy-3}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="${nar?(long?15:16):20}" fill="#14131a">${q[0]}</text><text x="${x+w/2}" y="${cy+(nar?14:18)}" text-anchor="middle" font-size="${nar?(long?11.5:13):15}" fill="#3b3e55">${q[1]}</text></g>`}
+ for(const k in num){const p=E[k][n],a=p.length>2?p[1]:p[0],b=p.length>2?p[2]:p[1],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,r=nar?11:15;h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc53d"/><text x="${x}" y="${y+r*.38}" text-anchor="middle" font-weight="700" font-size="${nar?14:17}" fill="#14131a">${num[k]}</text>`}
+ $('map').setAttribute('viewBox',nar?`0 0 ${W} ${Hh}`:`18 0 1014 ${Hh}`);$('map').innerHTML=h;
+ $('steps').innerHTML=st.map((s,i)=>`<li><b>${all?'':i+1+'. '}${s[0]}</b>${s[1]}</li>`).join('');
+ $('tabs').innerHTML=T.map((t,i)=>`<button id="t${i}" data-i="${i}" aria-pressed="${i==cur}">${t[0]}</button>`).join('');
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;draw();$('t'+cur).focus()});
+cur=0;const ro=new ResizeObserver(()=>{const x=$('map').clientWidth<620;if(x!==nar){nar=x;draw()}});ro.observe($('map'));
+
+// ER: tabulka = [název, řádků, sloupce, x, y]; sloupec*=PK, sloupec+=FK
+const D=[
+['Nemocnice','Hlavní databáze. Stojí na ní většina lekcí SQL a relační algebry.',860,766,[
+ ['POJISTOVNA',5,'KodPoj* NazevPoj',10,30],['PACIENT',30,'RodneCislo* Jmeno DatumNar Mesto KodPoj+',10,250],['LEK',15,'KodLeku* NazevLeku Kategorie CenaLeku NaPredpis',10,590],
+ ['POKOJ',20,'CisloPokoje* KodOdd+ Luzka TypPokoje CenaDen',325,10],['HOSPITALIZACE',30,'CisloHosp* RodneCislo+ CisloPokoje+ CisloLekare+ Prijeti Propusteni Diagnoza',325,180],['VYSETRENI',48,'CisloVys* RodneCislo+ CisloLekare+ DatumVys TypVys CenaVys',325,394],['PREDPIS',40,'CisloPredpisu* RodneCislo+ CisloLekare+ KodLeku+ DatumPredpisu Baleni',325,586],
+ ['ODDELENI',9,'KodOdd* NazevOdd Patro Primar+',640,10],['LEKAR',18,'CisloLekare* Jmeno Specializace KodOdd+ Plat DatumNastupu',640,290]],
+ 'PACIENT.KodPoj r POJISTOVNA.KodPoj r|POKOJ.KodOdd r ODDELENI.KodOdd l|HOSPITALIZACE.CisloPokoje l POKOJ.CisloPokoje l|HOSPITALIZACE.RodneCislo l PACIENT.RodneCislo r|VYSETRENI.RodneCislo l PACIENT.RodneCislo r|PREDPIS.RodneCislo l PACIENT.RodneCislo r|PREDPIS.KodLeku l LEK.KodLeku r|HOSPITALIZACE.CisloLekare r LEKAR.CisloLekare l|VYSETRENI.CisloLekare r LEKAR.CisloLekare l|PREDPIS.CisloLekare r LEKAR.CisloLekare l|LEKAR.KodOdd r ODDELENI.KodOdd r|ODDELENI.Primar l LEKAR.CisloLekare l'],
+['E-shop','Podle diagramu ze zkoušky v prosinci 2026. Běží nad ním pět SQL úloh cvičného testu.',860,470,[
+ ['ZAKAZNIK',16,'id_zakaznik* jmeno prijmeni email mesto datum_registrace',10,130],['OBJEDNAVKA',22,'id_objednavka* id_zakaznik+ datum_vytvoreni stav zpusob_platby',325,10],['KOMENTAR',11,'id_komentar* id_zakaznik+ id_produkt+ hodnoceni text datum_vlozeni',325,240],
+ ['POLOZKA_OBJEDNAVKY',44,'id_objednavka*+ id_produkt*+ pocet cena_za_kus',630,10],['PRODUKT',13,'id_produkt* nazev_produktu cena skladem id_kategorie+',630,180],['KATEGORIE',4,'id_kategorie* nazev_kategorie',630,374]],
+ 'OBJEDNAVKA.id_zakaznik l ZAKAZNIK.id_zakaznik r|KOMENTAR.id_zakaznik l ZAKAZNIK.id_zakaznik r|POLOZKA_OBJEDNAVKY.id_objednavka l OBJEDNAVKA.id_objednavka r|POLOZKA_OBJEDNAVKY.id_produkt r PRODUKT.id_produkt r|KOMENTAR.id_produkt r PRODUKT.id_produkt l|PRODUKT.id_kategorie r KATEGORIE.id_kategorie r'],
+['Hospital z Moodle','Databáze z DBS portálu, Lab 3 a 4. Kdo byl u kterého doktora a kdy.',860,180,[
+ ['PAT',9,'PID* PNA PAD PTE PDB',10,10],['VIS',24,'PID*+ DID*+ DVI* DIA TYP PRI',325,10],['DOC',6,'DID* DNA SPE',630,10]],
+ 'VIS.PID l PAT.PID r|VIS.DID r DOC.DID l'],
+['Ordinace z Moodle','Starší databáze ze cvičení SQL, doctors_office.',860,206,[
+ ['PATIENT',12,'ID* FIRSTNAME SURNAME ADDRESS BIRTHDATE',10,10],['VISITATION',20,'DOCTOR+ PATIENT+ DIAGNOSIS VISITDATE NEXTVISITDATE',325,10],['DOCTOR',9,'ID* FIRSTNAME SURNAME SPECIALIZATION ADDRESS BIRTHDATE POINTS',630,10]],
+ 'VISITATION.PATIENT l PATIENT.ID r|VISITATION.DOCTOR r DOCTOR.ID l'],
+['Studium anglicky','Malý model pro relační algebru, protože jedna úloha na zkoušce byla celá anglicky.',860,120,[
+ ['STUDENT',5,'student_id* name city',10,10],['ENROLLMENT',8,'student_id*+ course_id*+ grade',325,10],['COURSE',3,'course_id* title credits',630,10]],
+ 'ENROLLMENT.student_id l STUDENT.student_id r|ENROLLMENT.course_id r COURSE.course_id l']];
+const TW=210,R=21;
+$('dbs').innerHTML=D.map(([n,d,W,H,ts,es],di)=>{
+ const pos={};let b='';
+ for(const [t,c,cols,x,y] of ts){const cs=cols.split(' '),h=30+cs.length*R+6;
+  b+=`<rect x="${x}" y="${y}" width="${TW}" height="${h}" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><path d="M${x} ${y+28}V${y+8}a8 8 0 0 1 8 -8H${x+TW-8}a8 8 0 0 1 8 8V${y+28}z" fill="var(--blue)"/><text x="${x+10}" y="${y+19}" fill="#fff" font-weight="700" font-size="${t.length>15?12.5:14}">${t}</text><text x="${x+TW-10}" y="${y+19}" fill="#fff" font-size="13" text-anchor="end">${c}</text>`;
+  cs.forEach((q,i)=>{const nm=q.replace(/[*+]/g,''),pk=q.includes('*'),fk=q.includes('+'),yy=y+30+i*R+R/2+2;pos[t+'.'+nm]=[x,yy];
+   b+=`<text class="m" x="${x+10}" y="${yy+4}" font-size="13" fill="var(--ink)" ${pk?'font-weight="600"':''}>${nm}</text>`+(pk||fk?`<text x="${x+TW-10}" y="${yy+4}" font-size="12" font-weight="700" text-anchor="end" fill="${fk&&!pk?'var(--pink)':'var(--ink)'}">${pk?'PK':''}${pk&&fk?' ':''}${fk?`<tspan fill="var(--pink)">FK</tspan>`:''}</text>`:'')})}
+ const e=es.split('|').map(s=>{const [f,a,t,z]=s.split(' '),p=pos[f],q=pos[t],s1=a=='r'?1:-1,s2=z=='r'?1:-1,x1=p[0]+(s1>0?TW:0),x2=q[0]+(s2>0?TW:0),k=p[0]==q[0]?70:50,c=p[0]==q[0]&&s1>0&&p[0]>=630?28:k;
+  return `<path d="M${x1} ${p[1]}C${x1+s1*c} ${p[1]} ${x2+s2*c} ${q[1]} ${x2} ${q[1]}" fill="none" stroke="var(--pink)" stroke-width="2" marker-end="url(#k${di})"/>`}).join('');
+ return `<div class="db"><div><h3>${n}</h3><p>${d}</p></div><div class="scroll" tabindex="0" role="region" aria-label="Diagram: ${n}"><svg viewBox="0 0 ${W+20} ${H}" role="img" aria-label="ER diagram ${n}: ${ts.map(t=>t[0]).join(', ')}"><defs><marker id="k${di}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pink)"/></marker></defs>${b}${e}</svg></div></div>`}).join('');
+
+$('bars').innerHTML=[['SQL dotazy',11,148],['Zkouška 2026: teorie a test',8,118],['Relační algebra',7,90],['Nemocnice z Moodle',8,89],['Návrh a teorie',4,58]].map(([n,l,u])=>`<div><b>${n}</b><span><i style="width:${u/148*62}%"></i>${u} úloh, ${l} ${l<5?'lekce':'lekcí'}</span></div>`).join('');
+$('it').innerHTML=[
+['Frontend','Obrazovky, lekce a tlačítka. Čistý JavaScript bez frameworku, sestavuje ho nástroj Vite.','app.js, style.css'],
+['Backend','Vlastní server není. Odpovědi vyhodnocuje prohlížeč.','grade.js, coach.js'],
+['SQL engine','Opravdová databáze SQLite přeložená do WebAssembly, aby běžela v prohlížeči (knihovna sql.js).','app.js'],
+['Parser','Vlastní program, který čte zápis relační algebry a spočítá výsledek.','ra.js'],
+['Obsah','Tabulky, úlohy, výklad a teorie. Tohle jsou data, která se mění nejčastěji.','data.js, content.js, exam.js, moodle.js, eshop.js, hospital.js'],
+['Cloudová databáze','Firebase Realtime Database v bezplatném tarifu. Kdo smí co číst a zapsat, hlídají pravidla.','cloud.js, merge.js, database.rules.json'],
+['CI/CD','GitHub Actions po schválení změny spustí testy, aplikaci sestaví a vydá. Pravidla Firebase se tím nenasadí, ta se vkládají ručně v konzoli.','deploy.yml'],
+['Hosting','GitHub Pages, tedy jen rozdávání hotových souborů.','–'],
+['PWA','Web, který jde nainstalovat jako aplikace a funguje offline.','vite.config.js']
+].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><code>${r[2]}</code></td></tr>`).join('');
+}</script></body></html>
