@@ -1,4 +1,4 @@
-// Panďulák, který se na úvodní stránce prochází před kolejemi a pokaždé řekne jeden IT vtip. Klepnutím řekne další.
+// Panďulák Tomáš, který se na úvodní stránce prochází před kolejemi a pokaždé řekne jeden IT vtip. Klepnutím řekne další.
 export const JOKES = [
   'Přijde SQL dotaz do baru, dojde ke dvěma stolům a ptá se: „Můžu se k vám připojit?“',
   'Existuje 10 druhů lidí: ti, co rozumí dvojkové soustavě, a ti, co ne.',
@@ -33,13 +33,12 @@ export function nextJoke() {
   try { localStorage.setItem(KEY, last); } catch (e) { }
   return JOKES[last];
 }
-const BODY = '<svg viewBox="0 0 44 66" aria-hidden="true"><g class="halo"><path d="M22 40v20M13 27h19v18H13z" /><circle cx="22" cy="15" r="11"/></g>' +
-  '<path class="leg a" d="M19 43v18h5" /><path class="leg b" d="M25 43v18h5"/>' +
-  '<rect x="7" y="26" width="11" height="17" rx="4" fill="#3f8f86"/><rect x="13" y="24" width="18" height="22" rx="7" fill="#e4513d"/>' +
+const BODY = '<svg viewBox="0 0 44 66" aria-hidden="true"><path class="leg a" d="M19 43v18h5" /><path class="leg b" d="M25 43v18h5"/>' +
+  '<rect x="8" y="26" width="10" height="15" rx="4" fill="#3f8f86"/><rect x="13" y="24" width="18" height="22" rx="7" fill="#e4513d"/>' +
   '<path class="arm" d="M23 29v11h6"/><circle cx="23" cy="14" r="9.5" fill="#ffd9b8"/>' +
   '<path d="M12.5 12a10.5 10.5 0 0 1 21 0z" fill="#ffc05c"/><rect x="11.5" y="10" width="23" height="4.5" rx="2.2" fill="#f09a2c"/><circle cx="23" cy="1.8" r="2.6" fill="#f09a2c"/>' +
   '<g fill="#2c1a40"><circle cx="25" cy="17" r="1.4"/><circle cx="30" cy="17" r="1.4"/></g><path d="M25 20.5q2.5 1.8 5 0" fill="none" stroke="#2c1a40" stroke-width="1.3" stroke-linecap="round"/></svg>';
-export const guy = () => '<p class="bubble" id="bubble" aria-live="polite" hidden></p><button class="guy" id="guy" aria-label="Říct další vtip">' + BODY + '</button>';
+export const guy = () => '<p class="bubble" id="bubble" aria-live="polite" hidden><b>Panďulák Tomáš</b><span></span></p><button class="guy" id="guy" aria-label="Panďulák Tomáš, říct další vtip">' + BODY + '</button>';
 
 const SPEED = 34, HALF = 22; // px za sekundu, půl šířky postavy
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -61,7 +60,7 @@ export function startGuy() {
   }
   async function say(my) {
     const x = here(), text = nextJoke();
-    bub.textContent = text; bub.hidden = false;
+    bub.lastChild.textContent = text; bub.hidden = false;
     const w = bub.offsetWidth, left = Math.min(Math.max(x - w / 2, 0), width() - w);
     bub.style.left = left + 'px'; bub.style.setProperty('--tip', Math.min(Math.max(x - left, 20), w - 20) + 'px');
     await wait(5000 + text.length * 90);

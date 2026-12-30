@@ -79,11 +79,11 @@ body:has(.sky) header{background:color-mix(in srgb,var(--sky1) 90%,transparent)}
 .guy{position:absolute;bottom:-3px;left:0;width:44px;height:66px;margin-left:-22px;padding:0;border:0;background:none}
 .guy svg{display:block;width:44px;height:66px;overflow:visible}.guy.left svg{transform:scaleX(-1)}
 .guy .leg,.guy .arm{fill:none;stroke:light-dark(#5b3b76,#c3a5dc);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.guy .arm{stroke:#b93a2b;stroke-width:4.5}
-.guy .halo *{fill:var(--page);stroke:var(--page);stroke-width:7;stroke-linejoin:round}
 .guy .leg{transform-origin:22px 43px}.guy .arm{transform-origin:23px 29px}
 .guy.walk .leg{animation:step .7s ease-in-out infinite alternate}.guy.walk .leg.b{animation-delay:-.7s}.guy.walk .arm{animation:step .7s ease-in-out infinite alternate}
 @keyframes step{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
 .bubble{position:absolute;bottom:80px;left:0;width:max-content;max-width:min(290px,100%);margin:0;padding:12px 15px;border-radius:16px;background:var(--ink);color:var(--page);font-size:16px;line-height:1.35;font-weight:500}
+.bubble b{display:block;font-size:14px;font-weight:600;opacity:.8}
 .bubble[hidden]{display:none}.bubble::after{content:"";position:absolute;left:var(--tip);bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:var(--ink);border-bottom:0}
 @media(prefers-reduced-motion:no-preference){.bubble{animation:pop .22s ease-out}}@keyframes pop{from{transform:translateY(8px) scale(.94);opacity:0}}
 /* větší displeje: vyšší domy; telefon: karty ve dvou sloupcích bez popisků, ať jsou lekce blíž */
