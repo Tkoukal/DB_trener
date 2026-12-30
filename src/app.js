@@ -7,6 +7,7 @@ import { matrix } from './mathui.js';
 import { ECON_SECTIONS, ECON_CHEAT } from './ekonomie.js';
 import { ORAL } from './ekonomie-ustni.js';
 import { KTS, KTS_QUESTIONS } from './komponenty.js';
+import { HCI, HCI_ORAL } from './hci.js';
 import { mountEcon, chart } from './econui.js';
 import { DE_SECTIONS, DE_CHEAT } from './nemcina.js';
 import { DE_UI, vocTable, grid } from './deui.js';
@@ -72,11 +73,13 @@ const level = xp => { let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i 
 // nepovinné: cards = kartičky z drill.js, oral = { key, groups, desc, note } otázky k ústní, foot = text v patičce
 // další předmět = další položka; id lekcí musí být jedinečná napříč kurzy, postup je společný
 // src/local/ není v repu: soukromé kapitoly, které se přidají jen do místního sestavení
-// (export SECTIONS = matika, export ECON = ekonomie, export DE = němčina)
+// (export SECTIONS = matika, export ECON = ekonomie, export DE = němčina, export HCI_OFFICIAL = znění otázek z HCI)
 const LOCAL = Object.values(import.meta.glob('./local/*.js', { eager: true }));
 const local = name => LOCAL.flatMap(x => x[name] || []);
 // kapitola, která nahradí test nanečisto z veřejných úloh
 const ECO_EXAM = local('ECON_EXAM')[0];
+// znění otázek od vyučujícího je jen v soukromém sestavení: [[číslo, otázka, stručná odpověď], …]
+const withOfficial = (groups, list) => groups.map(g => ({ ...g, items: g.items.map(x => { const o = list.find(l => l[0] === x.n); return o ? { ...x, q: o[1], a: ['**Podle zadání:** ' + o[2], ...x.a] } : x; }) }));
 const COURSES = [
   { id: 'db', name: 'Databáze', sections: DB_SECTIONS, desc: 'SQL, relační algebra, normalizace a teorie. Od prvního SELECTu po cvičný test jako na zkoušce.' },
   { id: 'mat', name: 'Matika', sections: MATH_SECTIONS.concat(OLD_TESTS, local('SECTIONS')), desc: 'Celý semestr od matic přes simplex, dopravu a hry po AHP. Klikáš přímo v tabulce a čísla jsou pokaždé jiná.' },
@@ -85,7 +88,11 @@ const COURSES = [
   { id: 'kts', name: 'Komponentová tvorba SW', sections: KTS.sections, cards: KTS.cards, desc: 'Pojmy z C# a softwarového návrhu jako slovíčka: objekty, typy, LINQ, návrhové vzory a testy. Bez dlouhého výkladu.',
     foot: 'Otázky a ukázky kódu jsou vlastní, podle témat z přednášek. Nejsou to otázky ze školního testu.',
     oral: { key: 'ustkts', groups: KTS_QUESTIONS, desc: KTS_QUESTIONS.flatMap(g => g.items).length + ' základních otázek se stručnou odpovědí.', note: 'Stejná teorie se hodí k zápočtovému testu i k obhajobě projektu.' } },
-  { id: 'de', name: 'Němčina', sections: DE_SECTIONS.concat(local('DE')), desc: 'A1 od pozdravu po domluvenou schůzku: slovíčka s výslovností, lehká gramatika, rozhovory a zápočet nanečisto.' }
+  { id: 'hci', name: 'Interakce člověk–počítač', sections: HCI.sections, cards: HCI.cards, desc: 'Pojmy a jejich významy jako slovíčka: kartičky a rychlé kvízy. K tomu 30 základních otázek ke zkoušce.',
+    oral: { key: 'usthci', groups: withOfficial(HCI_ORAL, local('HCI_OFFICIAL')), desc: '30 základních otázek s krátkou odpovědí.', note: 'U zkoušky se navíc obhajuje tvoje UI specifikace.' },
+    foot: 'Pojmy, otázky i odpovědi jsou napsané vlastními slovy podle přednášek.' },
+  { id: 'de', name: 'Němčina', sections: DE_SECTIONS.concat(local('DE')), desc: 'A1 od pozdravu po domluvenou schůzku: slovíčka s výslovností, lehká gramatika, rozhovory a zápočet nanečisto.',
+    foot: 'Výslovnost čte hlas tvého prohlížeče nebo telefonu, rodilý mluvčí to není.' }
 ];
 const SECTIONS = COURSES.flatMap(c => c.sections);
 let course = null; // otevřený kurz, null = úvodní menu
@@ -202,6 +209,7 @@ const TEXTS = {
   mat: { h: 'Matika, kterou si naklikáš', p: 'Každá lekce má krátký výklad a pak úlohy s novými čísly, takže se výsledky nedají naučit nazpaměť. Výsledky piš jako celá čísla, zlomky (1/2) nebo desetinně (0,5).' },
   eko: { h: 'Ekonomie od nabídky po IS–LM', p: 'Patnáct témat od vzácnosti zdrojů po hospodářskou politiku. Každé má krátký výklad, otázky s vysvětlením a příklady, u kterých se čísla pokaždé změní. V grafech křivky sám posouváš a sleduješ, co to udělá s rovnováhou.' },
   kts: { h: 'Komponenty a C# jako slovíčka', p: 'V kartičkách se nauč pojmy a jejich významy, v lekcích se z nich nech vyzkoušet. K tomu krátké ukázky kódu s otázkou, co program udělá.' },
+  hci: { h: 'Interakce člověka s počítačem', p: 'Pojmy se učíš jako slovíčka. V kartičkách je otáčíš, v lekcích k nim vybíráš význam a zase naopak. Nakonec si nahlas odpověz na 30 základních otázek ke zkoušce.' },
   de: { h: 'Němčina A1, hezky nahlas', p: 'Čtyři lekce podle zimního semestru, k tomu rozhovory a sranda kvízy. Slova si můžeš přehrát, tak je po každém přehrání zopakuj. Nemáš zvuk? Všechno jde projít i potichu.' }
 };
 function renderCourse() {
@@ -236,7 +244,7 @@ function renderCourse() {
     });
     h += '</ol></div></section>';
   }
-  h += '<footer class="band foot"><p>' + (course.id === 'de' ? 'Výslovnost čte hlas tvého prohlížeče nebo telefonu, rodilý mluvčí to není.' : isDb ? 'Data v tabulkách jsou ukázková. SQL běží přímo v prohlížeči (SQLite); Oracle zápis jako MINUS nebo „SQL&gt; 2 …“ se převede automaticky.' : course.foot ? esc(course.foot) : 'Zadání příkladů jsou vymyšlená' + (course.id === 'mat' || local('ECON').length ? ', jen testy ze školy jsou skutečné.' : '.')) + '</p><button class="btn ghost" data-reset>Smazat postup</button></footer>';
+  h += '<footer class="band foot"><p>' + (isDb ? 'Data v tabulkách jsou ukázková. SQL běží přímo v prohlížeči (SQLite); Oracle zápis jako MINUS nebo „SQL&gt; 2 …“ se převede automaticky.' : course.foot ? esc(course.foot) : 'Zadání příkladů jsou vymyšlená' + (course.id === 'mat' || local('ECON').length ? ', jen testy ze školy jsou skutečné.' : '.')) + '</p><button class="btn ghost" data-reset>Smazat postup</button></footer>';
   $('#main').innerHTML = h;
   window.scrollTo(0, 0);
 }

@@ -42,6 +42,6 @@ export function deck(prefix, groups, { mix: mixName } = {}) {
       };
     })
   }));
-  if (mixName) sections[sections.length - 1].lessons.push({ id: prefix + 'x', name: mixName, n: 20, items: all.map((w, i) => live(w, i % 2, all, all)) });
+  if (mixName) sections[sections.length - 1].lessons.push({ id: prefix + 'x', name: mixName, n: 20, items: groups.flatMap(g => g.lessons).flatMap(l => (l.words || []).map((w, i) => live(w, i % 2, l.words, all))) });
   return { sections, cards };
 }

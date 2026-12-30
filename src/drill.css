@@ -1,10 +1,10 @@
 /* kartičky a tabulka pojmů, viz drill.js */
 .words td{vertical-align:top}.words td:first-child{width:34%}.words small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 .ktools{display:flex;gap:10px;margin:6px 0 16px}.ktools .mi.wide{flex:1;min-width:0;min-height:46px}.ktools .btn{flex:none;font-size:15px}
-.kcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;min-height:min(340px,48vh);padding:44px 22px 22px;position:relative;text-align:center;border:2px solid var(--line);border-radius:24px;background:var(--bg);box-shadow:0 6px 0 var(--line);color:var(--ink)}
+.kcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;min-height:min(340px,48vh);padding:44px 22px 22px;position:relative;text-align:center;border:2px solid var(--line);border-radius:24px;background:var(--bg);color:var(--ink)}
 .kcard:hover,.kcard.open{border-color:var(--blue)}
 .kcard small{position:absolute;top:16px;left:16px;right:16px;color:var(--mut);font-size:14px}
-.kterm{font:700 clamp(26px,5vw,38px)/1.2 "Space Grotesk",sans-serif;overflow-wrap:anywhere}.kmean{font-size:clamp(18px,3vw,22px);line-height:1.45;max-width:34em;font-weight:600}
+.kterm{font-weight:700;font-size:clamp(26px,5vw,38px);line-height:1.2;overflow-wrap:anywhere}.kmean{font-size:clamp(18px,3vw,22px);line-height:1.45;max-width:34em;font-weight:600}
 .kback{border-top:2px solid var(--line);padding-top:14px;width:100%;max-width:none}.kcard em{color:var(--mut);font-style:normal;max-width:36em;line-height:1.45}.kcard i{font-style:normal;color:var(--mut)}
 .kact{justify-content:center;margin-top:20px}.kact .btn{min-width:min(150px,42vw)}.cards-v .keys{text-align:center}.kdone{text-align:center;padding:40px 0}
 @media(pointer:coarse){.cards-v .keys{display:none}}
