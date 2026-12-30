@@ -6,6 +6,7 @@ import { SECTIONS as OLD_TESTS } from './stare-testy.js';
 import { matrix } from './mathui.js';
 import { ECON_SECTIONS, ECON_CHEAT } from './ekonomie.js';
 import { ORAL } from './ekonomie-ustni.js';
+import { KTS, KTS_QUESTIONS } from './komponenty.js';
 import { HCI, HCI_ORAL } from './hci.js';
 import { mountEcon, chart } from './econui.js';
 import { DE_SECTIONS, DE_CHEAT } from './nemcina.js';
@@ -84,6 +85,9 @@ const COURSES = [
   { id: 'mat', name: 'Matika', sections: MATH_SECTIONS.concat(OLD_TESTS, local('SECTIONS')), desc: 'Celý semestr od matic přes simplex, dopravu a hry po AHP. Klikáš přímo v tabulce a čísla jsou pokaždé jiná.' },
   { id: 'eko', name: 'Ekonomie', sections: local('ECON').concat(ECON_SECTIONS), desc: 'Mikro i makro: výklad, příklady s novými čísly a grafy, ve kterých sám posouváš křivky. K tomu otázky k ústní.',
     oral: { key: 'ust', groups: ORAL, desc: 'Všech 45 otázek z makra se stručnou odpovědí.', note: 'Čísla pro ČR jsou z prosince 2026, před zkouškou si je ověř na webu ČSÚ a ČNB.' } },
+  { id: 'kts', name: 'Komponentová tvorba SW', sections: KTS.sections, cards: KTS.cards, desc: 'Pojmy z C# a softwarového návrhu jako slovíčka: objekty, typy, LINQ, návrhové vzory a testy. Bez dlouhého výkladu.',
+    foot: 'Otázky a ukázky kódu jsou vlastní, podle témat z přednášek. Nejsou to otázky ze školního testu.',
+    oral: { key: 'ustkts', groups: KTS_QUESTIONS, desc: KTS_QUESTIONS.flatMap(g => g.items).length + ' základních otázek se stručnou odpovědí.', note: 'Stejná teorie se hodí k zápočtovému testu i k obhajobě projektu.' } },
   { id: 'hci', name: 'Interakce člověk–počítač', sections: HCI.sections, cards: HCI.cards, desc: 'Pojmy a jejich významy jako slovíčka: kartičky a rychlé kvízy. K tomu 30 základních otázek ke zkoušce.',
     oral: { key: 'usthci', groups: withOfficial(HCI_ORAL, local('HCI_OFFICIAL')), desc: '30 základních otázek s krátkou odpovědí.', note: 'U zkoušky se navíc obhajuje tvoje UI specifikace.' },
     foot: 'Pojmy, otázky i odpovědi jsou napsané vlastními slovy podle přednášek.' },
@@ -204,6 +208,7 @@ const TEXTS = {
   db: { h: 'Připrav se na písemku z databází', p: 'SQL, relační algebra, normalizace a teorie. Začni úplně od nuly: každá lekce má krátký výklad s ukázkou, pak výběr, doplňování a skládání dílků, a teprve potom psaní celých dotazů. Úlohy vychází ze zkouškových variant, zápočtu 2022 a kuchařky relační algebry.' },
   mat: { h: 'Matika, kterou si naklikáš', p: 'Každá lekce má krátký výklad a pak úlohy s novými čísly, takže se výsledky nedají naučit nazpaměť. Výsledky piš jako celá čísla, zlomky (1/2) nebo desetinně (0,5).' },
   eko: { h: 'Ekonomie od nabídky po IS–LM', p: 'Patnáct témat od vzácnosti zdrojů po hospodářskou politiku. Každé má krátký výklad, otázky s vysvětlením a příklady, u kterých se čísla pokaždé změní. V grafech křivky sám posouváš a sleduješ, co to udělá s rovnováhou.' },
+  kts: { h: 'Komponenty a C# jako slovíčka', p: 'V kartičkách se nauč pojmy a jejich významy, v lekcích se z nich nech vyzkoušet. K tomu krátké ukázky kódu s otázkou, co program udělá.' },
   hci: { h: 'Interakce člověka s počítačem', p: 'Pojmy se učíš jako slovíčka. V kartičkách je otáčíš, v lekcích k nim vybíráš význam a zase naopak. Nakonec si nahlas odpověz na 30 základních otázek ke zkoušce.' },
   de: { h: 'Němčina A1, hezky nahlas', p: 'Čtyři lekce podle zimního semestru, k tomu rozhovory a sranda kvízy. Slova si můžeš přehrát, tak je po každém přehrání zopakuj. Nemáš zvuk? Všechno jde projít i potichu.' }
 };

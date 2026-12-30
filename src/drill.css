@@ -8,3 +8,7 @@
 .kback{border-top:2px solid var(--line);padding-top:14px;width:100%;max-width:none}.kcard em{color:var(--mut);font-style:normal;max-width:36em;line-height:1.45}.kcard i{font-style:normal;color:var(--mut)}
 .kact{justify-content:center;margin-top:20px}.kact .btn{min-width:min(150px,42vw)}.cards-v .keys{text-align:center}.kdone{text-align:center;padding:40px 0}
 @media(pointer:coarse){.cards-v .keys{display:none}}
+
+/* komponentová tvorba SW */
+:root{--kts:#5b2fa8}
+.sec-kto{--c:var(--kts)}.sec-ktc{--c:var(--blue)}.sec-ktd{--c:var(--teal)}.sec-ktv{--c:#a8325e}
