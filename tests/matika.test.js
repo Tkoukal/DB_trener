@@ -1,13 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { SECTIONS } from '../src/content.js';
 import { MATH_SECTIONS } from '../src/matika.js';
+import { SECTIONS as OLD_TESTS } from '../src/stare-testy.js';
 import { corners, lpGen, rangeB } from '../src/matika2.js';
 import { mixed } from '../src/matika3.js';
 import { simplex, values, objective, zc, fr, show, parseNum, sameNum, eq, jordan, reduce, rank, matMul, solvedRows, vogel, vogelState, penalties, vogelMoves, northWest, cost, tests, potentials, loop, shift, theta, regular } from '../src/math.js';
 
 // místní soukromé kapitoly (src/local) se zkouší taky, když tu jsou
 const LOCAL = Object.values(import.meta.glob('../src/local/*.js', { eager: true })).flatMap(x => x.SECTIONS || []);
-const lessons = MATH_SECTIONS.concat(LOCAL).flatMap(s => s.lessons), items = lessons.flatMap(l => l.items.map((it, i) => ({ ...it, id: l.id + ':' + i })));
+const lessons = MATH_SECTIONS.concat(OLD_TESTS, LOCAL).flatMap(s => s.lessons), items = lessons.flatMap(l => l.items.map((it, i) => ({ ...it, id: l.id + ':' + i })));
 
 describe('čísla', () => {
   it('čte zlomky, desetinná čísla a různá mínus', () => {

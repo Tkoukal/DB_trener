@@ -2,6 +2,7 @@ import initSqlJs from 'sql.js/dist/sql-wasm.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { DB, SECTIONS as DB_SECTIONS, LEVELS } from './content.js';
 import { MATH_SECTIONS, MATH_CHEAT } from './matika.js';
+import { SECTIONS as OLD_TESTS } from './stare-testy.js';
 import { mountMath, matrix } from './mathui.js';
 import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
 import { encodeProgress, decodeProgress } from './backup.js';
@@ -62,7 +63,7 @@ const level = xp => { let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i 
 const LOCAL = Object.values(import.meta.glob('./local/*.js', { eager: true })).flatMap(x => x.SECTIONS || []);
 const COURSES = [
   { id: 'db', name: 'Databáze', sections: DB_SECTIONS, desc: 'SQL, relační algebra, normalizace a teorie. Od prvního SELECTu po cvičný test jako na zkoušce.' },
-  { id: 'mat', name: 'Matika', sections: MATH_SECTIONS.concat(LOCAL), desc: 'Celý semestr od matic přes simplex, dopravu a hry po AHP. Klikáš přímo v tabulce a čísla jsou pokaždé jiná.' }
+  { id: 'mat', name: 'Matika', sections: MATH_SECTIONS.concat(OLD_TESTS, LOCAL), desc: 'Celý semestr od matic přes simplex, dopravu a hry po AHP. Klikáš přímo v tabulce a čísla jsou pokaždé jiná.' }
 ];
 const SECTIONS = COURSES.flatMap(c => c.sections);
 let course = null; // otevřený kurz, null = úvodní menu
@@ -202,7 +203,7 @@ function renderCourse() {
     });
     h += '</ol></section>';
   }
-  h += '<footer class="band foot"><p>' + (isDb ? 'Data v tabulkách jsou ukázková. SQL běží přímo v prohlížeči (SQLite); Oracle zápis jako MINUS nebo „SQL&gt; 2 …“ se převede automaticky.' : 'Zadání slovních úloh jsou vymyšlená' + (LOCAL.length ? ', jen staré testy jsou skutečné.' : '.')) + '</p><button class="btn ghost" data-reset>Smazat postup</button></footer>';
+  h += '<footer class="band foot"><p>' + (isDb ? 'Data v tabulkách jsou ukázková. SQL běží přímo v prohlížeči (SQLite); Oracle zápis jako MINUS nebo „SQL&gt; 2 …“ se převede automaticky.' : 'Zadání slovních úloh jsou vymyšlená' + ', jen staré testy jsou skutečné.') + '</p><button class="btn ghost" data-reset>Smazat postup</button></footer>';
   $('#main').innerHTML = h;
   window.scrollTo(0, 0);
 }
