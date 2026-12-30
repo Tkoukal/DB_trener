@@ -164,11 +164,14 @@ export const HOSPITAL_INTROS = {
   ],
   hs5: [
     { h: 'Z RA do SQL', p: 'Projekce = `SELECT DISTINCT`, selekce = `WHERE`, `*` = `NATURAL JOIN` nebo `JOIN … ON`, `<*` = `EXISTS`, `!<*` = `NOT EXISTS`, `∪ ∩ \\` = `UNION`, `INTERSECT`, `EXCEPT`. Dělení přímý ekvivalent nemá, píše se dvojitým NOT EXISTS.', sql: 'SELECT * FROM DOC d WHERE NOT EXISTS (SELECT * FROM VIS v WHERE v.DID = d.DID);' },
-    { h: 'Co umí jen SQL', p: 'Agregace (`COUNT`, `SUM`, `AVG`), `GROUP BY` a `HAVING`, řazení a vnější spojení. Na zkoušce se píše PostgreSQL, např. `EXTRACT(YEAR FROM DVI)`.', sql: 'SELECT d.DNA, COUNT(v.PID) AS POCET FROM DOC d LEFT JOIN VIS v ON v.DID = d.DID GROUP BY d.DID, d.DNA;' }
+    { h: 'Co umí jen SQL', p: 'Agregace (`COUNT`, `SUM`, `AVG`), `GROUP BY` a `HAVING`, řazení a vnější spojení. Na zkoušce se píše PostgreSQL, např. `EXTRACT(YEAR FROM DVI)`.', sql: 'SELECT d.DNA, COUNT(v.PID) AS POCET FROM DOC d LEFT JOIN VIS v ON v.DID = d.DID GROUP BY d.DID, d.DNA;' },
+    { h: 'EXISTS a NOT EXISTS', p: '`EXISTS (vnořený dotaz)` platí, když vnořený dotaz vrátí **aspoň jeden** řádek. `NOT EXISTS` platí, když nevrátí **žádný**. Podmínka uvnitř musí obě tabulky propojit. Příklad: pacienti, kteří měli návštěvu typu H.', sql: "SELECT p.PNA FROM PAT p WHERE EXISTS (SELECT * FROM VIS v WHERE v.PID = p.PID AND v.TYP = 'H');" },
+    { h: '„Všechny“ dvojitým NOT EXISTS', p: 'Větu „navštívil **všechny** internisty“ otoč: „**neexistuje** internista, u kterého by **nebyl**“. Vnější NOT EXISTS hledá takového internistu, vnitřní ověřuje, že u něj pacient nebyl.', sql: "SELECT p.PNA FROM PAT p WHERE NOT EXISTS (SELECT * FROM DOC d WHERE d.SPE = 'internist' AND NOT EXISTS (SELECT * FROM VIS v WHERE v.PID = p.PID AND v.DID = d.DID));" }
   ],
   hs6: [
     { h: 'Ordinace (doctors_office)', p: 'Starší databáze ze cvičení SQL v Moodle: **DOCTOR** (ID, jméno, příjmení, specializace, adresa, narození, body), **PATIENT** a **VISITATION** (DOCTOR → DOCTOR.ID, PATIENT → PATIENT.ID, diagnóza, datum, další návštěva). Úlohy jsou ze stránky „priklady2“ a počítají se k datu 26. 10. 2005.', tb: O },
-    { h: 'Stejná jména, různé tabulky', p: 'Jméno a příjmení má doktor i pacient (dokonce Zelený a Novák jsou v obou). Proto používej aliasy a piš, ze které tabulky sloupec je.', sql: "SELECT p.FIRSTNAME, p.SURNAME FROM DOCTOR d JOIN VISITATION v ON v.DOCTOR = d.ID JOIN PATIENT p ON p.ID = v.PATIENT WHERE d.SURNAME = 'Asklepios';" }
+    { h: 'Stejná jména, různé tabulky', p: 'Jméno a příjmení má doktor i pacient (dokonce Zelený a Novák jsou v obou). Proto používej aliasy a piš, ze které tabulky sloupec je.', sql: "SELECT p.FIRSTNAME, p.SURNAME FROM DOCTOR d JOIN VISITATION v ON v.DOCTOR = d.ID JOIN PATIENT p ON p.ID = v.PATIENT WHERE d.SURNAME = 'Asklepios';" },
+    { h: 'Připomenutí: LIKE, AS a HAVING', p: "`LIKE 'B%'` = text začíná na B. `AS` pojmenuje sloupec ve výsledku; název s mezerou patří do **uvozovek**, ne do apostrofů. `HAVING` je podmínka na skupiny z `GROUP BY`.", sql: 'SELECT SPECIALIZATION, COUNT(*) AS "Pocet doktoru" FROM DOCTOR GROUP BY SPECIALIZATION HAVING COUNT(*) > 1;' }
   ],
   hs7: [
     { h: 'Body podle Cookbooku', p: 'Semestrálka 5 + 15 + 30 b, midterm (u nás ústní) 20 b s minimem 8, zkouška 30 b s minimem 10. Minimum se hlídá **v každé oblasti** zvlášť. Známky: A ≥ 90, B 80–89, C 70–79, D 60–69, E 50–59.' },
