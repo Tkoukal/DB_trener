@@ -1,7 +1,7 @@
 /* VOICE: hravý trenažér – krátké věty, okamžitá zpětná vazba, tlačítka jako herní dílky
    IDEA: cesta lekcí jako stezka z „tabulkových“ dlaždic; každá lekce je uzel, který se plní korunkami
    PICTURE: samotná stezka a kartička úlohy s živým výsledkem dotazu
-   COLOUR and TYPE: bílá / noční inkoust, ultramarín pro SQL, malinová pro RA, petrolejová pro teorii; Space Grotesk + Inter + JetBrains Mono
+   COLOUR and TYPE: bílá / noční inkoust, ultramarín pro SQL, malinová pro RA, petrolejová pro teorii; Space Grotesk + Rubik + JetBrains Mono
    LAYOUT: úvodní pás s pokračováním a kartami, pak tři sekce se stezkou; lekce v jednom klidném sloupci s pevnou spodní lištou */
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0d0e18);--bg2:light-dark(#f3f4fb,#171a2b);--ink:light-dark(#14131a,#eef0ff);--mut:light-dark(#5d6075,#a3a7c2);--line:light-dark(#dfe1ee,#2b2f48);
@@ -10,8 +10,8 @@
   --code:light-dark(#f6f7fc,#11131f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(21px,2.4vw,26px)}h3{font-size:19px}
 code,pre,kbd,textarea.code,.gapin,.gapline,.tok,.symb{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none}
 pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 /* hlavička */
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-#brand{display:flex;align-items:center;gap:8px;border:0;background:none;font:700 20px "Space Grotesk",sans-serif;padding:6px 0;min-height:44px}
+#brand{display:flex;align-items:center;gap:8px;border:0;background:none;font:700 20px Rubik,sans-serif;padding:6px 0;min-height:44px}
 #brand svg{width:28px;height:28px;color:var(--blue)}
 #stats{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
 .stat{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -46,7 +46,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px
 .lvbar i{position:absolute;left:0;bottom:0;height:12px;border-radius:99px;background:var(--gold);max-width:100%}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card{text-align:left;border:2px solid var(--line);border-radius:18px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:4px;min-height:112px;box-shadow:0 4px 0 var(--line)}
-.card b{font:700 18px "Space Grotesk",sans-serif}.card span{font-size:14px;color:var(--mut)}
+.card b{font:700 18px Rubik,sans-serif}.card span{font-size:14px;color:var(--mut)}
 .card:disabled{opacity:.55;cursor:default}
 a.card{color:inherit;text-decoration:none}.c-how{grid-column:1/-1;min-height:0}
 .c-exam{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 0 #1424a8}.c-exam span{color:#dfe3ff}
@@ -62,7 +62,7 @@ a.card{color:inherit;text-decoration:none}.c-how{grid-column:1/-1;min-height:0}
 .path li{display:flex;align-items:center;gap:14px;transform:translateX(var(--off));width:max-content;max-width:100%;margin:0 auto}
 @media(max-width:600px){.path li{max-width:80%;transform:translateX(calc(var(--off)*.35))}.nl{min-width:0}}
 .node{width:72px;height:66px;border-radius:50%;border:0;background:var(--c);color:#fff;box-shadow:0 7px 0 color-mix(in srgb,var(--c) 65%,#000);display:grid;place-items:center;flex:none;position:relative}
-.node .num{font:700 24px "Space Grotesk",sans-serif}
+.node .num{font:700 24px Rubik,sans-serif}
 .node.done{background:var(--gold);box-shadow:0 7px 0 #b37800}
 .node.locked{background:var(--line);color:var(--mut);box-shadow:0 7px 0 color-mix(in srgb,var(--line) 70%,#000)}
 .node.locked svg{width:26px;height:26px}
@@ -81,7 +81,7 @@ a.card{color:inherit;text-decoration:none}.c-how{grid-column:1/-1;min-height:0}
 .kind{margin:0;font-weight:700;color:var(--blue);font-size:14px}
 .tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--bg2);color:var(--mut)}
 .tag.ex{background:var(--pink2);color:var(--pink);font-weight:700}.tag.hard{background:#1a1a2e;color:#ffd166;font-weight:700}
-.q{font:600 clamp(19px,2.4vw,23px)/1.35 Inter,sans-serif;margin:10px 0 16px;text-wrap:pretty}
+.q{font:600 clamp(19px,2.4vw,23px)/1.35 Rubik,sans-serif;margin:10px 0 16px;text-wrap:pretty}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);min-height:54px;box-shadow:0 3px 0 var(--line)}
 .opt kbd{flex:none;width:26px;height:26px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:13px;color:var(--mut)}
@@ -110,7 +110,7 @@ table.res{border-collapse:collapse;font-size:14px;margin:8px 0 0;min-width:100%}
 table.matrix{border-collapse:collapse;margin-top:6px}
 .matrix th,.matrix td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:center}
 .matrix td:first-child,.matrix th:first-child{text-align:left;font-family:"JetBrains Mono",monospace;font-size:14px}
-.matrix th{font:700 13px "Space Grotesk",sans-serif}
+.matrix th{font:700 13px Rubik,sans-serif}
 .chk{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;cursor:pointer}
 .chk input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .chk span{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);background:var(--bg);display:block}
@@ -137,7 +137,7 @@ table.matrix{border-collapse:collapse;margin-top:6px}
 .done{text-align:center;max-width:860px;margin:0 auto}
 .burst{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;background:var(--gold);display:grid;place-items:center;color:#fff;box-shadow:0 8px 0 #b37800}.burst svg{width:56px;height:56px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}
-.kpis div{border:2px solid var(--line);border-radius:16px;padding:12px 6px}.kpis b{display:block;font:700 clamp(22px,4vw,30px) "Space Grotesk",sans-serif;white-space:nowrap}.kpis span{font-size:13px;color:var(--mut)}
+.kpis div{border:2px solid var(--line);border-radius:16px;padding:12px 6px}.kpis b{display:block;font:700 clamp(22px,4vw,30px) Rubik,sans-serif;white-space:nowrap}.kpis span{font-size:13px;color:var(--mut)}
 @media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .review{text-align:left;padding:0;list-style:none;display:grid;gap:12px}
 .review li{border:2px solid var(--line);border-left-width:8px;border-radius:14px;padding:12px 14px}.review li.ok{border-left-color:var(--good)}.review li.no{border-left-color:var(--bad)}
@@ -159,7 +159,7 @@ table.ref{border-collapse:collapse;width:100%;margin:8px 0 12px}.ref th,.ref td{
 .icard code,.hint code,.tips code{background:var(--bg2);padding:1px 5px;border-radius:6px;font-size:.92em}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}.pair.one{grid-template-columns:1fr}
 .pair pre{margin:4px 0 0}.pair.small2{margin-top:10px}
-.lang{display:inline-block;font:700 12px "Space Grotesk",sans-serif;padding:2px 8px;border-radius:99px;background:var(--bg2);color:var(--mut)}
+.lang{display:inline-block;font:700 12px Rubik,sans-serif;padding:2px 8px;border-radius:99px;background:var(--bg2);color:var(--mut)}
 .lang.sqlc{background:var(--blue2);color:light-dark(var(--blue),#c9cfff)}.lang.rac{background:var(--pink2);color:var(--pink)}
 .ires{margin-top:6px}
 @media(max-width:600px){.pair{grid-template-columns:1fr}}
@@ -183,7 +183,7 @@ table.ref{border-collapse:collapse;width:100%;margin:8px 0 12px}.ref th,.ref td{
 /* zkouška 2026 a teorie */
 .c-teo b{color:var(--teal)}.c-old b{color:var(--blue)}
 .timer{margin-left:auto;font:600 15px "JetBrains Mono",monospace;padding:4px 10px;border-radius:99px;background:var(--bg2)}.timer.low{background:var(--bad2);color:var(--bad)}
-.schema u{text-decoration-thickness:2px;text-underline-offset:3px}.schema .fk{color:var(--pink);font-size:11px;margin-left:1px;white-space:nowrap}.schema .idrel{color:var(--teal);font:600 11px Inter,sans-serif}
+.schema u{text-decoration-thickness:2px;text-underline-offset:3px}.schema .fk{color:var(--pink);font-size:11px;margin-left:1px;white-space:nowrap}.schema .idrel{color:var(--teal);font:600 11px Rubik,sans-serif}
 .theory .toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}.theory .toc a{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--teal2);color:var(--teal);text-decoration:none}
 .theory .icard,.cheat .icard{border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 14px;background:var(--bg)}
 .theory .icard ul,.tiplist{margin:6px 0 8px;padding-left:20px}.theory .icard li,.tiplist li{margin:4px 0}
@@ -211,7 +211,7 @@ table.ref{border-collapse:collapse;width:100%;margin:8px 0 12px}.ref th,.ref td{
 .co-db .cover th,.co-db .cover td{padding:4px 14px;text-align:left}.co-db .cover th{background:#dfe3ff}.co-db .cover .on{background:#ffd98a}
 .cover code{font-size:15px;font-weight:600}.cover .arrow{font-size:28px;font-weight:700}
 .cover .mx{margin:0;border-color:#fff}.cover .mx td{font-size:21px;padding:6px 12px}.cover .mx .pv{background:#ffd166;color:#14131a}.cover .mx .hl{background:rgba(255,255,255,.22)}.cover .mx .bar{border-left-color:#fff}
-.cbody{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;width:100%;flex:1}.cbody b{font:700 26px "Space Grotesk",sans-serif}.cbody span{color:var(--mut)}.cbody small{font-weight:600}
+.cbody{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;width:100%;flex:1}.cbody b{font:700 26px Rubik,sans-serif}.cbody span{color:var(--mut)}.cbody small{font-weight:600}
 .cbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:auto}.cbar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .back{margin-bottom:14px}
 .sec-ma{--c:var(--mat)}.sec-mo{--c:var(--teal)}.sec-dp{--c:var(--pink)}.sec-si{--c:#1f6b3a}.sec-ok{--c:var(--mat)}.sec-th{--c:#7a2fb5}.sec-ro{--c:var(--blue)}.sec-vk{--c:var(--teal)}.sec-te{--c:#8a4b08}.sec-xl{--c:#1f6b3a}.sec-mz{--c:var(--pink)}.sec-st{--c:#37414f}
@@ -243,7 +243,7 @@ select.mi{width:auto;min-width:64px}
 .tp button:hover:enabled{box-shadow:inset 0 0 0 2px var(--blue)}.tp button.sel{box-shadow:inset 0 0 0 3px var(--blue);background:var(--blue2)}
 .tp button.right,.mx.click .right{background:var(--good2);box-shadow:inset 0 0 0 3px var(--good)}.tp button.wrong,.mx.click .wrong{background:var(--bad2);box-shadow:inset 0 0 0 3px var(--bad)}.mx.click .sel{border-color:var(--blue);background:var(--blue2)}
 .tp .inlp{box-shadow:inset 0 0 0 3px var(--gold)}
-.tp em{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 Inter,sans-serif;color:#fff;background:var(--good)}.tp em.minus{background:var(--bad)}
+.tp em{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 Rubik,sans-serif;color:#fff;background:var(--good)}.tp em.minus{background:var(--bad)}
 .tp .off,.tp td.off{opacity:.45}.tp .off td.off{opacity:1}
 .tp button:disabled,.mx.click button:disabled{color:inherit;cursor:default}
 .vmsg{font-weight:600;min-height:3em}.vmsg.bad{color:var(--bad)}
@@ -256,7 +256,7 @@ select.mi{width:auto;min-width:64px}
 .mg.click .hl button{background:var(--blue2)}.mg.click button:hover:enabled{border-color:var(--blue)}.mg.click button.sel{border-color:var(--blue);background:var(--blue2)}
 .mg.click button.right{border-color:var(--good);background:var(--good2)}.mg.click button.wrong{border-color:var(--bad);background:var(--bad2)}.mg.click button:disabled{cursor:default;color:inherit}
 .route{font-weight:700;margin:4px 0 8px}
-.graph{display:block;width:100%;max-width:440px;margin:0 0 12px;font:600 11px Inter,sans-serif}.graph text{fill:var(--mut)}.graph .pt{fill:var(--ink);font-size:14px}.graph polygon{fill:var(--blue2);stroke:none}.graph .ax{fill:none;stroke:var(--mut);stroke-width:1.5}.graph line{stroke-width:2.5;stroke:var(--pink)}.graph .l1{stroke:var(--teal)}.graph .l2{stroke:var(--gold)}.graph circle{fill:var(--ink)}
+.graph{display:block;width:100%;max-width:440px;margin:0 0 12px;font:600 11px Rubik,sans-serif}.graph text{fill:var(--mut)}.graph .pt{fill:var(--ink);font-size:14px}.graph polygon{fill:var(--blue2);stroke:none}.graph .ax{fill:none;stroke:var(--mut);stroke-width:1.5}.graph line{stroke-width:2.5;stroke:var(--pink)}.graph .l1{stroke:var(--teal)}.graph .l2{stroke:var(--gold)}.graph circle{fill:var(--ink)}
 @media(min-width:700px){.opts.two{grid-template-columns:1fr 1fr}}
 .review .btn[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
 .sol p{margin:6px 0}

@@ -2,13 +2,13 @@
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jak funguje %APP_NAME%</title>
 <meta name="claude:search" content="Přehled stavby výukové aplikace %APP_NAME% na databáze, matiku, ekonomii a němčinu. Klikací schéma ukazuje, kudy tečou data mezi prohlížečem, Firebase a GitHubem, pod ním jsou ER diagramy cvičných databází a seznam, co aplikace umí a neumí. Architektura aplikace, schéma databází, vysvětlení.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Rubik:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--bg2:light-dark(#f1f2fd,#171a2b);--ink:light-dark(#14131a,#eef0ff);--mut:light-dark(#55586d,#a9adc8);--line:light-dark(#d5d8ea,#333854);--blue:#2537e8;--pink:light-dark(#d01a60,#ff6ba3);--hero:light-dark(#2537e8,#1a27ad);--gold:#ffc53d}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#2c1a40);--bg2:light-dark(#ffe6d6,#3a2452);--ink:light-dark(#3b1f45,#fff1df);--mut:light-dark(#6a4564,#cdb7d6);--line:light-dark(#ecd0c0,#5b3b76);--blue:light-dark(#7a2f6d,#ffc46b);--pink:light-dark(#b42f52,#ff93a6);--hero:light-dark(#4a2f63,#24143a);--gold:#ffc05c;--onb:light-dark(#fff,#2c1a40)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
 h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px}
 p{margin:.6em 0;max-width:68ch}code,pre,svg .m{font-family:"JetBrains Mono",ui-monospace,monospace}
 code{font-size:.92em;overflow-wrap:anywhere}a{color:inherit}
@@ -17,13 +17,13 @@ code{font-size:.92em;overflow-wrap:anywhere}a{color:inherit}
 .back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;margin:-12px 0 8px}
 .hero{background:var(--hero);color:#fff}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 14px}
-.tabs button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid #ffffff80;background:none;color:#fff;cursor:pointer}
+.tabs button{font:600 15px Rubik,sans-serif;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid #ffffff80;background:none;color:#fff;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#14131a}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #map{display:block;width:100%;height:auto}
 #map .off{opacity:.38}#map .e{fill:none;stroke:#fff;stroke-width:2}#map .e.on{stroke:var(--gold);stroke-width:3.5}
 #steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}
-#steps li{border-top:2px solid var(--gold);padding-top:10px}#steps b{display:block;font-family:"Space Grotesk";font-size:18px}
+#steps li{border-top:2px solid var(--gold);padding-top:10px}#steps b{display:block;font-family:Rubik;font-size:18px}
 .two{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .db{display:grid;grid-template-columns:240px 1fr;gap:12px 36px;padding:30px 0;border-top:1px solid var(--line)}.db:first-of-type{margin-top:20px}
@@ -151,17 +151,17 @@ let cur=1,nar=null;
 function draw(){
  const n=nar?1:0,W=nar?360:1040,Hh=nar?590:530,[,on,st]=T[cur],all=!on.length,num={};
  st.forEach((s,i)=>{if(s[2])num[s[2]]=i+1});
- let h='<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffc53d"/></marker></defs>';
+ let h='<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffc05c"/></marker></defs>';
  const d=nar?[6,108,348,362]:[20,190,1010,330];
  h+=`<rect x="${d[0]}" y="${d[1]}" width="${d[2]}" height="${d[3]}" rx="22" fill="#ffffff1f" stroke="#ffffff66" stroke-width="1.5"/><text x="${d[0]+(nar?20:30)}" y="${d[1]+(nar?27:35)}" fill="#fff" font-weight="700" font-size="${nar?15:18}">Tvoje zařízení</text>`;
  if(!nar)h+='<text x="850" y="452" fill="#fff" font-size="16" text-anchor="middle"><tspan x="850">Odpovědi se kontrolují tady,</tspan><tspan x="850" dy="24">ven odchází jen postup.</tspan></text>';
  for(const k in E){const e=E[k],p=e[n],o=num[k],m=o?'b':'a';h+=`<path class="e ${o?'on':all?'':'off'}" d="M${p.map(q=>q.join(' ')).join('L')}" marker-end="url(#${m})" ${e[2]?`marker-start="url(#${m})"`:''}/>`}
  for(const t of L[n])h+=`<text x="${t[1]}" y="${t[2]}" fill="#fff" font-size="${nar?13:15}" text-anchor="${t[3]||'start'}">${t[0]}</text>`;
  for(const k in N){const q=N[k],[x,y,w,v]=q[2+n],o=all||on.includes(k),c=k=='fb'?14-4*n:0;
-  const f=o?'#fff':'#ffffff',shape=c?`<path d="M${x} ${y+c}V${y+v-c}A${w/2} ${c} 0 0 0 ${x+w} ${y+v-c}V${y+c}" fill="${f}"/><ellipse cx="${x+w/2}" cy="${y+c}" rx="${w/2}" ry="${c}" fill="#cfd5ff"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${v}" rx="12" fill="${f}"/>`;
+  const f=o?'#fff':'#ffffff',shape=c?`<path d="M${x} ${y+c}V${y+v-c}A${w/2} ${c} 0 0 0 ${x+w} ${y+v-c}V${y+c}" fill="${f}"/><ellipse cx="${x+w/2}" cy="${y+c}" rx="${w/2}" ry="${c}" fill="#ead9f5"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${v}" rx="12" fill="${f}"/>`;
   const long=nar&&w<100,cy=y+v/2+c*.8;
   h+=`<g class="${o?'':'off'}">${shape}<text x="${x+w/2}" y="${cy-3}" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="${nar?(long?15:16):20}" fill="#14131a">${q[0]}</text><text x="${x+w/2}" y="${cy+(nar?14:18)}" text-anchor="middle" font-size="${nar?(long?11.5:13):15}" fill="#3b3e55">${q[1]}</text></g>`}
- for(const k in num){const p=E[k][n],a=p.length>2?p[1]:p[0],b=p.length>2?p[2]:p[1],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,r=nar?11:15;h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc53d"/><text x="${x}" y="${y+r*.38}" text-anchor="middle" font-weight="700" font-size="${nar?14:17}" fill="#14131a">${num[k]}</text>`}
+ for(const k in num){const p=E[k][n],a=p.length>2?p[1]:p[0],b=p.length>2?p[2]:p[1],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,r=nar?11:15;h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc05c"/><text x="${x}" y="${y+r*.38}" text-anchor="middle" font-weight="700" font-size="${nar?14:17}" fill="#14131a">${num[k]}</text>`}
  $('map').setAttribute('viewBox',nar?`0 0 ${W} ${Hh}`:`18 0 1014 ${Hh}`);$('map').innerHTML=h;
  $('steps').innerHTML=st.map((s,i)=>`<li><b>${all?'':i+1+'. '}${s[0]}</b>${s[1]}</li>`).join('');
  $('tabs').innerHTML=T.map((t,i)=>`<button id="t${i}" data-i="${i}" aria-pressed="${i==cur}">${t[0]}</button>`).join('');
@@ -193,7 +193,7 @@ const TW=210,R=21;
 $('dbs').innerHTML=D.map(([n,d,W,H,ts,es],di)=>{
  const pos={};let b='';
  for(const [t,c,cols,x,y] of ts){const cs=cols.split(' '),h=30+cs.length*R+6;
-  b+=`<rect x="${x}" y="${y}" width="${TW}" height="${h}" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><path d="M${x} ${y+28}V${y+8}a8 8 0 0 1 8 -8H${x+TW-8}a8 8 0 0 1 8 8V${y+28}z" fill="var(--blue)"/><text x="${x+10}" y="${y+19}" fill="#fff" font-weight="700" font-size="${t.length>15?12.5:14}">${t}</text><text x="${x+TW-10}" y="${y+19}" fill="#fff" font-size="13" text-anchor="end">${c}</text>`;
+  b+=`<rect x="${x}" y="${y}" width="${TW}" height="${h}" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><path d="M${x} ${y+28}V${y+8}a8 8 0 0 1 8 -8H${x+TW-8}a8 8 0 0 1 8 8V${y+28}z" fill="var(--blue)"/><text x="${x+10}" y="${y+19}" fill="var(--onb)" font-weight="700" font-size="${t.length>15?12.5:14}">${t}</text><text x="${x+TW-10}" y="${y+19}" fill="#fff" font-size="13" text-anchor="end">${c}</text>`;
   cs.forEach((q,i)=>{const nm=q.replace(/[*+]/g,''),pk=q.includes('*'),fk=q.includes('+'),yy=y+30+i*R+R/2+2;pos[t+'.'+nm]=[x,yy];
    b+=`<text class="m" x="${x+10}" y="${yy+4}" font-size="13" fill="var(--ink)" ${pk?'font-weight="600"':''}>${nm}</text>`+(pk||fk?`<text x="${x+TW-10}" y="${yy+4}" font-size="12" font-weight="700" text-anchor="end" fill="${fk&&!pk?'var(--pink)':'var(--ink)'}">${pk?'PK':''}${pk&&fk?' ':''}${fk?`<tspan fill="var(--pink)">FK</tspan>`:''}</text>`:'')})}
  const e=es.split('|').map(s=>{const [f,a,t,z]=s.split(' '),p=pos[f],q=pos[t],s1=a=='r'?1:-1,s2=z=='r'?1:-1,x1=p[0]+(s1>0?TW:0),x2=q[0]+(s2>0?TW:0),k=p[0]==q[0]?70:50,c=p[0]==q[0]&&s1>0&&p[0]>=630?28:k;
