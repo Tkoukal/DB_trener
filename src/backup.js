@@ -1,4 +1,6 @@
 /* Záloha pokroku jako krátký textový kód (pro počítače, kde se mažou data prohlížeče) */
+import { APP_NAME } from './name.js';
+
 const PREFIX = 'DBT1-';
 
 // {'sql1:0':1, 'sql1:5':1} → {sql1: '0.5'}
@@ -29,7 +31,7 @@ export function encodeProgress(S) {
 
 export function decodeProgress(code) {
   const c = String(code || '').replace(/\s+/g, '');
-  if (!c.startsWith(PREFIX)) throw new Error('Tohle není kód zálohy z DB trenéra (má začínat „' + PREFIX + '“).');
+  if (!c.startsWith(PREFIX)) throw new Error('Tohle není kód zálohy z aplikace ' + APP_NAME + ' (má začínat „' + PREFIX + '“).');
   let o;
   try { o = JSON.parse(unb64(c.slice(PREFIX.length))); } catch (e) { throw new Error('Kód je poškozený nebo neúplný. Zkopíruj ho celý.'); }
   if (!o || typeof o !== 'object' || typeof o.L !== 'object') throw new Error('Kód je poškozený nebo neúplný. Zkopíruj ho celý.');
