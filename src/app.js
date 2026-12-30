@@ -66,10 +66,12 @@ const level = xp => { let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i 
 // (export SECTIONS = matika, export ECON = ekonomie)
 const LOCAL = Object.values(import.meta.glob('./local/*.js', { eager: true }));
 const local = name => LOCAL.flatMap(x => x[name] || []);
+// kapitola, která nahradí test nanečisto z veřejných úloh
+const ECO_EXAM = local('ECON_EXAM')[0];
 const COURSES = [
   { id: 'db', name: 'Databáze', sections: DB_SECTIONS, desc: 'SQL, relační algebra, normalizace a teorie. Od prvního SELECTu po cvičný test jako na zkoušce.' },
   { id: 'mat', name: 'Matika', sections: MATH_SECTIONS.concat(local('SECTIONS')), desc: 'Celý semestr od matic přes simplex, dopravu a hry po AHP. Klikáš přímo v tabulce a čísla jsou pokaždé jiná.' },
-  { id: 'eko', name: 'Ekonomie', sections: ECON_SECTIONS.concat(local('ECON')), desc: 'Mikro i makro: výklad, příklady s novými čísly a grafy, ve kterých sám posouváš křivky. K tomu otázky k ústní.' }
+  { id: 'eko', name: 'Ekonomie', sections: local('ECON').concat(ECON_SECTIONS), desc: 'Mikro i makro: výklad, příklady s novými čísly a grafy, ve kterých sám posouváš křivky. K tomu otázky k ústní.' }
 ];
 const SECTIONS = COURSES.flatMap(c => c.sections);
 let course = null; // otevřený kurz, null = úvodní menu
@@ -196,7 +198,7 @@ function renderCourse() {
     '<button class="card c-exam" data-examinfo><b>Zkouška 2026</b><span>Jak zkouška vypadá, oficiální pravidla z Moodle, tipy od spolužáků a cvičný test: 9 úloh, 90 minut, 30 bodů.</span></button>' +
     '<button class="card c-teo" data-theory><b>Teorie k ústní</b><span>Databáze, klíče, vztahy, transakce, ACID: definice, jak je rozvést a doplňující otázky.</span></button>' +
     '<button class="card c-old" data-exam><b>Starší simulátor</b><span>8 otázek ze starších písemek (nemocnice), se známkou na konci.</span></button>' : '') +
-    (course.id === 'eko' ? '<button class="card c-exam" data-ecoexam><b>Test nanečisto</b><span>20 otázek a příkladů ze všech témat, vyhodnocení až na konci.</span></button>' +
+    (course.id === 'eko' ? '<button class="card c-exam" data-ecoexam><b>Test nanečisto</b><span>' + (ECO_EXAM ? '13 otázek po 4 tvrzeních ANO/NE za 40 minut, stejně jako u zkoušky. Projdeš od 40 bodů z 52.' : '20 otázek a příkladů ze všech témat, vyhodnocení až na konci.') + '</span></button>' +
     '<button class="card c-teo" data-oral><b>Otázky k ústní</b><span>Všech 45 otázek z makra se stručnou odpovědí. Umíš jich ' + oralKnown() + '.</span></button>' : '') +
     '<button class="card c-wrong" data-wrong ' + (wrongN ? '' : 'disabled') + '><b>Opakovat chyby' + (wrongN ? ' (' + wrongN + ')' : '') + '</b><span>' + (wrongN ? 'Úlohy, ve kterých ses spletl.' : 'Zatím žádné chyby k opakování.') + '</span></button>' +
     (isDb ? '<button class="card c-sand" data-sand><b>Pískoviště</b><span>Volné psaní SQL a relační algebry nad všemi tabulkami.</span></button>' +
@@ -493,7 +495,7 @@ function check(skip) {
   $('#fb').innerHTML = '<h3>' + (r.ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : skip ? 'Správné řešení' : 'Ne tak úplně') + '</h3>' +
     (r.note ? '<p class="note">' + esc(r.note) + '</p>' : '') +
     (r.tips && r.tips.length && !skip ? '<ul class="tips">' + r.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') +
-    (!r.ok || r.self || it.t === 'sql' || it.t === 'ra' || it.t === 'txt' ? '<div class="sol"><span>' + (r.ok || r.self ? 'Vzorové řešení' : 'Správně') + ':</span> ' + r.sol + '</div>' : '') +
+    (!r.ok || r.self || it.t === 'sql' || it.t === 'ra' || it.t === 'txt' ? '<div class="sol"><span>' + (r.ok || r.self ? 'Vzorové řešení' : 'Správně') + ':</span> ' + (r.brief || r.sol) + '</div>' : '') +
     (r.cmp || '') + '<p class="ex">' + esc((cur.m || it).ex || '') + '</p>' + pairHTML(it) + (r.ok ? '' : '<p class="muted small">Úloha se ti ještě jednou vrátí na konci lekce' + (cur.m && !it.st && !it.lesson.test ? ' s jinými čísly' : '') + '.</p>');
   $('.cbtns').innerHTML = '<button class="btn ' + (r.ok ? 'ok' : 'no') + '" id="go" data-next>Pokračovat</button>';
   $('#go').focus();
@@ -549,7 +551,8 @@ function finishExam() {
 
 // ---------- ekonomie: test nanečisto a ústní ----------
 function startEcoExam() {
-  const c = COURSES.find(x => x.id === 'eko'), ls = c.sections.flatMap(s => s.lessons), one = ls.map(l => shuffle(l.items)[0]);
+  if (ECO_EXAM) return startMathExam(ECO_EXAM);
+  const ls = ECON_SECTIONS.flatMap(s => s.lessons), one = ls.map(l => shuffle(l.items)[0]);
   const rest = shuffle(ls.flatMap(l => l.items).filter(i => !one.includes(i)));
   const calc = rest.filter(i => i.t === 'm' && !i.st);
   L = { title: 'Test nanečisto', queue: shuffle(one.concat(calc.slice(0, 5))), idx: 0, firstWrong: new Set(), done: 0, start: Date.now(), exam: true, eco: true, answers: [] };
