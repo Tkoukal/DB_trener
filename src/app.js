@@ -3,7 +3,7 @@ import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { DB, SECTIONS as DB_SECTIONS, LEVELS } from './content.js';
 import { MATH_SECTIONS, MATH_CHEAT } from './matika.js';
 import { SECTIONS as OLD_TESTS } from './stare-testy.js';
-import { matrix } from './mathui.js';
+import { mountMath, matrix } from './mathui.js';
 import { ECON_SECTIONS, ECON_CHEAT, COVER_GRAPH } from './ekonomie.js';
 import { ORAL } from './ekonomie-ustni.js';
 import { mountEcon, chart } from './econui.js';
@@ -353,7 +353,7 @@ function renderItem() {
   $('#main').innerHTML = '<section class="lesson"><div class="lbar"><button class="iconbtn" data-quit aria-label="Ukončit lekci">' + ICON.x + '</button><div class="pbar"><i style="width:' + (prog * 100) + '%"></i></div><span class="muted small">' + (L.exam ? (L.idx + 1) + '/' + L.total : esc(L.title)) + '</span>' + (L.deadline ? '<span id="timer" class="timer">' + fmtLeft(L.deadline - Date.now()) + '</span>' : '') + introBtn + '</div><div class="qbox">' + body + '<div id="hintbox"></div></div></section>' +
     '<div class="check" id="check"><div class="check-in"><div id="fb"></div><div class="cbtns">' + (L.exam ? '<button class="btn ghost" data-skip>Přeskočit</button>' : '<button class="btn ghost" data-hint>Nápověda</button>') + '<button class="btn primary" id="go" data-check>' + (L.exam ? 'Odeslat odpověď' : 'Zkontrolovat') + '</button></div></div></div>';
   if (it.t === 'build') renderBuild();
-  if (cur.m) cur.ui = mountEcon(cur.m, $('#math'), clearWarn);
+  if (cur.m) cur.ui = course.id === 'eko' ? mountEcon(cur.m, $('#math'), clearWarn) : mountMath(cur.m, $('#math'), clearWarn);
   const a = $('#ans') || $('.gapin') || $('#math input'); if (a && matchMedia('(pointer:fine)').matches) a.focus();
   renderTop();
   window.scrollTo(0, 0);
