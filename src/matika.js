@@ -1,32 +1,11 @@
 /* Kurz matiky (matice, model úlohy, dopravní úloha). Úlohy typu „m“ mají gen(): při každém
    otevření vzniknou nová čísla. Tvar zadání, které gen() vrací, čte src/mathui.js. */
-import { matAdd, matMul, transpose, jordan, reduce, rank, show, fr, isZero, vogelState, penalties, vogelMoves, vogel, northWest, regular, potentials, tests, loop, theta, shift, cost, key } from './math.js';
-
-const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const nz = (a, b) => { let x; do x = R(a, b); while (!x); return x; };
-const one = a => a[R(0, a.length - 1)];
-const M = (m, n, a = -4, b = 6) => Array.from({ length: m }, () => Array.from({ length: n }, () => R(a, b)));
-const until = (f, ok) => { for (let i = 0; i < 5000; i++) { const x = f(); if (ok(x)) return x; } throw new Error('Úlohu se nepodařilo vytvořit'); };
-const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
-const mc = (q, o, a, ex) => ({ t: 'mc', q, o, a, ex });
-const m = (q, gen) => ({ t: 'm', q, gen });
-const h = t => ({ h: t }), inp = a => ({ a });
-const asInputs = A => A.map(r => r.map(inp));
-const par = x => { const f = typeof x === 'number' ? fr(x) : x; return f.n < 0 ? '(' + show(f) + ')' : show(f); };
+import { R, nz, one, M, until, sub, mc, m, h, inp, S, asInputs, par, xs, equation, system, echelon, tableau, REL, sel, transport, plan, D, cname, maxOf } from './mathgen.js';
+import { matAdd, matMul, transpose, jordan, rank, show, vogelState, penalties, vogelMoves, vogel, northWest, potentials, tests, loop, theta, shift, cost, key } from './math.js';
+import { MORE, MA_LESSONS, MO_LESSONS, SIMPLEX, DP_LESSONS } from './matika2.js';
+import { OKRUH, HRY, ROZHOD, KRIT, TEORIE, NANECISTO } from './matika3.js';
 
 /* ---------- 1. matice ---------- */
-const xs = n => Array.from({ length: n }, (_, i) => 'x' + sub(i + 1));
-function equation(row) {
-  const n = row.length - 1; let s = '';
-  for (let j = 0; j < n; j++) { const c = row[j]; if (!c) continue; s += (s ? (c < 0 ? ' − ' : ' + ') : c < 0 ? '−' : '') + (Math.abs(c) === 1 ? '' : Math.abs(c)) + 'x' + sub(j + 1); }
-  return s + ' = ' + show(row[n]);
-}
-// soustava s celočíselným řešením
-function system(n) {
-  const sol = Array.from({ length: n }, () => nz(-3, 5));
-  const A = until(() => M(n, n, -2, 4), A => rank(A, n) === n && A[0][0] && A.every(r => r.filter(Boolean).length > 1));
-  return { sol, S: A.map(r => r.concat(r.reduce((s, a, j) => s + a * sol[j], 0))) };
-}
 const MATICE = {
   id: 'ma', name: 'Matice a soustavy rovnic', desc: 'Od toho, co je prvek matice, po Jordanovu eliminaci, kterou si naklikáš přímo v tabulce.', lessons: [
     { id: 'ma1', name: 'Matice od nuly', intro: [
@@ -88,13 +67,6 @@ function jordanItem(n) {
   const { sol, S } = system(n);
   return { ui: 'jordan', kind: 'Vyřeš soustavu klikáním', q: 'Klikni na pivot, aplikace krok přepočítá. Pokračuj, dokud řešení nepřečteš z tabulky, a zapiš ho.', eqs: S.map(equation), start: S, n, sol, hint: 'V každém řádku i sloupci neznámé vyber pivot jen jednou. Nejlíp se počítá s jedničkou.', ex: 'Dosaď výsledek do původních rovnic a ověř si, že sedí.' };
 }
-function echelon(r) { return [0, 1, 2].map(i => [0, 1, 2, 3].map(j => i >= r ? 0 : j < i ? 0 : j === i ? 1 : i < r && j < r ? 0 : R(-3, 5))); }
-function tableau(k) {
-  const E = echelon(k === '1' ? 3 : 2);
-  if (k === '0') E[2][3] = nz(-5, 6);
-  return { E, r: rank(E, 3), e: rank(E, 4) };
-}
-
 /* ---------- 2. ze zadání do tabulky ---------- */
 // res: [název, koeficienty, znak, pravá strana]
 const STORIES = [
@@ -109,8 +81,6 @@ const STORIES = [
   () => { const w = [R(2, 4), R(3, 6), R(1, 3)], t = [R(1, 3), R(2, 5), R(1, 2)], W = R(15, 30) * 10, T = R(12, 20) * 10, s = R(20, 40), z = [R(20, 40), R(45, 70), R(12, 22)];
     return { text: 'Pekárna peče chleba, dorty a bagety. Na chleba potřebuje ' + w[0] + ' kg mouky a ' + t[0] + ' h pece, na dort ' + w[1] + ' kg mouky a ' + t[1] + ' h pece, na várku baget ' + w[2] + ' kg mouky a ' + t[2] + ' h pece. Mouky má ' + W + ' kg, pec běží nejvýše ' + T + ' h. Dohromady musí upéct aspoň ' + s + ' kusů a várek. Na chlebu vydělá ' + z[0] + ' Kč, na dortu ' + z[1] + ' Kč, na várce baget ' + z[2] + ' Kč. Chce vydělat co nejvíc.', vars: ['chleba', 'dorty', 'bagety'], res: [['mouka', w, 0, W], ['pec', t, 0, T], ['celkem', [1, 1, 1], 1, s]], goal: 'zisk', obj: z, max: true }; }
 ];
-const REL = ['≤', '≥', '='];
-const sel = (o, a) => ({ s: o, a });
 function modelItem(st, given) {
   const n = st.vars.length, head = [h('')].concat(st.vars.map((v, i) => h('x' + sub(i + 1) + ' ' + v)), h('typ'), h('b'));
   const rows = st.res.map((r, i) => [h(r[0])].concat(r[1].map(x => given && i === 0 ? { v: x } : inp(x)), given && i === 0 ? { v: REL[r[2]] } : sel(REL, r[2]), given && i === 0 ? { v: r[3] } : inp(r[3])));
@@ -141,19 +111,6 @@ const MODEL = {
 };
 
 /* ---------- 3. dopravní úloha ---------- */
-function transport(mm, n, step = 5) {
-  return until(() => {
-    const a = Array.from({ length: mm }, () => R(4, 14) * step), S = a.reduce((x, y) => x + y, 0), b = [];
-    let rest = S / step;
-    for (let j = 0; j < n - 1; j++) { const q = R(2, Math.max(2, Math.floor(rest / (n - j) * 1.5))); b.push(q * step); rest -= q; }
-    b.push(rest * step);
-    return { a, b, c: Array.from({ length: mm }, () => Array.from({ length: n }, () => R(2, 15))) };
-  }, T => T.b.every(x => x >= 2 * step));
-}
-const plan = (mm, n, f, ok = () => true) => { const [T, x] = until(() => { const T = transport(mm, n); return [T, f(T)]; }, ([T, x]) => regular(T, x) && ok(T, x)); return { T, x }; };
-const D = i => 'VD' + sub(i + 1), S = j => 'S' + sub(j + 1);
-const cname = k => { const [i, j] = k.split(',').map(Number); return D(i) + '–' + S(j); };
-const maxOf = o => Math.max(...Object.values(o));
 const DOPRAVA = {
   id: 'dp', name: 'Dopravní úloha', desc: 'Dodavatelé, odběratelé a sazby. Vogelova metoda, MODI a uzavřený obvod, které si naklikáš přímo v tabulce.', lessons: [
     { id: 'dp1', name: 'Dopravní tabulka', intro: [
@@ -215,9 +172,16 @@ function loopItem(mm, n, len) {
   return { ui: 'loop', kind: 'Naklikej obvod', q: 'Obsazuješ pole ' + cname(start) + '. Naklikej postupně rohy uzavřeného obvodu.', tp: { T, x }, start, lp, hint: 'Obvod má ' + len + ' rohů i se začátkem. Z ' + cname(start) + ' jdi třeba na ' + cname(lp[1]) + '.', ex: 'Obvod: ' + lp.map(cname).join(' → ') + ' a zpátky. Znaménka se střídají od +.' };
 }
 
-export const MATH_SECTIONS = [MATICE, MODEL, DOPRAVA];
+for (const s of [MATICE, MODEL, DOPRAVA]) for (const l of s.lessons) if (MORE[l.id]) l.items.push(...MORE[l.id]);
+MATICE.lessons.push(...MA_LESSONS); MODEL.lessons.push(...MO_LESSONS); DOPRAVA.lessons.push(...DP_LESSONS);
+export const MATH_SECTIONS = [MATICE, MODEL, SIMPLEX, DOPRAVA, OKRUH, HRY, ROZHOD, KRIT, TEORIE, NANECISTO];
 export const MATH_CHEAT = [
-  ['Matice', [['Typ m × n', 'm řádků, n sloupců'], ['Prvek aᵢⱼ', 'řádek i, sloupec j'], ['Součin A · B', 'sloupce A = řádky B; řádek krát sloupec'], ['Nový řídící řádek', 'starý řádek ÷ pivot'], ['Ostatní řádky', 'starý řádek − číslo ve sloupci pivotu × nový řídící řádek'], ['Hodnost', 'počet nenulových řádků po eliminaci'], ['Frobeniova věta', 'řešení existuje, když h(A) = h(A | b)'], ['Právě jedno řešení', 'h(A) = h(A | b) = počet neznámých'], ['Nekonečně mnoho', 'h(A) = h(A | b) < počet neznámých']]],
-  ['Model úlohy', [['Proměnná', 'to, o čem rozhoduješ'], ['nejvýše, k dispozici', '≤'], ['aspoň, potřebuje', '≥'], ['přesně', '='], ['zisk, tržby', 'MAX'], ['náklady, čas', 'MIN'], ['Nezápornost', 'x₁, x₂, … ≥ 0']]],
-  ['Dopravní úloha', [['Vyvážená', 'součet kapacit = součet požadavků, jinak fiktivní řádek nebo sloupec se sazbami 0'], ['Obsazených polí', 'řádky + sloupce − 1'], ['Vogel', 'největší diference (rozdíl dvou nejmenších sazeb), tam nejnižší sazba'], ['MODI, obsazená pole', 'U + V = sazba, U₁ = 0'], ['MODI, perspektivita prázdných polí', 'U + V − sazba; optimum (MIN), když nic není kladné'], ['Vstupuje', 'pole s největším kladným číslem'], ['Obvod', 'vodorovně a svisle, rohy v obsazených polích, znaménka + − + −'], ['Přesun', 'nejmenší množství z polí se znaménkem −']]]
+  ['Matice', [['Typ m × n', 'm řádků, n sloupců'], ['Prvek aᵢⱼ', 'řádek i, sloupec j'], ['Součin A · B', 'sloupce A = řádky B; řádek krát sloupec'], ['Nový řídící řádek', 'starý řádek ÷ pivot'], ['Ostatní řádky', 'starý řádek − číslo ve sloupci pivotu × nový řídící řádek'], ['Hodnost', 'počet nenulových řádků po eliminaci'], ['Frobeniova věta', 'řešení existuje, když h(A) = h(A | b)'], ['Právě jedno řešení', 'h(A) = h(A | b) = počet neznámých'], ['Nekonečně mnoho', 'h(A) = h(A | b) < počet neznámých'], ['Parametrů', 'počet neznámých − hodnost'], ['Závislé vektory', 'hodnost < počet vektorů'], ['Inverzní matice', '(A | E) eliminací na (E | A⁻¹); x = A⁻¹ · b']]],
+  ['Model úlohy', [['Proměnná', 'to, o čem rozhoduješ'], ['nejvýše, k dispozici', '≤'], ['aspoň, potřebuje', '≥'], ['přesně', '='], ['zisk, tržby', 'MAX'], ['náklady, čas', 'MIN'], ['Nezápornost', 'x₁, x₂, … ≥ 0'], ['Grafické řešení', 'optimum je v rohu; stejná hodnota ve dvou rozích = nekonečně mnoho']]],
+  ['Simplex', [['≤', '+ d, cena d je 0'], ['≥', '− d + p'], ['=', '+ p'], ['Cena p', 'MAX −1000, MIN +1000'], ['z − c', 'sloupec c B krát sloupec tabulky, mínus cⱼ'], ['Vstupuje', 'MAX nejvíc záporné z − c, MIN nejvíc kladné'], ['Vystupuje', 'nejmenší ω = b ÷ kladné číslo v klíčovém sloupci'], ['Optimum', 'MAX: všechna z − c ≥ 0, MIN: všechna ≤ 0'], ['Alternativní řešení', 'z − c = 0 u proměnné mimo bázi'], ['Bez řešení', 'v optimu zůstalo p > 0'], ['Neomezená', 'v klíčovém sloupci není kladné číslo'], ['d u ≤ / ≥', 'zbylá rezerva / překročení požadavku'], ['Duální cena', 'z − c pod d: změna z za jednotku suroviny'], ['z − c u nevyráběného', 'o kolik klesne z za kus, o kolik musí zdražit']]],
+  ['Dopravní úloha', [['Vyvážená', 'součet kapacit = součet požadavků, jinak fiktivní řádek nebo sloupec se sazbami 0'], ['Obsazených polí', 'řádky + sloupce − 1'], ['Vogel', 'největší diference (rozdíl dvou nejmenších sazeb), tam nejnižší sazba'], ['MODI, obsazená pole', 'U + V = sazba, U₁ = 0'], ['MODI, perspektivita prázdných polí', 'U + V − sazba; optimum (MIN), když nic není kladné'], ['Vstupuje', 'pole s největším kladným číslem'], ['Obvod', 'vodorovně a svisle, rohy v obsazených polích, znaménka + − + −'], ['Přesun', 'nejmenší množství z polí se znaménkem −'], ['Indexová metoda', 'pořád nejnižší sazba, fiktivní řádek nakonec'], ['Degenerace', 'chybí obsazené pole: eps tam, odkud nejde uzavřít obvod'], ['Alternativní plán', 'perspektivita 0 v optimu'], ['Vynucená trasa', 'náklady + množství × |perspektivita|']]],
+  ['Okružní problém', [['Nejbližší soused', 'vždy nejbližší nenavštívené místo, zkusit ze všech začátků'], ['Vogel', 'největší diference, nejkratší cesta; škrtnout řádek, sloupec a předčasné uzavření'], ['Mayer', 'začít nejdál od skladu, přidávat nejbližší k vybraným, dokud je místo v autě']]],
+  ['Teorie her', [['Dolní cena', 'největší z řádkových minim'], ['Horní cena', 'nejmenší ze sloupcových maxim'], ['Sedlový bod', 'dolní = horní, čisté strategie'], ['alfa', '|nejmenší prvek| + 1'], ['Model', 'MIN x₁ + x₂ + …, každý sloupec ≥ 1'], ['Pravděpodobnost Aᵢ', 'xᵢ ÷ ÚF'], ['Soupeř', '|z − c| pod d ÷ ÚF'], ['Cena hry', '1 ÷ ÚF − alfa']]],
+  ['Rozhodování', [['Maximax', 'největší z maxim'], ['Wald', 'největší z minim'], ['Laplace', 'největší průměr'], ['Hurwicz', 't · max + (1 − t) · min'], ['Savage', 'matice ztrát (max sloupce − hodnota), nejmenší z maxim'], ['EMV', 'zisk × pravděpodobnost, největší'], ['EOL', 'ztráta × pravděpodobnost, nejmenší'], ['EVPI', 'zisk s jistotou − nejlepší EMV'], ['Dominance podle výplat', 'min A ≥ max B'], ['Podle stavů', 'A ≥ B v každém sloupci'], ['Profil rizika', 'pravděpodobnost, že dostanu aspoň x']]],
+  ['Kritéria a AHP', [['min na max', 'největší ve sloupci − hodnota'], ['Ideální / bazální', 'nejlepší / nejhorší v každém kritériu'], ['Váha', 'body ÷ součet bodů'], ['Vážený součet', 'u = (y − D) ÷ (H − D), krát váhy'], ['Saaty', '1 stejně, 3 slabě, 5 silně, 7 velmi silně, 9 absolutně'], ['Naproti', 'převrácená hodnota'], ['Váhy', 'geometrický průměr řádku ÷ součet průměrů'], ['CI', '(λ − n) ÷ (n − 1) ≤ 0,1'], ['Syntéza', 'součet váha kritéria × dílčí váha varianty']]]
 ];

@@ -214,7 +214,7 @@ table.ref{border-collapse:collapse;width:100%;margin:8px 0 12px}.ref th,.ref td{
 .cbody{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;width:100%;flex:1}.cbody b{font:700 26px "Space Grotesk",sans-serif}.cbody span{color:var(--mut)}.cbody small{font-weight:600}
 .cbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:auto}.cbar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .back{margin-bottom:14px}
-.sec-ma{--c:var(--mat)}.sec-mo{--c:var(--teal)}.sec-dp{--c:var(--pink)}
+.sec-ma{--c:var(--mat)}.sec-mo{--c:var(--teal)}.sec-dp{--c:var(--pink)}.sec-si{--c:#1f6b3a}.sec-ok{--c:var(--mat)}.sec-th{--c:#7a2fb5}.sec-ro{--c:var(--blue)}.sec-vk{--c:var(--teal)}.sec-te{--c:#8a4b08}.sec-mz{--c:var(--pink)}.sec-st{--c:#37414f}
 /* matika */
 #math{font-variant-numeric:tabular-nums}
 .story{background:var(--bg2);border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:17px;line-height:1.65}
@@ -248,3 +248,16 @@ select.mi{width:auto;min-width:64px}
 .tp button:disabled,.mx.click button:disabled{color:inherit;cursor:default}
 .vmsg{font-weight:600;min-height:3em}.vmsg.bad{color:var(--bad)}
 @media(max-width:600px){.tp th,.tp .cap,.tp .dif{font-size:12px;padding:4px}.tp td>div,.tp td>button{width:14.6vw;height:58px}.tp th,.tp .cap,.tp .dif{padding:3px}.cover{height:180px;gap:8px}.cover .mx td{font-size:17px;padding:5px 7px;min-width:34px}.mg th,.mg td{font-size:13px;padding:4px 3px}.mi{width:52px}select.mi{min-width:56px;width:auto}}
+/* tabulky metod: simplex, vzdálenosti, kritéria */
+.mg.st,.mg.sx{margin-bottom:10px;font-variant-numeric:tabular-nums}.mg.st td,.mg.sx td,.mg.sx th{min-width:40px}
+.mg .hl{background:var(--blue2)}.mg .pv{background:#ffd166;color:#14131a;font-weight:700}.mg .zc td,.mg .zc th{border-top:2px solid var(--mut)}
+.mg .off{opacity:.35}.mg .dif{color:var(--mut);font-weight:700}.mg .mx1{color:#14131a;background:#ffd166;font-weight:700}
+.mg.click td:has(button){padding:2px}.mg.click button{border:2px solid var(--line);border-radius:9px;background:var(--bg);color:inherit;min-width:46px;min-height:44px;width:100%;font:600 15px "JetBrains Mono",monospace;padding:0 6px;white-space:nowrap}
+.mg.click .hl button{background:var(--blue2)}.mg.click button:hover:enabled{border-color:var(--blue)}.mg.click button.sel{border-color:var(--blue);background:var(--blue2)}
+.mg.click button.right{border-color:var(--good);background:var(--good2)}.mg.click button.wrong{border-color:var(--bad);background:var(--bad2)}.mg.click button:disabled{cursor:default;color:inherit}
+.route{font-weight:700;margin:4px 0 8px}
+.graph{display:block;width:100%;max-width:440px;margin:0 0 12px;font:600 11px Inter,sans-serif}.graph text{fill:var(--mut)}.graph .pt{fill:var(--ink);font-size:14px}.graph polygon{fill:var(--blue2);stroke:none}.graph .ax{fill:none;stroke:var(--mut);stroke-width:1.5}.graph line{stroke-width:2.5;stroke:var(--pink)}.graph .l1{stroke:var(--teal)}.graph .l2{stroke:var(--gold)}.graph circle{fill:var(--ink)}
+@media(min-width:700px){.opts.two{grid-template-columns:1fr 1fr}}
+.review .btn[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
+.sol p{margin:6px 0}
+@media(max-width:600px){.mg.st td,.mg.sx td,.mg.sx th{min-width:30px}.mg.click button{min-width:40px;font-size:13px;padding:0 3px}}

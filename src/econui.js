@@ -1,5 +1,5 @@
-/* Rozhraní úloh z ekonomie: grafy, posun křivky, klikání v grafu, více správných odpovědí, přiřazování.
-   Tabulky s čísly a obyčejný výběr kreslí src/mathui.js. Zadání tvoří src/ekonomie.js. */
+/* Rozhraní úloh z ekonomie: grafy, posun křivky, klikání v grafu, přiřazování.
+   Tabulky s čísly a výběr z možností kreslí src/mathui.js. Zadání tvoří src/ekonomie.js. */
 import { mountMath } from './mathui.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,7 +13,7 @@ const X = v => +(L + v * (W - L - RT) / 100).toFixed(1), Y = v => +(H - B - v * 
 export function chart(G) {
   const line = c => '<path class="gc s' + (c.s || 1) + (c.dash ? ' dash' : '') + '" d="M' + c.p.map(([x, y]) => X(x) + ' ' + Y(y)).join('L') + '"/>';
   const label = c => { if (!c.n) return ''; const [x, y] = c.p[c.p.length - 1]; const up = c.p[0][0] === x; return '<text class="gl s' + (c.s || 1) + '" x="' + (X(x) + (up ? -4 : 5)) + '" y="' + (Y(y) + (up ? -5 : 4)) + '">' + esc(c.n) + '</text>'; };
-  const point = p => '<path class="gd" d="M' + X(0) + ' ' + Y(p.y) + 'H' + X(p.x) + 'V' + Y(0) + '"/><circle class="gp' + (p.old ? ' old' : '') + '" cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="5"/>' + (p.n ? '<text class="gl" x="' + (X(p.x) + 8) + '" y="' + (Y(p.y) - 8) + '">' + esc(p.n) + '</text>' : '');
+  const point = p => '<path class="gd" d="M' + X(0) + ' ' + Y(p.y) + 'H' + X(p.x) + 'V' + Y(0) + '"/><circle class="gp' + (p.old ? ' old' : '') + '" cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="5"/>' + (p.n ? '<text class="gl" x="' + (X(p.x) + 11) + '" y="' + (Y(p.y) + 5) + '">' + esc(p.n) + '</text>' : '');
   return '<svg class="graf" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(G.alt || 'Graf: ' + G.c.map(c => c.n).filter(Boolean).join(', ')) + '"><path class="ga" d="M' + L + ' ' + (TOP - 8) + 'V' + (H - B) + 'H' + (W - 12) + '"/><text class="gx" x="' + (W - 12) + '" y="' + (H - 9) + '" text-anchor="end">' + esc(G.x) + '</text><text class="gx" x="' + (L + 7) + '" y="' + (TOP + 2) + '">' + esc(G.y) + '</text>' +
     G.c.map(line).join('') + (G.pt || []).map(point).join('') + G.c.map(label).join('') + '</svg>';
 }
@@ -46,30 +46,12 @@ export function shifted(model, k, d) {
 const DIRS = ['Klesne', 'Nezmění se', 'Vzroste'];
 
 export function mountEcon(q, el, onEdit) {
-  if (q.ui === 'multi') return multi(q, el);
   if (q.ui === 'match') return match(q, el);
   if (q.ui === 'shift') return shift(q, el, onEdit);
   if (q.ui === 'point') return point(q, el);
   if (!q.graph) return mountMath(q, el, onEdit);
   el.innerHTML = '<div class="gwrap">' + chart(q.graph) + '</div><div></div>';
   return mountMath(q, el.lastElementChild, onEdit);
-}
-
-function multi(q, el) {
-  const order = mix(q.o.map((_, i) => i)), set = new Set();
-  el.innerHTML = (q.graph ? '<div class="gwrap">' + chart(q.graph) + '</div>' : '') + '<p class="muted small">Správných odpovědí může být víc, označ všechny.</p><div class="opts">' + order.map(o => '<button class="opt" data-mo="' + o + '" aria-pressed="false"><kbd class="box"></kbd><span>' + esc(q.o[o]) + '</span></button>').join('') + '</div>';
-  const bs = [...el.querySelectorAll('[data-mo]')];
-  el.onclick = e => { const b = e.target.closest('[data-mo]'); if (!b) return; const o = +b.dataset.mo; if (!set.delete(o)) set.add(o); b.classList.toggle('sel', set.has(o)); b.setAttribute('aria-pressed', set.has(o)); };
-  return {
-    ready: () => set.size ? '' : 'Označ aspoň jednu odpověď.',
-    given: () => [...set].map(i => q.o[i]).join('\n'),
-    check(skip) {
-      el.onclick = null;
-      bs.forEach(b => { const o = +b.dataset.mo; if (q.a.includes(o)) b.classList.add('right'); else if (set.has(o)) b.classList.add('wrong'); b.disabled = true; });
-      const miss = q.a.filter(i => !set.has(i)).length, extra = [...set].filter(i => !q.a.includes(i)).length;
-      return { ok: !miss && !extra, sol: '<ul class="tips">' + q.a.map(i => '<li>' + esc(q.o[i]) + '</li>').join('') + '</ul>', note: skip || (!miss && !extra) ? '' : [miss ? 'Chybí ti správných: ' + miss + '.' : '', extra ? 'Navíc označených: ' + extra + '.' : ''].filter(Boolean).join(' ') };
-    }
-  };
 }
 
 const selects = (rows, opts, name) => rows.map((r, i) => '<label class="mrowl"><span>' + esc(r) + '</span><select class="mi wide" data-mi="' + i + '"><option value="">' + esc(name || 'vyber…') + '</option>' + opts.map(([v, t]) => '<option value="' + v + '">' + esc(t) + '</option>').join('') + '</select></label>').join('');

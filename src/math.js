@@ -11,7 +11,10 @@ export const sub = (a, b) => add(a, mul(b, -1));
 export const div = (a, b) => mul(a, fr(F(b).d, F(b).n));
 export const eq = (a, b) => F(a).n * F(b).d === F(b).n * F(a).d;
 export const isZero = a => F(a).n === 0;
-export const show = a => { const f = F(a), s = f.n < 0 ? '−' : ''; return s + Math.abs(f.n) + (f.d > 1 ? '/' + f.d : ''); };
+// přibližné číslo: { f: hodnota, dec: počet míst, tol: povolená odchylka }
+export const ap = (f, dec = 2, tol) => ({ f, dec, tol: tol ?? 0.6 / 10 ** dec });
+const dec = a => { const s = Math.abs(a.f).toFixed(a.dec); return (a.f < 0 && +s ? '−' : '') + (a.dec ? s.replace(/\.?0+$/, '') : s).replace('.', ','); };
+export const show = a => { if (a && a.f !== undefined) return dec(a); const f = F(a), s = f.n < 0 ? '−' : ''; return s + Math.abs(f.n) + (f.d > 1 ? '/' + f.d : ''); };
 // „3“, „−2“, „1/2“, „0,5“ → zlomek, jinak null
 export function parseNum(s) {
   const t = String(s ?? '').replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/,/g, '.');
@@ -25,9 +28,10 @@ export function parseNum(s) {
 // desetinné číslo zaokrouhlené aspoň na dvě místa se uzná i u třetin apod.
 export function sameNum(src, want) {
   const v = parseNum(src); if (!v) return false;
+  if (want && want.f !== undefined) return Math.abs(v.n / v.d - want.f) <= want.tol + 1e-9;
   if (eq(v, want)) return true;
-  const dec = (String(src).split(/[.,]/)[1] || '').trim().length;
-  return dec >= 2 && Math.abs(v.n / v.d - F(want).n / F(want).d) <= 0.5 / 10 ** dec + 1e-9;
+  const places = (String(src).split(/[.,]/)[1] || '').trim().length;
+  return places >= 2 && Math.abs(v.n / v.d - F(want).n / F(want).d) <= 0.5 / 10 ** places + 1e-9;
 }
 
 // ---------- matice ----------
@@ -153,3 +157,93 @@ export function shift(x, lp) {
   lp.forEach((k, i) => { n[k] = (n[k] || 0) + (i % 2 ? -t : t); if (i % 2 && !n[k] && !gone) { delete n[k]; gone = true; } });
   return n;
 }
+
+// indexová metoda: nejnižší sazba z nevyškrtnutých; fiktivní dodavatel (T.fict = řádek) až nakonec
+export function indexMoves(st) {
+  const cells = []; for (const i of st.rows) for (const j of st.cols) cells.push([i, j]);
+  const real = cells.filter(([i]) => i !== st.T.fict), use = real.length ? real : cells;
+  const m = Math.min(...use.map(([i, j]) => st.T.c[i][j]));
+  return new Set(use.filter(([i, j]) => st.T.c[i][j] === m).map(([i, j]) => key(i, j)));
+}
+// prázdná pole, kam u degenerovaného plánu patří eps: nesmí z nich jít uzavřít obvod
+export const epsCells = (T, x) => T.a.flatMap((_, i) => T.b.map((_, j) => key(i, j))).filter(k => !(k in x) && !loop(x, k));
+
+// ---------- simplex ----------
+/* lp: { max, c: [ceny x], rows: [{ a: [...], rel: 0 ≤ | 1 ≥ | 2 =, b }] }; pomocné proměnné mají prohibitivní sazbu 1000 */
+export const BIG = 1000;
+export function simplexStart(lp) {
+  const n = lp.c.length, names = lp.c.map((_, i) => 'x' + (i + 1)), c = lp.c.slice(), basis = [], extra = [];
+  lp.rows.forEach((r, i) => { if (r.rel !== 2) { names.push('d' + (names.filter(x => x[0] === 'd').length + 1)); c.push(0); extra.push([i, r.rel ? -1 : 1]); if (!r.rel) basis[i] = names.length - 1; } });
+  lp.rows.forEach((r, i) => { if (r.rel) { names.push('p' + (names.filter(x => x[0] === 'p').length + 1)); c.push(lp.max ? -BIG : BIG); extra.push([i, 1]); basis[i] = names.length - 1; } });
+  const A = lp.rows.map((r, i) => r.a.concat(extra.map(([k, v]) => k === i ? v : 0), r.b).map(x => F(x)));
+  return { max: lp.max, n, names, c, basis, A };
+}
+// z_j − c_j pro všechny sloupce, poslední je hodnota účelové funkce
+export function zc(st) {
+  return st.A[0].map((_, j) => sub(st.A.reduce((s, r, i) => add(s, mul(st.c[st.basis[i]], r[j])), fr(0)), j < st.c.length ? st.c[j] : 0));
+}
+const val = f => f.n / f.d;
+export function entering(st) {
+  const z = zc(st).slice(0, -1).map(v => st.max ? -val(v) : val(v)), m = Math.max(...z);
+  return m <= 1e-9 ? [] : z.map((v, j) => Math.abs(v - m) < 1e-9 ? j : -1).filter(j => j >= 0);
+}
+export const omegas = (st, j) => st.A.map(r => val(r[j]) > 0 ? div(r[r.length - 1], r[j]) : null);
+export function leaving(st, j) {
+  const w = omegas(st, j), m = Math.min(...w.map(x => x ? val(x) : Infinity));
+  return m === Infinity ? [] : w.map((x, i) => x && val(x) === m ? i : -1).filter(i => i >= 0);
+}
+export const pivotMoves = st => new Set(entering(st).flatMap(j => leaving(st, j).map(i => key(i, j))));
+export const pivot = (st, i, j) => ({ ...st, A: jordan(st.A, i, j), basis: st.basis.map((b, k) => k === i ? j : b) });
+export function simplex(lp, limit = 12) {
+  let st = simplexStart(lp); const path = [st];
+  for (let k = 0; k < limit; k++) { const m = [...pivotMoves(st)]; if (!m.length) break; st = pivot(st, ...m[0].split(',').map(Number)); path.push(st); }
+  return path;
+}
+// hodnoty všech proměnných podle jména
+export const values = st => Object.fromEntries(st.names.map((n, j) => { const i = st.basis.indexOf(j); return [n, i < 0 ? fr(0) : st.A[i][st.A[i].length - 1]]; }));
+export const objective = st => zc(st)[st.c.length];
+
+// ---------- okružní problém ----------
+export const tspState = D => ({ D, next: {}, rows: D.map((_, i) => i), cols: D.map((_, i) => i) });
+// pole, která předčasně uzavřou okruh (včetně zpětného chodu), jsou zakázaná
+export function tspFree(st, i, j) {
+  if (i === j || !st.rows.includes(i) || !st.cols.includes(j)) return false;
+  let e = j; while (e in st.next) e = st.next[e];
+  return e !== i || Object.keys(st.next).length === st.D.length - 1;
+}
+export function tspPenalties(st) {
+  const d = xs => { const s = xs.sort((a, b) => a - b); return s.length > 1 ? s[1] - s[0] : s[0]; }, r = {}, c = {};
+  for (const i of st.rows) r[i] = d(st.cols.filter(j => tspFree(st, i, j)).map(j => st.D[i][j]));
+  for (const j of st.cols) c[j] = d(st.rows.filter(i => tspFree(st, i, j)).map(i => st.D[i][j]));
+  return { r, c, max: Math.max(...Object.values(r), ...Object.values(c)) };
+}
+export function tspMoves(st) {
+  const p = tspPenalties(st), out = new Set(), low = cells => { const m = Math.min(...cells.map(([i, j]) => st.D[i][j])); cells.forEach(([i, j]) => st.D[i][j] === m && out.add(key(i, j))); };
+  for (const i of st.rows) if (p.r[i] === p.max) low(st.cols.filter(j => tspFree(st, i, j)).map(j => [i, j]));
+  for (const j of st.cols) if (p.c[j] === p.max) low(st.rows.filter(i => tspFree(st, i, j)).map(i => [i, j]));
+  return out;
+}
+export const tspGo = (st, i, j) => ({ ...st, next: { ...st.next, [i]: j }, rows: st.rows.filter(k => k !== i), cols: st.cols.filter(k => k !== j) });
+export const tour = next => { const t = [0]; while (next[t[t.length - 1]] !== undefined && t.length <= Object.keys(next).length) t.push(next[t[t.length - 1]]); return t; };
+export const tourLen = (D, t) => t.slice(1).reduce((s, x, k) => s + D[t[k]][x], 0);
+export function neighbour(D, s) { const t = [s]; while (t.length < D.length) { const i = t[t.length - 1]; t.push(D.map((_, j) => j).filter(j => !t.includes(j)).sort((a, b) => D[i][a] - D[i][b])[0]); } return t.concat(s); }
+// Mayerova metoda: okruh začíná nejvzdálenějším místem od centra, pak nejbližší místo k už vybraným
+export const mayerState = (D, cap) => ({ D, cap, tours: [[]], left: D.map((_, i) => i).slice(1) });
+export function mayerMoves(st) {
+  const t = st.tours[st.tours.length - 1], from = t.length ? t : [0], cells = from.flatMap(i => st.left.map(j => [i, j])), pick = t.length ? Math.min : Math.max;
+  const m = pick(...cells.map(([i, j]) => st.D[i][j]));
+  return new Set(cells.filter(([i, j]) => st.D[i][j] === m).map(([i, j]) => key(i, j)));
+}
+export function mayerGo(st, j) {
+  const tours = st.tours.map((t, k) => k === st.tours.length - 1 ? t.concat(j) : t), left = st.left.filter(k => k !== j);
+  if (left.length && tours[tours.length - 1].length === st.cap) tours.push([]);
+  return { ...st, tours, left };
+}
+
+// ---------- hry, rozhodování, kritéria ----------
+export const saddle = A => { const r = A.map(x => Math.min(...x)), c = A[0].map((_, j) => Math.max(...A.map(x => x[j]))); return { r, c, low: Math.max(...r), high: Math.min(...c) }; };
+export const best = (a, min) => { const m = (min ? Math.min : Math.max)(...a); return a.map((x, i) => Math.abs(x - m) < 1e-9 ? i : -1).filter(i => i >= 0); };
+export const regret = A => A.map(r => r.map((x, j) => Math.max(...A.map(q => q[j])) - x));
+export const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+export const geoWeights = A => { const g = A.map(r => Math.pow(r.reduce((s, x) => s * x, 1), 1 / r.length)), t = sum(g); return { g, w: g.map(x => x / t) }; };
+export const lambdaMax = (A, w) => sum(A.map((r, i) => dot(r, w) / w[i])) / A.length;

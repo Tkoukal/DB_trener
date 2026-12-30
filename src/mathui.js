@@ -3,7 +3,7 @@ import { show, parseNum, sameNum, isZero, jordan, solvedRows, key, vogelState, v
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
-const VD = i => 'VD' + sub(i + 1), S = j => 'S' + sub(j + 1);
+const VD = (i, T) => T && T.fict === i ? 'VDF' : 'VD' + sub(i + 1), S = j => 'S' + sub(j + 1);
 const name = k => { const [i, j] = k.split(',').map(Number); return VD(i) + '–' + S(j); };
 const pos = k => k.split(',').map(Number);
 
@@ -11,10 +11,19 @@ const pos = k => k.split(',').map(Number);
 export function matrix(A, o = {}) {
   return '<table class="mx"><tbody>' + A.map((r, i) => '<tr>' + r.map((x, j) => '<td class="' + (o.row === i || o.col === j ? 'hl ' : '') + (o.cell === key(i, j) ? 'pv ' : '') + (o.bar === j ? 'bar' : '') + '">' + show(x) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
 }
+// tabulka z buněk { h } nadpis, { v } hodnota, { hl } zvýraznit, { k } jde kliknout
+export function plain(rows, cls = 'mg', clickable) {
+  return '<div class="scroll"><table class="' + cls + '"><tbody>' + rows.map(r => '<tr>' + r.map(c => {
+    if (c.k !== undefined && clickable) return '<td><button data-mk="' + c.k + '">' + txt(c.v) + '</button></td>';
+    return 'h' in c ? '<th' + (c.hl ? ' class="hl"' : '') + '>' + esc(c.h) + '</th>' : '<td' + (c.hl ? ' class="hl"' : '') + '>' + txt(c.v) + '</td>';
+  }).join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+const txt = v => typeof v === 'string' ? esc(v) : show(v);
 function given(q) {
   return (q.text ? '<p class="story">' + esc(q.text) + '</p>' : '') +
     (q.eqs ? '<div class="eqs">' + q.eqs.map(e => '<div>' + esc(e) + '</div>').join('') + '</div>' : '') +
-    (q.pre ? '<div class="mrow">' + q.pre.map(p => '<figure>' + (p.n ? '<figcaption>' + esc(p.n) + '</figcaption>' : '') + matrix(p.m, p) + '</figure>').join('') + '</div>' : '');
+    (q.pre ? '<div class="mrow">' + q.pre.map(p => '<figure>' + (p.n ? '<figcaption>' + esc(p.n) + '</figcaption>' : '') + matrix(p.m, p) + '</figure>').join('') + '</div>' : '') +
+    (q.tabs || []).map(t => (t.n ? '<p class="mlabel">' + esc(t.n) + '</p>' : '') + plain(t.rows, 'mg st')).join('') + (q.svg || '');
 }
 /* Dopravní tabulka. tp: { T, x množství, u, v potenciály, t perspektivity, lp vyznačený obvod, p diference }
    o: { click: pole jde kliknout, sel: vybraná pole, sign: znaménka, off: vyškrtnuté řádky a sloupce } */
@@ -24,9 +33,9 @@ export function transportTable(tp, o = {}) {
   let h = '<div class="scroll"><table class="tp"><thead><tr><th></th>' + T.b.map((_, j) => '<th>' + S(j) + (tp.v ? '<small>V = ' + show(tp.v[j]) + '</small>' : '') + '</th>').join('') + '<th>kap.</th>' + (tp.p ? '<th>dif.</th>' : '') + '</tr></thead><tbody>';
   T.a.forEach((_, i) => {
     const ro = o.off && !o.off.rows.includes(i);
-    h += '<tr' + (ro ? ' class="off"' : '') + '><th>' + VD(i) + (tp.u ? '<small>U = ' + show(tp.u[i]) + '</small>' : '') + '</th>' + T.b.map((_, j) => {
+    h += '<tr' + (ro ? ' class="off"' : '') + '><th>' + VD(i, T) + (tp.u ? '<small>U = ' + show(tp.u[i]) + '</small>' : '') + '</th>' + T.b.map((_, j) => {
       const k = key(i, j), has = k in x, co = o.off && !o.off.cols.includes(j), t = tp.t && k in tp.t ? '<i class="ps' + (tp.t[k] > 0 ? ' up' : '') + '">' + show(tp.t[k]) + '</i>' : '';
-      const inner = t + '<i class="rate">' + T.c[i][j] + '</i><b>' + (has ? x[k] : '') + '</b>' + (sign[k] ? '<em class="' + (sign[k] === '+' ? 'plus' : 'minus') + '">' + sign[k] + '</em>' : '');
+      const inner = t + '<i class="rate">' + T.c[i][j] + '</i><b>' + (has ? x[k] || 'eps' : '') + '</b>' + (sign[k] ? '<em class="' + (sign[k] === '+' ? 'plus' : 'minus') + '">' + sign[k] + '</em>' : '');
       const cls = (has ? 'has ' : '') + (sign[k] ? 'inlp ' : '') + (co ? 'off ' : '') + (o.sel && o.sel.includes(k) ? 'sel ' : '') + (o.start === k ? 'start ' : '');
       return '<td class="' + cls + '">' + (o.click ? '<button data-mk="' + k + '" aria-label="Pole ' + name(k) + ', sazba ' + T.c[i][j] + (has ? ', množství ' + x[k] : ', prázdné') + '">' + inner + '</button>' : '<div>' + inner + '</div>') + '</td>';
     }).join('') + '<td class="cap">' + left.a[i] + '</td>' + (tp.p ? '<td class="dif' + (tp.p.r[i] === tp.p.max ? ' mx1' : '') + '">' + (tp.p.r[i] ?? '') + '</td>' : '') + '</tr>';
@@ -46,6 +55,9 @@ export function mountMath(q, el, onEdit) {
   if (q.ui === 'cell') return cell(q, el, top);
   if (q.ui === 'loop') return loopUi(q, el, top);
   if (q.ui === 'jordan') return jordanUi(q, el, top, onEdit);
+  if (q.ui === 'self') return selfUi(q, el, top);
+  if (q.ui === 'multi') return multi(q, el, top);
+  if (q.ui === 'steps') return stepsUi(q, el, top, onEdit);
   if (q.ui === 'vogel') return vogelUi(q, el, top);
   throw new Error('Neznámý typ úlohy ' + q.ui);
 }
@@ -54,10 +66,10 @@ function gridHTML(q, fill) {
   let n = 0;
   const rows = q.rows.map(r => '<tr>' + r.map((c, j) => {
     const bar = q.bar === j ? ' class="bar"' : '';
-    if ('h' in c) return '<th' + bar + '>' + esc(c.h) + '</th>';
-    if ('v' in c) return '<td' + bar + '>' + (typeof c.v === 'string' ? esc(c.v) : show(c.v)) + '</td>';
+    if ('h' in c && !('a' in c)) return '<th' + bar + '>' + esc(c.h) + '</th>';
+    if ('v' in c) return '<td' + bar + '>' + txt(c.v) + '</td>';
     const i = n++;
-    if (fill) return '<td' + bar + '><b>' + (c.s ? esc(c.s[c.a]) : show(c.a)) + '</b></td>';
+    if (fill) return '<td' + bar + '><b>' + (c.s ? esc([].concat(c.a).map(k => c.s[k]).join(' / ')) : show(c.a)) + '</b></td>';
     if (c.s) return '<td' + bar + '><select class="mi" data-mi="' + i + '" aria-label="Vyber"><option value="">?</option>' + c.s.map((s, k) => '<option value="' + k + '">' + esc(s) + '</option>').join('') + '</select></td>';
     return '<td' + bar + '><input class="mi" data-mi="' + i + '" ' + NUM + ' aria-label="Doplň číslo"></td>';
   }).join('') + '</tr>').join('');
@@ -69,7 +81,7 @@ function readInputs(el, cells) {
   return {
     f, empty: f.some(i => !i.value.trim()),
     bad: f.filter((x, i) => !cells[i].s && x.value.trim() && !parseNum(x.value)),
-    right: f.map((x, i) => cells[i].s ? x.value === String(cells[i].a) : sameNum(x.value, cells[i].a))
+    right: f.map((x, i) => cells[i].s ? [].concat(cells[i].a).map(String).includes(x.value) : sameNum(x.value, cells[i].a))
   };
 }
 function mark(r) { r.f.forEach((x, i) => { x.classList.toggle('gok', r.right[i]); x.classList.toggle('gbad', !r.right[i]); x.disabled = true; }); }
@@ -84,7 +96,7 @@ function grid(q, el, top, onEdit) {
       if (!skip && r.bad.length) return { ok: false, sol, retry: [BADNUM] };
       if (!skip) mark(r);
       const wrong = r.right.filter(x => !x).length;
-      return { ok: !wrong, sol, note: wrong && !skip && cells.length > 1 ? 'Správně ' + (cells.length - wrong) + ' z ' + cells.length + ' políček. Chybná jsou červeně.' : '' };
+      return { ok: !wrong, score: 1 - wrong / cells.length, sol, note: wrong && !skip && cells.length > 1 ? 'Správně ' + (cells.length - wrong) + ' z ' + cells.length + ' políček. Chybná jsou červeně.' : '' };
     }
   };
 }
@@ -103,14 +115,14 @@ function cell(q, el, top) {
   let sel = null, over = false;
   const draw = () => {
     const st = k => over ? (q.ok.includes(k) ? ' right' : k === sel ? ' wrong' : '') : k === sel ? ' sel' : '';
-    el.innerHTML = top + (q.tp ? transportTable(q.tp, { click: true }) : '<table class="mx click"><tbody>' + q.rows.map(r => '<tr>' + r.map(c => '<td><button data-mk="' + c.k + '">' + show(c.v) + '</button></td>').join('') + '</tr>').join('') + '</tbody></table>');
+    el.innerHTML = top + (q.tp ? transportTable(q.tp, { click: true }) : !q.mat ? plain(q.rows, 'mg st click', true) : '<table class="mx click"><tbody>' + q.rows.map(r => '<tr>' + r.map(c => '<td><button data-mk="' + c.k + '">' + show(c.v) + '</button></td>').join('') + '</tr>').join('') + '</tbody></table>');
     el.querySelectorAll('[data-mk]').forEach(b => { const s = st(b.dataset.mk); if (s) b.classList.add(s.trim()); b.disabled = over; });
   };
   draw();
   el.onclick = e => { const b = e.target.closest('[data-mk]'); if (!b || over) return; sel = b.dataset.mk; draw(); el.querySelector('[data-mk="' + sel + '"]').focus(); };
   return {
     ready: () => sel ? '' : 'Nejdřív klikni na pole v tabulce.',
-    check() { over = true; draw(); return { ok: q.ok.includes(sel), sol: q.tp ? esc(q.ok.map(name).join(' nebo ')) : 'zeleně vyznačený prvek' }; }
+    check() { over = true; draw(); return { ok: q.ok.includes(sel), sol: q.tp ? esc(q.ok.map(name).join(' nebo ')) : 'zeleně vyznačené pole' }; }
   };
 }
 function loopUi(q, el, top) {
@@ -213,6 +225,60 @@ function vogelUi(q, el, top) {
       if (skip) { while (!vogelDone(st)) { const [i, j] = pos([...vogelMoves(st)][0]); st = fillRest(allocate(st, i, j)); } msg = 'Takhle vypadá hotové řešení, náklady jsou ' + cost(q.T, st.x) + '.'; bad = false; }
       over = true; draw();
       return { ok: miss < 2, sol: 'hotový plán je v tabulce, náklady ' + cost(q.T, st.x), note: miss > 1 && !skip ? 'Špatných kliknutí: ' + miss + '.' : '' };
+    }
+  };
+}
+
+// vlastní text nebo výpočet: aplikace ukáže vzor a člověk se ohodnotí sám
+function selfUi(q, el, top) {
+  el.innerHTML = top + '<textarea class="code" rows="5" aria-label="Tvoje odpověď" placeholder="Napiš odpověď, nebo si ji spočítej na papíře a sem dej jen poznámku."></textarea>';
+  return { ready: () => '', check(skip) { const t = el.querySelector('textarea'); t.disabled = true; return { ok: !skip, self: true, given: t.value.trim(), sol: q.sol }; } };
+}
+function multi(q, el, top) {
+  const on = new Set(), order = q.o.map((_, i) => i).sort(() => Math.random() - .5);
+  el.innerHTML = top + '<div class="opts two">' + order.map(o => '<button class="opt" data-mo="' + o + '" aria-pressed="false"><kbd></kbd><span>' + esc(q.o[o]) + '</span></button>').join('') + '</div>';
+  const bs = [...el.querySelectorAll('[data-mo]')];
+  el.onclick = e => { const b = e.target.closest('[data-mo]'); if (!b) return; const o = +b.dataset.mo; on.has(o) ? on.delete(o) : on.add(o); b.classList.toggle('sel', on.has(o)); b.setAttribute('aria-pressed', on.has(o)); b.querySelector('kbd').textContent = on.has(o) ? '✓' : ''; };
+  return {
+    ready: () => on.size ? '' : 'Vyber aspoň jednu možnost.',
+    check(skip) {
+      el.onclick = null;
+      const may = q.maybe || [], bad = [...on].filter(o => !q.a.includes(o) && !may.includes(o)), hit = [...on].filter(o => q.a.includes(o)), miss = q.a.filter(o => !on.has(o));
+      bs.forEach(b => { const o = +b.dataset.mo; if (q.a.includes(o)) b.classList.add('right'); else if (on.has(o) && !may.includes(o)) b.classList.add('wrong'); b.disabled = true; });
+      return { ok: !bad.length && !miss.length, score: Math.max(0, (hit.length - bad.length) / q.a.length), sol: esc(q.a.map(o => q.o[o]).join(', ')), note: skip || (!bad.length && !miss.length) ? '' : [miss.length ? 'Chybí: ' + miss.map(o => q.o[o]).join(', ') + '.' : '', bad.length ? 'Nepatří sem: ' + bad.map(o => q.o[o]).join(', ') + '.' : ''].filter(Boolean).join(' ') };
+    }
+  };
+}
+/* U multi může být q.maybe: sporné možnosti, které se nepočítají ani jako chyba. */
+/* Metoda po krocích. q.m = { st, draw(st, click), moves(st), go(st, k), done(st), why(st, k), said(old, k, new) } z mathsteps.js,
+   q.fin = řádky s políčky, které se vyplní na konci */
+function stepsUi(q, el, top, onEdit) {
+  const m = q.m, cells = (q.fin || []).flat().filter(c => 'a' in c);
+  let st = m.st, miss = 0, msg = '', bad = false, over = false, vals = [];
+  const draw = () => {
+    const end = m.done(st);
+    el.innerHTML = top + m.draw(st, !end && !over) + '<p class="vmsg' + (bad ? ' bad' : '') + '" aria-live="polite">' + esc(msg || m.first) + '</p>' + (end && q.fin ? '<div class="answer">' + gridHTML({ rows: q.fin }) + '</div>' + KEYS : '');
+    el.querySelectorAll('.mi').forEach((x, i) => { if (vals[i]) x.value = vals[i]; });
+  };
+  draw(); el.oninput = onEdit;
+  el.onclick = e => {
+    const b = e.target.closest('[data-mk]'); if (!b || over || m.done(st)) return;
+    const k = b.dataset.mk;
+    if (!m.moves(st).has(k)) { miss++; bad = true; msg = m.why(st, k) + (miss === 1 ? ' První chybu ti nepočítám.' : ''); }
+    else { const old = st; st = m.go(st, k); bad = false; msg = m.said(old, k, st) + (m.done(st) ? (q.fin ? ' Hotovo, vyplň výsledek.' : ' Hotovo, dej Zkontrolovat.') : ''); }
+    draw();
+  };
+  return {
+    ready: () => !m.done(st) ? 'Ještě nejsi na konci, pokračuj v klikání.' : cells.length && readInputs(el, cells).empty ? 'Vyplň všechna políčka.' : '',
+    check(skip) {
+      const sol = q.fin ? gridHTML({ rows: q.fin }, true) : 'hotové řešení je v tabulce';
+      if (skip) { while (!m.done(st)) st = m.go(st, [...m.moves(st)][0]); msg = 'Takhle vypadá hotové řešení.'; bad = false; over = true; draw(); el.querySelectorAll('.mi').forEach(x => { x.disabled = true; }); return { ok: false, sol }; }
+      const r = readInputs(el, cells);
+      if (r.bad.length) return { ok: false, sol, retry: [BADNUM] };
+      vals = r.f.map(x => x.value); over = true; draw();
+      const r2 = readInputs(el, cells); mark(r2);
+      const good = r2.right.every(Boolean);
+      return { ok: good && miss < 2, score: Math.max(0, (good ? 1 : 1 - .5 * r2.right.filter(x => !x).length / cells.length) - .15 * Math.max(0, miss - 1)), sol, note: miss > 1 ? 'Špatných kliknutí: ' + miss + '.' : good ? '' : 'Kroky máš dobře, chyba je ve výsledku.' };
     }
   };
 }
