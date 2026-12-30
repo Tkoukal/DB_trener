@@ -1,9 +1,10 @@
 # Zkouškovník
 
-Trenažér ve stylu Duolinga na **databáze**, **matiku** a **ekonomii**. Databázová část připravuje na písemku: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**. Název aplikace je na jednom místě v `src/name.js`.
+Trenažér ve stylu Duolinga na **databáze**, **matiku**, **ekonomii** a **interakci člověka s počítačem**. Databázová část připravuje na písemku: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**. Název aplikace je na jednom místě v `src/name.js`.
 
 - úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie; 47 lekcí, zkouška nanečisto na čas a pět starých testů, čísla se generují pokaždé nová)
 - **Ekonomie**: 15 lekcí mikro i makro (výklad, příklady s novými čísly, posouvání křivek a klikání v grafech), test nanečisto z 20 úloh a 45 otázek k ústní s losováním
+- **Interakce člověk–počítač**: přes 150 pojmů jako slovíčka (kartičky, výběr významu, přiřazování) a 30 základních otázek ke zkoušce
 - databáze: 30 lekcí, přes 400 úloh od úplných základů po expertní dotazy
 - sekce **Zkouška 2026**: popis zkoušky od spolužáků, cvičný test jako na zkoušce (9 úloh, 90 minut, 30 bodů: 5× SQL nad e-shopem, 2× RA, 10 příkazů mimo SELECT, konceptuální schéma) a stránka **Teorie k ústní** (databáze, záznam, klíče, vztahy, transakce, ACID…)
 - sekce **Nemocnice z Moodle (DBS portál)**: databáze hospital (PAT, DOC, VIS) z Labu 3 a 4 a ordinace (DOCTOR, PATIENT, VISITATION) ze cvičení SQL; RA v notaci editoru DBS portálu včetně Θ-polospojení `R<p]S`, `R[p>S`, mezikroků `X := …` a dat `'01.01.1920'`, SQL úlohy, klíče a uzávěry a kvíz s oficiálními pravidly zkoušky z Cookbooku
@@ -59,6 +60,8 @@ npm run build    # produkční build do dist/
 | `src/mathui.js` | klikací tabulky a kontrola odpovědí v matice |
 | `src/ekonomie.js`, `src/ekonomie-ustni.js` | kurz ekonomie: výklad, úlohy, tahák a otázky k ústní |
 | `src/econui.js`, `src/ekonomie.css` | grafy, posun křivky, klikání v grafu a přiřazování |
+| `src/drill.js`, `src/drill.css` | drilování pojmů: z dvojic pojem–význam udělá lekce a kartičky |
+| `src/hci.js` | kurz interakce člověka s počítačem: pojmy a otázky ke zkoušce |
 | `src/app.js` | rozhraní aplikace; předměty v úvodním menu jsou v `COURSES` |
 | `public/jak-funguje.html` | samostatná stránka s přehledem stavby aplikace a ER diagramy |
 

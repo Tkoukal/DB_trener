@@ -6,6 +6,7 @@ import { SECTIONS as OLD_TESTS } from './stare-testy.js';
 import { matrix } from './mathui.js';
 import { ECON_SECTIONS, ECON_CHEAT, COVER_GRAPH } from './ekonomie.js';
 import { ORAL } from './ekonomie-ustni.js';
+import { HCI, HCI_ORAL } from './hci.js';
 import { mountEcon, chart } from './econui.js';
 import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
 import { encodeProgress, decodeProgress } from './backup.js';
@@ -66,16 +67,21 @@ const level = xp => { let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i 
 // nepovinné: cards = kartičky z drill.js, oral = { key, groups, desc, note } otázky k ústní, foot = text v patičce
 // další předmět = další položka; id lekcí musí být jedinečná napříč kurzy, postup je společný
 // src/local/ není v repu: soukromé kapitoly, které se přidají jen do místního sestavení
-// (export SECTIONS = matika, export ECON = ekonomie)
+// (export SECTIONS = matika, export ECON = ekonomie, export HCI_OFFICIAL = znění otázek z HCI)
 const LOCAL = Object.values(import.meta.glob('./local/*.js', { eager: true }));
 const local = name => LOCAL.flatMap(x => x[name] || []);
 // kapitola, která nahradí test nanečisto z veřejných úloh
 const ECO_EXAM = local('ECON_EXAM')[0];
+// znění otázek od vyučujícího je jen v soukromém sestavení: [[číslo, otázka, stručná odpověď], …]
+const withOfficial = (groups, list) => groups.map(g => ({ ...g, items: g.items.map(x => { const o = list.find(l => l[0] === x.n); return o ? { ...x, q: o[1], a: ['**Podle zadání:** ' + o[2], ...x.a] } : x; }) }));
 const COURSES = [
   { id: 'db', name: 'Databáze', sections: DB_SECTIONS, desc: 'SQL, relační algebra, normalizace a teorie. Od prvního SELECTu po cvičný test jako na zkoušce.' },
   { id: 'mat', name: 'Matika', sections: MATH_SECTIONS.concat(OLD_TESTS, local('SECTIONS')), desc: 'Celý semestr od matic přes simplex, dopravu a hry po AHP. Klikáš přímo v tabulce a čísla jsou pokaždé jiná.' },
   { id: 'eko', name: 'Ekonomie', sections: local('ECON').concat(ECON_SECTIONS), desc: 'Mikro i makro: výklad, příklady s novými čísly a grafy, ve kterých sám posouváš křivky. K tomu otázky k ústní.',
-    oral: { key: 'ust', groups: ORAL, desc: 'Všech 45 otázek z makra se stručnou odpovědí.', note: 'Čísla pro ČR jsou z prosince 2026, před zkouškou si je ověř na webu ČSÚ a ČNB.' } }
+    oral: { key: 'ust', groups: ORAL, desc: 'Všech 45 otázek z makra se stručnou odpovědí.', note: 'Čísla pro ČR jsou z prosince 2026, před zkouškou si je ověř na webu ČSÚ a ČNB.' } },
+  { id: 'hci', name: 'Interakce člověk–počítač', sections: HCI.sections, cards: HCI.cards, desc: 'Pojmy a jejich významy jako slovíčka: kartičky a rychlé kvízy. K tomu 30 základních otázek ke zkoušce.',
+    oral: { key: 'usthci', groups: withOfficial(HCI_ORAL, local('HCI_OFFICIAL')), desc: '30 základních otázek s krátkou odpovědí.', note: 'U zkoušky se navíc obhajuje tvoje UI specifikace.' },
+    foot: 'Pojmy, otázky i odpovědi jsou napsané vlastními slovy podle přednášek.' }
 ];
 const SECTIONS = COURSES.flatMap(c => c.sections);
 let course = null; // otevřený kurz, null = úvodní menu
@@ -170,7 +176,8 @@ function renderHome() { return course ? renderCourse() : renderMenu(); }
 const COVER = {
   db: '<div class="cover" aria-hidden="true"><table><tr><th>Jmeno</th><th>Obor</th></tr><tr class="on"><td>Nováková</td><td>chirurg</td></tr><tr><td>Dvořák</td><td>kardiolog</td></tr><tr class="on"><td>Malý</td><td>chirurg</td></tr></table><code>WHERE Obor = \'chirurg\'</code></div>',
   mat: '<div class="cover" aria-hidden="true">' + matrix([[2, 4, 10], [1, 5, 11]], { cell: '0,0', bar: 2 }) + '<span class="arrow">→</span>' + matrix([[1, 2, 5], [0, 3, 6]], { col: 0, bar: 2 }) + '</div>',
-  eko: '<div class="cover" aria-hidden="true">' + chart(COVER_GRAPH) + '</div>'
+  eko: '<div class="cover" aria-hidden="true">' + chart(COVER_GRAPH) + '</div>',
+  hci: '<div class="cover" aria-hidden="true"><div class="fcard"><b>Affordance</b><span>co se s věcí dá dělat</span></div></div>'
 };
 function renderMenu() {
   view = 'home'; renderTop();
@@ -185,7 +192,8 @@ function openCourse(id) { course = COURSES.find(c => c.id === id) || null; rende
 const TEXTS = {
   db: { h: 'Připrav se na písemku z databází', p: 'SQL, relační algebra, normalizace a teorie. Začni úplně od nuly: každá lekce má krátký výklad s ukázkou, pak výběr, doplňování a skládání dílků, a teprve potom psaní celých dotazů. Úlohy vychází ze zkouškových variant, zápočtu 2022 a kuchařky relační algebry.' },
   mat: { h: 'Matika, kterou si naklikáš', p: 'Každá lekce má krátký výklad a pak úlohy s novými čísly, takže se výsledky nedají naučit nazpaměť. Výsledky piš jako celá čísla, zlomky (1/2) nebo desetinně (0,5).' },
-  eko: { h: 'Ekonomie od nabídky po IS–LM', p: 'Patnáct témat od vzácnosti zdrojů po hospodářskou politiku. Každé má krátký výklad, otázky s vysvětlením a příklady, u kterých se čísla pokaždé změní. V grafech křivky sám posouváš a sleduješ, co to udělá s rovnováhou.' }
+  eko: { h: 'Ekonomie od nabídky po IS–LM', p: 'Patnáct témat od vzácnosti zdrojů po hospodářskou politiku. Každé má krátký výklad, otázky s vysvětlením a příklady, u kterých se čísla pokaždé změní. V grafech křivky sám posouváš a sleduješ, co to udělá s rovnováhou.' },
+  hci: { h: 'Interakce člověka s počítačem', p: 'Pojmy se učíš jako slovíčka. V kartičkách je otáčíš, v lekcích k nim vybíráš význam a zase naopak. Nakonec si nahlas odpověz na 30 základních otázek ke zkoušce.' }
 };
 function renderCourse() {
   view = 'home'; renderTop();

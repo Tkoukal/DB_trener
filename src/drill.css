@@ -8,3 +8,7 @@
 .kback{border-top:2px solid var(--line);padding-top:14px;width:100%;max-width:none}.kcard em{color:var(--mut);font-style:normal;max-width:36em;line-height:1.45}.kcard i{font-style:normal;color:var(--mut)}
 .kact{justify-content:center;margin-top:20px}.kact .btn{min-width:min(150px,42vw)}.cards-v .keys{text-align:center}.kdone{text-align:center;padding:40px 0}
 @media(pointer:coarse){.cards-v .keys{display:none}}
+/* interakce člověk–počítač */
+:root{--hci:#7a2fb5}
+.co-hci{--c:var(--hci)}.fcard{background:#fff;color:#14131a;border-radius:16px;padding:22px 26px;text-align:center;box-shadow:10px 10px 0 rgba(255,255,255,.28);max-width:80%}.fcard b{display:block;font:700 26px "Space Grotesk",sans-serif;border-bottom:2px solid #d9d6e3;padding-bottom:8px;margin-bottom:8px}.fcard span{font-weight:600}
+.sec-ha{--c:var(--hci)}.sec-hb{--c:#a8325e}.sec-hd{--c:var(--blue)}.sec-he{--c:var(--eko)}
