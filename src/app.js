@@ -200,7 +200,7 @@ function renderCourse() {
     '<button class="card c-teo" data-theory><b>Teorie k ústní</b><span>Databáze, klíče, vztahy, transakce, ACID: definice, jak je rozvést a doplňující otázky.</span></button>' +
     '<button class="card c-old" data-exam><b>Starší simulátor</b><span>8 otázek ze starších písemek (nemocnice), se známkou na konci.</span></button>' : '') +
     (course.id === 'eko' ? '<button class="card c-exam" data-ecoexam><b>Test nanečisto</b><span>' + (ECO_EXAM ? '13 otázek po 4 tvrzeních ANO/NE za 40 minut, stejně jako u zkoušky. Projdeš od 40 bodů z 52.' : '20 otázek a příkladů ze všech témat, vyhodnocení až na konci.') + '</span></button>' +
-    '<button class="card c-teo" data-oral><b>Otázky k ústní</b><span>Všech 45 otázek z makra se stručnou odpovědí. Umíš jich ' + oralKnown() + '.</span></button>' : '') +
+    '<button class="card c-teo" data-oral><b>Otázky k ústní</b><span>' + (local('ORAL').length ? 'Mikro i makro, ' + ORALS.length + ' otázek' : 'Všech 45 otázek z makra') + ' se stručnou odpovědí. Umíš jich ' + oralKnown() + '.</span></button>' : '') +
     '<button class="card c-wrong" data-wrong ' + (wrongN ? '' : 'disabled') + '><b>Opakovat chyby' + (wrongN ? ' (' + wrongN + ')' : '') + '</b><span>' + (wrongN ? 'Úlohy, ve kterých ses spletl.' : 'Zatím žádné chyby k opakování.') + '</span></button>' +
     (isDb ? '<button class="card c-sand" data-sand><b>Pískoviště</b><span>Volné psaní SQL a relační algebry nad všemi tabulkami.</span></button>' +
     '<button class="card c-cheat" data-cheat><b>Tahák</b><span>Notace RA, pořadí klauzulí SQL a fakta, která padají na zkoušce.</span></button>' +
@@ -560,7 +560,9 @@ function startEcoExam() {
   L.total = L.queue.length; view = 'lesson'; renderItem();
 }
 // co uživatel u ústní umí, je v S.ok pod klíčem ust:číslo otázky
-const ORALS = ORAL.flatMap(g => g.items.map(x => ({ ...x, g: g.name })));
+// soukromé otázky (export ORAL v src/local) jdou před veřejné
+const ORAL_ALL = local('ORAL').concat(ORAL);
+const ORALS = ORAL_ALL.flatMap(g => g.items.map(x => ({ ...x, g: g.name })));
 function oralKnown() { return ORALS.filter(x => S.ok['ust:' + x.n]).length; }
 const oralAnswer = x => '<ul>' + x.a.map(a => '<li>' + md(a, esc) + '</li>').join('') + '</ul>' + (x.graph ? chart(x.graph) : '');
 function renderOral() {
@@ -569,8 +571,8 @@ function renderOral() {
     '<p class="lead">Vylosuj si otázku, odpověz nahlas a teprve potom ukaž odpověď. Losují se hlavně ty, které ještě neumíš.</p>' +
     '<div id="draw" class="draw">' + drawIdle() + '</div>' +
     '<p class="muted small">Umíš ' + oralKnown() + ' z ' + ORALS.length + '. Čísla pro ČR jsou z prosince 2026, před zkouškou si je ověř na webu ČSÚ a ČNB.</p>' +
-    '<nav class="toc">' + ORAL.map((g, i) => '<a href="#or' + i + '">' + esc(g.name) + '</a>').join('') + '</nav>' +
-    ORAL.map((g, i) => '<h2 class="th" id="or' + i + '">' + esc(g.name) + '</h2>' + g.items.map(x => '<details class="qa"><summary><span class="no">' + x.n + '</span><span>' + esc(x.q) + '</span>' + (S.ok['ust:' + x.n] ? '<span class="know">umím</span>' : '') + '</summary>' + oralAnswer(x) + '</details>').join('')).join('') + '</section>';
+    '<nav class="toc">' + ORAL_ALL.map((g, i) => '<a href="#or' + i + '">' + esc(g.name) + '</a>').join('') + '</nav>' +
+    ORAL_ALL.map((g, i) => '<h2 class="th" id="or' + i + '">' + esc(g.name) + '</h2>' + g.items.map(x => '<details class="qa"><summary><span class="no">' + x.n + '</span><span>' + esc(x.q) + '</span>' + (S.ok['ust:' + x.n] ? '<span class="know">umím</span>' : '') + '</summary>' + oralAnswer(x) + '</details>').join('')).join('') + '</section>';
   window.scrollTo(0, 0);
 }
 const drawIdle = () => '<button class="btn primary big" data-odraw>Vylosovat otázku</button>';
