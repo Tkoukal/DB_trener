@@ -3,13 +3,14 @@ import { KTS, KTS_PACKS, KTS_QUESTIONS } from '../src/komponenty.js';
 import { SECTIONS } from '../src/content.js';
 import { MATH_SECTIONS } from '../src/matika.js';
 import { ECON_SECTIONS } from '../src/ekonomie.js';
+import { DE_SECTIONS } from '../src/nemcina.js';
 
 const lessons = KTS.sections.flatMap(s => s.lessons), words = KTS_PACKS.flatMap(k => k.p);
 describe('komponentová tvorba SW', () => {
   it('každý balíček je v jedné lekci a id se neopakují napříč kurzy', () => {
     expect(KTS.cards.length).toBe(KTS_PACKS.length);
     expect(new Set(KTS.cards.map(c => c.name)).size).toBe(KTS_PACKS.length);
-    const ids = [...SECTIONS, ...MATH_SECTIONS, ...ECON_SECTIONS, ...KTS.sections].flatMap(s => s.lessons.map(l => l.id));
+    const ids = [...SECTIONS, ...MATH_SECTIONS, ...ECON_SECTIONS, ...DE_SECTIONS, ...KTS.sections].flatMap(s => s.lessons.map(l => l.id));
     expect(new Set(ids).size).toBe(ids.length);
   });
   it('pojmy ani významy se neopakují', () => {
