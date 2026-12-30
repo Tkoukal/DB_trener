@@ -1,4 +1,4 @@
-// Panďulák Tomáš, který se na úvodní stránce prochází před kolejemi a pokaždé řekne jeden IT vtip. Klepnutím řekne další.
+// Panďulák jménem Tomáš, který se na úvodní stránce prochází před kolejemi a pokaždé řekne jeden IT vtip. Klepnutím řekne další.
 export const JOKES = [
   'Přijde SQL dotaz do baru, dojde ke dvěma stolům a ptá se: „Můžu se k vám připojit?“',
   'Existuje 10 druhů lidí: ti, co rozumí dvojkové soustavě, a ti, co ne.',
@@ -38,7 +38,7 @@ const BODY = '<svg viewBox="0 0 44 66" aria-hidden="true"><path class="leg a" d=
   '<path class="arm" d="M23 29v11h6"/><circle cx="23" cy="14" r="9.5" fill="#ffd9b8"/>' +
   '<path d="M12.5 12a10.5 10.5 0 0 1 21 0z" fill="#ffc05c"/><rect x="11.5" y="10" width="23" height="4.5" rx="2.2" fill="#f09a2c"/><circle cx="23" cy="1.8" r="2.6" fill="#f09a2c"/>' +
   '<g fill="#2c1a40"><circle cx="25" cy="17" r="1.4"/><circle cx="30" cy="17" r="1.4"/></g><path d="M25 20.5q2.5 1.8 5 0" fill="none" stroke="#2c1a40" stroke-width="1.3" stroke-linecap="round"/></svg>';
-export const guy = () => '<p class="bubble" id="bubble" aria-live="polite" hidden><b>Panďulák Tomáš</b><span></span></p><button class="guy" id="guy" aria-label="Panďulák Tomáš, říct další vtip">' + BODY + '</button>';
+export const guy = () => '<p class="bubble" id="bubble" aria-live="polite" hidden><b>Tomáš</b><span></span></p><button class="guy" id="guy" aria-label="Tomáš, říct další vtip">' + BODY + '</button>';
 
 const SPEED = 34, HALF = 22; // px za sekundu, půl šířky postavy
 const wait = ms => new Promise(r => setTimeout(r, ms));
