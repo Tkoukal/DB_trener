@@ -4,6 +4,7 @@ import { DB, SECTIONS as DB_SECTIONS, LEVELS } from './content.js';
 import { MATH_SECTIONS, MATH_CHEAT } from './matika.js';
 import { SECTIONS as OLD_TESTS } from './stare-testy.js';
 import { matrix } from './mathui.js';
+import { mountCalc, resetCalc } from './calc.js';
 import { ECON_SECTIONS, ECON_CHEAT } from './ekonomie.js';
 import { ORAL } from './ekonomie-ustni.js';
 import { KTS, KTS_QUESTIONS } from './komponenty.js';
@@ -381,11 +382,13 @@ function renderItem() {
     body += '<p class="muted">' + (it.schema ? 'Entity jsou ve sloupcích. Zaškrtni, které atributy každá entita (tabulka) má, včetně cizích klíčů. Cizí klíč patří do obou propojených tabulek.' : 'Zaškrtni, do kterých tabulek atribut patří. Cizí klíč patří do obou propojených tabulek.') + '</p><div class="scroll"><table class="matrix"><thead><tr><th>Atribut</th>' + it.tables.map(t => '<th>' + esc(t.n) + '</th>').join('') + '</tr></thead><tbody>' +
       it.attrs.map((a, ai) => '<tr><td>' + esc(a) + '</td>' + it.tables.map((t, ti) => '<td><label class="chk"><input type="checkbox" data-a="' + ai + '" data-t="' + ti + '"><span></span></label></td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   }
+  const calcOn = cur.m && !DE_UI[cur.m.ui] && !['match', 'gaps'].includes(cur.m.ui); // u přiřazování a cizího jazyka není co počítat
   const introBtn = !L.exam && it.lesson.intro ? '<button class="linkbtn" data-introm>Výklad</button>' : '';
-  $('#main').innerHTML = '<section class="lesson"><div class="lbar"><button class="iconbtn" data-quit aria-label="Ukončit lekci">' + ICON.x + '</button><div class="pbar"><i style="width:' + (prog * 100) + '%"></i></div><span class="muted small' + (L.exam ? '' : ' ltitle') + '">' + (L.exam ? (L.idx + 1) + '/' + L.total : esc(L.title)) + '</span>' + (L.deadline ? '<span id="timer" class="timer">' + fmtLeft(L.deadline - Date.now()) + '</span>' : '') + introBtn + '</div><div class="qbox">' + body + '<div id="hintbox"></div></div></section>' +
-    '<div class="check" id="check"><div class="check-in"><div id="fb"></div><div class="cbtns">' + (L.exam ? '<button class="btn ghost" data-skip>Přeskočit</button>' : '<button class="btn ghost" data-hint>Nápověda</button>') + '<button class="btn primary" id="go" data-check>' + (L.exam ? 'Odeslat odpověď' : 'Zkontrolovat') + '</button></div></div></div>';
+  $('#main').innerHTML = '<section class="lesson"><div class="lbar"><button class="iconbtn" data-quit aria-label="Ukončit lekci">' + ICON.x + '</button><div class="pbar"><i style="width:' + (prog * 100) + '%"></i></div><span class="muted small' + (L.exam ? '' : ' ltitle') + '">' + (L.exam ? (L.idx + 1) + '/' + L.total : esc(L.title)) + '</span>' + (L.deadline ? '<span id="timer" class="timer">' + fmtLeft(L.deadline - Date.now()) + '</span>' : '') + (calcOn ? '<button class="linkbtn calcbtn" id="calcbtn" aria-expanded="false" aria-controls="calc">Kalkulačka</button>' : '') + introBtn + '</div><div class="qbox">' + body + '<div id="hintbox"></div></div></section>' +
+    '<div class="check" id="check"><div class="check-in"><div id="fb"></div><div class="cbtns">' + (L.exam ? '<button class="btn ghost" data-skip>Přeskočit</button>' : '<button class="btn ghost" data-hint>Nápověda</button>') + '<button class="btn primary" id="go" data-check>' + (L.exam ? 'Odeslat odpověď' : 'Zkontrolovat') + '</button></div></div></div>' + (calcOn ? '<div id="calc" class="calc" role="group" aria-label="Kalkulačka" tabindex="-1" hidden></div>' : '');
   if (it.t === 'build') renderBuild();
   if (cur.m) cur.ui = (DE_UI[cur.m.ui] || mountEcon)(cur.m, $('#math'), clearWarn);
+  if (calcOn) { resetCalc(); mountCalc($('#calcbtn'), $('#calc'), $('#math'), $('#check')); }
   const a = $('#ans') || $('.gapin') || $('#math input'); if (a && matchMedia('(pointer:fine)').matches) a.focus();
   renderTop();
   window.scrollTo(0, 0);
