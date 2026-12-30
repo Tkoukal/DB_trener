@@ -12,7 +12,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # každá větev zvlášť, jinak kontrola jednoho PR zruší nasazení webu
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
