@@ -6,7 +6,8 @@ import { SECTIONS as OLD_TESTS } from './stare-testy.js';
 import { matrix } from './mathui.js';
 import { mountCalc, resetCalc } from './calc.js';
 import { ECON_SECTIONS, ECON_CHEAT } from './ekonomie.js';
-import { ORAL } from './ekonomie-ustni.js';
+import { ORAL as ORAL_MACRO } from './ekonomie-ustni.js';
+import { ORAL_MICRO } from './ekonomie-ustni-mikro.js';
 import { KTS, KTS_QUESTIONS } from './komponenty.js';
 import { HCI, HCI_ORAL } from './hci.js';
 import { mountEcon, chart } from './econui.js';
@@ -79,13 +80,14 @@ const LOCAL = Object.values(import.meta.glob('./local/*.js', { eager: true }));
 const local = name => LOCAL.flatMap(x => x[name] || []);
 // kapitola, která nahradí test nanečisto z veřejných úloh
 const ECO_EXAM = local('ECON_EXAM')[0];
+const ORAL = ORAL_MICRO.concat(ORAL_MACRO);
 // znění otázek od vyučujícího je jen v soukromém sestavení: [[číslo, otázka, stručná odpověď], …]
 const withOfficial = (groups, list) => groups.map(g => ({ ...g, items: g.items.map(x => { const o = list.find(l => l[0] === x.n); return o ? { ...x, q: o[1], a: ['**Podle zadání:** ' + o[2], ...x.a] } : x; }) }));
 const COURSES = [
   { id: 'db', name: 'Databáze', sections: DB_SECTIONS, desc: 'SQL, relační algebra, normalizace a teorie. Od prvního SELECTu po cvičný test jako na zkoušce.' },
   { id: 'mat', name: 'Matika', sections: MATH_SECTIONS.concat(OLD_TESTS, local('SECTIONS')), desc: 'Celý semestr od matic přes simplex, dopravu a hry po AHP. Klikáš přímo v tabulce a čísla jsou pokaždé jiná.' },
   { id: 'eko', name: 'Ekonomie', sections: local('ECON').concat(ECON_SECTIONS), desc: 'Mikro i makro: výklad, příklady s novými čísly a grafy, ve kterých sám posouváš křivky. K tomu otázky k ústní.',
-    oral: { key: 'ust', groups: ORAL, desc: 'Všech 45 otázek z makra se stručnou odpovědí.', note: 'Čísla pro ČR jsou z prosince 2026, před zkouškou si je ověř na webu ČSÚ a ČNB.' } },
+    oral: { key: 'ust', groups: ORAL, desc: 'Všech 63 otázek z mikra i makra se stručnou odpovědí.', note: 'Čísla pro ČR jsou z prosince 2026, před zkouškou si je ověř na webu ČSÚ a ČNB.' } },
   { id: 'kts', name: 'Komponentová tvorba SW', sections: KTS.sections, cards: KTS.cards, desc: 'Pojmy z C# a softwarového návrhu jako slovíčka: objekty, typy, LINQ, návrhové vzory a testy. Bez dlouhého výkladu.',
     foot: 'Otázky a ukázky kódu jsou vlastní, podle témat z přednášek. Nejsou to otázky ze školního testu.',
     oral: { key: 'ustkts', groups: KTS_QUESTIONS, desc: KTS_QUESTIONS.flatMap(g => g.items).length + ' základních otázek se stručnou odpovědí.', note: 'Stejná teorie se hodí k zápočtovému testu i k obhajobě projektu.' } },

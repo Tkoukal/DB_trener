@@ -3,7 +3,7 @@
 Trenažér ve stylu Duolinga na **databáze**, **matiku**, **ekonomii**, **němčinu** a **interakci člověka s počítačem**. Databázová část připravuje na písemku: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**. Název aplikace je na jednom místě v `src/name.js`.
 
 - úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie, matika v Excelu; 55 lekcí, zkouška nanečisto na čas a pět starých testů, čísla se generují pokaždé nová)
-- **Ekonomie**: 15 lekcí mikro i makro (výklad, příklady s novými čísly, posouvání křivek a klikání v grafech), test nanečisto z 20 úloh a 45 otázek k ústní s losováním
+- **Ekonomie**: 15 lekcí mikro i makro (výklad, příklady s novými čísly, posouvání křivek a klikání v grafech), test nanečisto z 20 úloh a 63 otázek k ústní z mikra i makra s losováním
 - **Komponentová tvorba SW** (C#): 167 pojmů jako kartičky a kvízy ve 14 lekcích, ukázky kódu a 37 základních otázek se stručnou odpovědí
 - **Interakce člověk–počítač**: přes 150 pojmů jako slovíčka (kartičky, výběr významu, přiřazování) a 30 základních otázek ke zkoušce
 - **Němčina A1**: 26 lekcí ke čtyřem lekcím zimního semestru (slovíčka s výslovností, lehká gramatika, rozhovory), k tomu 3 lekce mluvení, 3 sranda kvízy a zápočet nanečisto (30 otázek, projde se od 20 správných)
