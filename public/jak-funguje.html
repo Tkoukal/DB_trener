@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jak funguje %APP_NAME%</title>
-<meta name="claude:search" content="Přehled stavby výukové aplikace %APP_NAME% na databáze, matiku a ekonomii. Klikací schéma ukazuje, kudy tečou data mezi prohlížečem, Firebase a GitHubem, pod ním jsou ER diagramy cvičných databází a seznam, co aplikace umí a neumí. Architektura aplikace, schéma databází, vysvětlení.">
+<meta name="claude:search" content="Přehled stavby výukové aplikace %APP_NAME% na databáze, matiku, ekonomii a němčinu. Klikací schéma ukazuje, kudy tečou data mezi prohlížečem, Firebase a GitHubem, pod ním jsou ER diagramy cvičných databází a seznam, co aplikace umí a neumí. Architektura aplikace, schéma databází, vysvětlení.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--bg2:light-dark(#f1f2fd,#171a2b);--ink:light-dark(#14131a,#eef0ff);--mut:light-dark(#55586d,#a9adc8);--line:light-dark(#d5d8ea,#333854);--blue:#2537e8;--pink:light-dark(#d01a60,#ff6ba3);--hero:light-dark(#2537e8,#1a27ad);--gold:#ffc53d}
@@ -76,6 +76,9 @@ SELECT Jmeno FROM LEKAR WHERE KodOdd = 'CHIR';</pre></div>
 <h2 style="margin-top:44px">Ekonomie: 15 lekcí mikro i makro</h2>
 <p>Každá lekce začíná výkladem. Pak přijdou otázky, příklady s novými čísly a grafy, ve kterých sám posouváš křivky nebo klikáš na správný bod.</p>
 <p>K tomu je test nanečisto z 20 úloh a 45 otázek k ústní z makra s losováním. Otázky jsou vlastní, nejsou to opsané školní testy.</p>
+<h2 style="margin-top:44px">Němčina A1: 33 lekcí od pozdravu po schůzku</h2>
+<p>Slovíčka s výslovností, lehká gramatika a rozhovory ke čtyřem lekcím zimního semestru. K tomu mluvení, sranda kvízy a zápočet nanečisto s 30 otázkami.</p>
+<p>Německy čte hlas prohlížeče nebo telefonu. Aplikace tvoji výslovnost neposlouchá, u mluvení se hodnotíš sám podle vzoru.</p>
 </div></section>
 
 <section class="band alt"><div class="in two">
@@ -205,6 +208,7 @@ $('it').innerHTML=[
 ['Obsah','Tabulky, úlohy, výklad a teorie. Tohle jsou data, která se mění nejčastěji.','data.js, content.js, exam.js, moodle.js, eshop.js, hospital.js'],
 ['Matika','Výpočty, generátory úloh a klikací tabulky.','math.js, matika.js, matika2.js, matika3.js, mathui.js, stare-testy.js'],
 ['Ekonomie','Výklad, příklady, grafy a otázky k ústní.','ekonomie.js, ekonomie-ustni.js, econui.js, ekonomie.css'],
+['Němčina','Slovíčka, výklad, rozhovory a výslovnost přes hlas prohlížeče.','nemcina.js, nemcina-slovicka.js, deui.js, nemcina.css'],
 ['Cloudová databáze','Firebase Realtime Database v bezplatném tarifu. Kdo smí co číst a zapsat, hlídají pravidla.','cloud.js, merge.js, database.rules.json'],
 ['CI/CD','GitHub Actions po schválení změny spustí testy, aplikaci sestaví a vydá. Pravidla Firebase se tím nenasadí, ta se vkládají ručně v konzoli.','deploy.yml'],
 ['Hosting','GitHub Pages, tedy jen rozdávání hotových souborů.','–'],

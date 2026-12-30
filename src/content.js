@@ -27,7 +27,9 @@ export const INTROS = {
     { h: 'Porovnání a spojky', p: 'Porovnání: `=`, `<>` (není rovno), `<`, `>`, `<=`, `>=`. Víc podmínek spojíš `AND` (musí platit obě) nebo `OR` (stačí jedna). V relační algebře je AND `∧` a OR `∨`.', sql: "SELECT * FROM POKOJ WHERE TypPokoje = 'standard' AND Luzka >= 3;", ra: "POKOJ(TypPokoje = 'standard' ∧ Luzka >= 3)" }
   ],
   sql1: [
-    { h: 'Opakování: SELECT, FROM, WHERE', p: 'Pořadí je vždy **SELECT sloupce → FROM tabulka → WHERE podmínka**. Tohle stačí na většinu jednoduchých zkouškových příkladů.', sql: 'SELECT NazevLeku, CenaLeku FROM LEK WHERE CenaLeku < 100;', ra: 'LEK(CenaLeku < 100)[NazevLeku, CenaLeku]' }
+    { h: 'Opakování: SELECT, FROM, WHERE', p: 'Pořadí je vždy **SELECT sloupce → FROM tabulka → WHERE podmínka**. Tohle stačí na většinu jednoduchých zkouškových příkladů.', sql: 'SELECT NazevLeku, CenaLeku FROM LEK WHERE CenaLeku < 100;', ra: 'LEK(CenaLeku < 100)[NazevLeku, CenaLeku]' },
+    { h: 'Jak číst popis syntaxe', p: 'V učebnicích a dokumentaci se příkaz popisuje obecně. **Hranaté závorky** `[ ]` znamenají **nepovinnou** část, svislá čára `|` znamená „nebo“. Závorky se do dotazu nepíšou.', code: 'SELECT sloupce FROM tabulka [WHERE podmínka];' },
+    { h: 'SQL*Plus', p: 'SQL*Plus je textový program od Oracle, do kterého se píšou SQL příkazy. **Středník** příkaz rovnou odešle. **Prázdný řádek** jen ukončí psaní a příkaz zůstane připravený v paměti (bufferu), nespustí se.' }
   ],
   sql2: [
     { h: 'IN, BETWEEN, LIKE', p: "`IN ('a','b')` = hodnota je jedna z výčtu. `BETWEEN 10 AND 20` = mezi (včetně hranic). `LIKE 'M%'` = text začíná na M (`%` je cokoli, `_` je jeden znak).", sql: "SELECT Jmeno, Mesto FROM PACIENT WHERE Mesto IN ('Olomouc', 'Liberec');", ra: "PACIENT(Mesto = 'Olomouc' ∨ Mesto = 'Liberec')[Jmeno, Mesto]" },
@@ -44,24 +46,40 @@ export const INTROS = {
   ],
   sql5: [
     { h: 'Spojení dvou tabulek', p: 'Lékař má v tabulce LEKAR jen kód oddělení. Název oddělení je v tabulce ODDELENI. Tabulky spojíš přes **společný sloupec** (KodOdd). Spojovací podmínka nesmí chybět – jinak vznikne kartézský součin (každý lékař s každým oddělením).', sql: 'SELECT Jmeno, NazevOdd FROM LEKAR, ODDELENI WHERE LEKAR.KodOdd = ODDELENI.KodOdd;', ra: '{LEKAR * ODDELENI}[Jmeno, NazevOdd]' },
-    { h: 'Zápis s JOIN … ON', p: 'Totéž moderně: `FROM HOSPITALIZACE JOIN POKOJ ON podmínka`. Když je sloupec v obou tabulkách, napiš před něj název tabulky: `POKOJ.CisloPokoje`.', sql: "SELECT POKOJ.CisloPokoje, Luzka FROM HOSPITALIZACE JOIN POKOJ ON HOSPITALIZACE.CisloPokoje = POKOJ.CisloPokoje WHERE Diagnoza = 'nádor';", ra: "{HOSPITALIZACE(Diagnoza = 'nádor') * POKOJ}[CisloPokoje, Luzka]" }
+    { h: 'Zápis s JOIN … ON', p: 'Totéž moderně: `FROM HOSPITALIZACE JOIN POKOJ ON podmínka`. Když je sloupec v obou tabulkách, napiš před něj název tabulky: `POKOJ.CisloPokoje`.', sql: "SELECT POKOJ.CisloPokoje, Luzka FROM HOSPITALIZACE JOIN POKOJ ON HOSPITALIZACE.CisloPokoje = POKOJ.CisloPokoje WHERE Diagnoza = 'nádor';", ra: "{HOSPITALIZACE(Diagnoza = 'nádor') * POKOJ}[CisloPokoje, Luzka]" },
+    { h: 'Alias = krátká přezdívka tabulky', p: 'Za název tabulky můžeš napsat krátký **alias** a pak ho používat místo celého názvu: `PACIENT p` a dál `p.Jmeno`. Bez něj se neobejdeš, když mají dvě tabulky stejně pojmenovaný sloupec (PACIENT i LEKAR mají Jmeno).', sql: 'SELECT p.Jmeno, j.NazevPoj FROM PACIENT p JOIN POJISTOVNA j ON p.KodPoj = j.KodPoj;' },
+    { h: 'Tři tabulky = dvě podmínky', p: 'Každá další tabulka potřebuje vlastní spojovací podmínku. Tady jdeš z pacienta přes předpis k léku. Kartézskému součinu, tedy spojení úplně bez podmínky, se v SQL říká `CROSS JOIN`.', sql: "SELECT p.Jmeno, l.NazevLeku FROM PACIENT p JOIN PREDPIS r ON p.RodneCislo = r.RodneCislo JOIN LEK l ON r.KodLeku = l.KodLeku WHERE p.Mesto = 'Brno';" }
   ],
   sql6: [
     { h: 'Dotaz v dotazu', p: 'Na „lékaře s **nejvyšším** platem“ potřebuješ dva kroky: vnořený dotaz zjistí maximum, vnější najde lékaře s touto hodnotou.', sql: 'SELECT Jmeno, Plat FROM LEKAR WHERE Plat = (SELECT MAX(Plat) FROM LEKAR);' },
-    { h: 'IN a NOT IN', p: 'Když vnořený dotaz vrací víc hodnot, použij `IN`. `NOT IN` vybere to, co ve výsledku není. Pozor na NULL – `NOT IN` s NULL ve výsledku nevrátí nic.', sql: "SELECT Jmeno FROM PACIENT WHERE RodneCislo IN (SELECT RodneCislo FROM HOSPITALIZACE WHERE Diagnoza = 'mrtvice');", ra: "{PACIENT * HOSPITALIZACE(Diagnoza = 'mrtvice')}[Jmeno]" }
+    { h: 'IN a NOT IN', p: 'Když vnořený dotaz vrací víc hodnot, použij `IN`. `NOT IN` vybere to, co ve výsledku není. Pozor na NULL – `NOT IN` s NULL ve výsledku nevrátí nic.', sql: "SELECT Jmeno FROM PACIENT WHERE RodneCislo IN (SELECT RodneCislo FROM HOSPITALIZACE WHERE Diagnoza = 'mrtvice');", ra: "{PACIENT * HOSPITALIZACE(Diagnoza = 'mrtvice')}[Jmeno]" },
+    { h: 'Past: NOT IN a NULL', p: 'Když vnořený dotaz vrátí i jednu prázdnou hodnotu, `NOT IN` nevybere **nic**. Prázdné hodnoty proto předem vyřaď pomocí `IS NOT NULL`.', sql: 'SELECT Jmeno FROM LEKAR WHERE CisloLekare NOT IN (SELECT Primar FROM ODDELENI WHERE Primar IS NOT NULL);', note: 'Lékaři, kteří nejsou primáři. Jedno oddělení primáře nemá (NULL), takže bez IS NOT NULL by výsledek byl prázdný.' },
+    { h: 'EXISTS = existuje aspoň jeden řádek?', p: '`EXISTS (vnořený dotaz)` je otázka ano/ne: **vrátí vnořený dotaz aspoň jeden řádek?** Když ano, řádek z vnější tabulky zůstane. Co je ve vnořeném SELECT, je jedno, proto se tam píše `SELECT 1` nebo `SELECT *`. Příklad: pacienti, kteří mají aspoň jedno vyšetření.', sql: 'SELECT p.Jmeno FROM PACIENT p WHERE EXISTS (SELECT 1 FROM VYSETRENI v WHERE v.RodneCislo = p.RodneCislo);', ra: '{PACIENT <* VYSETRENI}[Jmeno]' },
+    { h: 'Jak EXISTS číst', p: 'Databáze vezme **jednoho pacienta** a zkusí vnořený dotaz jen pro něj. Pak vezme dalšího. Zařizuje to podmínka `v.RodneCislo = p.RodneCislo`, která sahá na tabulku z vnějšího dotazu. Takovému dotazu se říká **korelovaný**. Když na tuhle podmínku zapomeneš, EXISTS bude platit pro všechny.' },
+    { h: 'NOT EXISTS = neexistuje žádný', p: '`NOT EXISTS` nechá řádky, pro které vnořený dotaz **nevrátí nic**. Hodí se na slova „nikdy“, „žádný“, „bez“. Na rozdíl od `NOT IN` mu NULL nevadí. Příklad: léky, které nikdo nepředepsal.', sql: 'SELECT l.NazevLeku FROM LEK l WHERE NOT EXISTS (SELECT 1 FROM PREDPIS p WHERE p.KodLeku = l.KodLeku);', ra: '{LEK !<* PREDPIS}[NazevLeku]' },
+    { h: 'Porovnání s výsledkem: >, ALL', p: 'Když vnořený dotaz vrací **jedno číslo**, můžeš použít i `>` nebo `<`. Zápis `> ALL (…)` znamená „větší než všechny hodnoty“, stejně poslouží `> (SELECT MAX(…) …)`.', sql: 'SELECT Jmeno, Plat FROM LEKAR WHERE Plat > (SELECT AVG(Plat) FROM LEKAR);' }
   ],
   sql7: [
     { h: 'Množinové operace', p: '`UNION` = sjednocení, `INTERSECT` = průnik, `MINUS` (Oracle, jinde `EXCEPT`) = rozdíl. Oba dotazy musí mít stejný počet sloupců.', sql: 'SELECT KodLeku FROM LEK MINUS SELECT KodLeku FROM PREDPIS;', ra: 'LEK[KodLeku] \\ PREDPIS[KodLeku]' },
-    { h: 'Vnější spojení', p: '`LEFT JOIN` ponechá všechny řádky levé tabulky, i když k nim vpravo nic není (doplní NULL). V Oracle tečkové notaci se to píše `(+)` u tabulky, kde mohou chybět údaje.', sql: 'SELECT NazevOdd, Jmeno FROM ODDELENI LEFT JOIN LEKAR ON ODDELENI.KodOdd = LEKAR.KodOdd WHERE Patro <= 1;' }
+    { h: 'Vnější spojení', p: '`LEFT JOIN` ponechá všechny řádky levé tabulky, i když k nim vpravo nic není (doplní NULL). V Oracle tečkové notaci se to píše `(+)` u tabulky, kde mohou chybět údaje.', sql: 'SELECT NazevOdd, Jmeno FROM ODDELENI LEFT JOIN LEKAR ON ODDELENI.KodOdd = LEKAR.KodOdd WHERE Patro <= 1;' },
+    { h: 'UNION a UNION ALL', p: '`UNION` stejné řádky sloučí do jednoho. `UNION ALL` nechá **všechny**, i když se opakují. `INTERSECT` nechá jen řádky, které vrátily oba dotazy.', sql: "SELECT Mesto FROM PACIENT WHERE KodPoj = 111 UNION SELECT Mesto FROM PACIENT WHERE Mesto = 'Brno';" },
+    { h: 'Kdo nemá protějšek: LEFT JOIN + IS NULL', p: 'LEFT JOIN doplní NULL tam, kde protějšek chybí. Když pak podmínkou `IS NULL` vybereš právě tyhle řádky, dostaneš „ty, kteří nikdy…“. Testuj sloupec, který je jinak vždy vyplněný, nejlépe primární klíč pravé tabulky. Stejný výsledek dá `NOT EXISTS`.', sql: 'SELECT NazevLeku FROM LEK LEFT JOIN PREDPIS ON LEK.KodLeku = PREDPIS.KodLeku WHERE PREDPIS.CisloPredpisu IS NULL;', ra: '{LEK !<* PREDPIS}[NazevLeku]' },
+    { h: 'Oracle zápis (+)', p: 'Ve starším zápisu Oracle se spojuje ve WHERE a `(+)` se píše k tabulce, ve které mohou údaje **chybět**. Tohle je totéž co `ODDELENI LEFT JOIN LEKAR`:', code: 'SELECT NazevOdd, Jmeno\nFROM ODDELENI, LEKAR\nWHERE ODDELENI.KodOdd = LEKAR.KodOdd(+);' }
   ],
   sql8: [
     { h: 'Pohled (VIEW)', p: 'Pohled je uložený SELECT, který se tváří jako tabulka. Jednoduchý pohled je z 1 tabulky, komplexní z více.', sql: "CREATE VIEW jip AS SELECT CisloPokoje, CenaDen FROM POKOJ WHERE TypPokoje = 'JIP';\nSELECT * FROM jip;" },
     { h: 'Změny dat', p: '`INSERT INTO t VALUES (…)` přidá řádek, `UPDATE t SET sloupec = … WHERE …` změní, `DELETE FROM t WHERE …` smaže. Bez WHERE se změní/smažou **všechny** řádky!', sql: "UPDATE POKOJ SET CenaDen = CenaDen + 100 WHERE TypPokoje = 'standard';\nSELECT CisloPokoje, CenaDen FROM POKOJ;" },
-    { h: 'Integrita v CREATE TABLE', p: '`PRIMARY KEY` = entitní integrita, `FOREIGN KEY … REFERENCES` = referenční, `NOT NULL`, `CHECK` a datový typ = doménová. Všechno se definuje v `CREATE TABLE`.' }
+    { h: 'Integrita v CREATE TABLE', p: '`PRIMARY KEY` = entitní integrita, `FOREIGN KEY … REFERENCES` = referenční, `NOT NULL`, `CHECK` a datový typ = doménová. Všechno se definuje v `CREATE TABLE`.' },
+    { h: 'Pohled s vlastními názvy sloupců', p: 'Do závorky za název pohledu napíšeš, jak se mají sloupce jmenovat. Pořadí odpovídá sloupcům v SELECT.', sql: "CREATE VIEW kardiologove (jmeno_lekare, mzda) AS SELECT Jmeno, Plat FROM LEKAR WHERE Specializace = 'kardiolog';\nSELECT * FROM kardiologove;" },
+    { h: 'INSERT a DELETE na příkladu', p: 'Hodnoty v `INSERT` piš ve stejném pořadí, v jakém jsou sloupce v tabulce. `DELETE` maže celé řádky, proto se za něj sloupce nepíšou.', code: "INSERT INTO POJISTOVNA VALUES (999, 'Nová pojišťovna');\nDELETE FROM PREDPIS WHERE CisloLekare = 5;" },
+    { h: 'Jak se píše CREATE TABLE', p: 'U každého sloupce je **název, datový typ a omezení**. `NUMBER` je číslo, `VARCHAR2(30)` text do 30 znaků (jinde `VARCHAR`), `NOT NULL` povinný údaj a `CHECK (podmínka)` hlídá povolené hodnoty.', code: 'CREATE TABLE sestra (\n  Cislo NUMBER PRIMARY KEY,\n  Prijmeni VARCHAR2(40) NOT NULL,\n  Uvazek NUMBER CHECK (Uvazek BETWEEN 1 AND 40),\n  CisloPokoje VARCHAR2(10),\n  FOREIGN KEY (CisloPokoje) REFERENCES pokoj (CisloPokoje)\n);', note: 'Poslední řádek je cizí klíč: FOREIGN KEY (můj sloupec) REFERENCES cizí tabulka (její sloupec).' }
   ],
   sql9: [
     { h: 'Role a práva', p: 'Roli vytvoříš `CREATE ROLE`, právo dáš `GRANT co ON tabulka TO komu`, odebereš `REVOKE co ON tabulka FROM komu`. Roli pak přidělíš uživatelům: `GRANT role TO uživatel`.', code: 'CREATE ROLE sestra;\nGRANT SELECT, UPDATE ON pacient TO sestra;\nGRANT sestra TO novakova, dvorakova;' },
-    { h: 'Transakce a triggery', p: '`COMMIT` potvrdí změny, `ROLLBACK` je odvolá, `SAVEPOINT` vytvoří bod návratu. **Trigger** je kód na serveru, který se spustí sám při INSERT, UPDATE nebo DELETE.' }
+    { h: 'Transakce a triggery', p: '`COMMIT` potvrdí změny, `ROLLBACK` je odvolá, `SAVEPOINT` vytvoří bod návratu. **Trigger** je kód na serveru, který se spustí sám při INSERT, UPDATE nebo DELETE.' },
+    { h: 'Všechna práva a odebrání', p: '`ALL` znamená všechna práva najednou. Při přidělování píšeš `TO`, při odebírání `FROM`. `ON tabulka` nesmí chybět ani v jednom.', code: 'GRANT ALL ON lek TO lekarnik;\nREVOKE DELETE ON lek FROM lekarnik;' },
+    { h: 'Transakce na příkladu', p: 'Změny platí natrvalo až po `COMMIT`. Do té doby je `ROLLBACK` vrátí zpátky, ale jen tomu, kdo je udělal. Při havárii provede databáze ROLLBACK sama.', code: "UPDATE lek SET CenaLeku = 0;\nROLLBACK;                -- ceny jsou zpátky\n\nSAVEPOINT pred_mazanim;\nDELETE FROM predpis;\nROLLBACK TO pred_mazanim; -- vrátí jen mazání\nCOMMIT;" },
+    { h: 'Jak se píše trigger', p: 'Kostra ze skript: `CREATE TRIGGER` jméno, `ON` tabulka, `FOR` událost (INSERT, UPDATE nebo DELETE) a za `AS` příkaz, který se má sám provést.', code: 'CREATE TRIGGER zdrazeni\nON vysetreni\nFOR DELETE\nAS UPDATE lek SET CenaLeku = CenaLeku + 1;' }
   ],
   ra0: [
     { h: 'Relační algebra = výrazy nad tabulkami', p: 'Místo příkazů píšeš výraz. Tabulce se tu říká **relace**. Nejdůležitější jsou dvě operace: **projekce** `R[sloupce]` vybírá sloupce a **selekce** `R(podmínka)` vybírá řádky.', sql: 'SELECT DISTINCT CisloPokoje, Luzka FROM POKOJ;', ra: 'POKOJ[CisloPokoje, Luzka]' },
@@ -69,7 +87,8 @@ export const INTROS = {
     { h: 'Řetězení zleva doprava', p: 'Nejdřív vyber řádky, pak sloupce: `POKOJ(Luzka > 2)[CisloPokoje]`. Výsledek nikdy neobsahuje stejné řádky dvakrát.', sql: 'SELECT DISTINCT CisloPokoje FROM POKOJ WHERE Luzka > 2;', ra: 'POKOJ(Luzka > 2)[CisloPokoje]' }
   ],
   ra1: [
-    { h: 'Závorky v notaci z kuchařky', p: '`( )` selekce, `[ ]` projekce, `{ }` obalí složitější výraz. Text v apostrofech, AND = `∧`, OR = `∨` (můžeš psát i slovy AND/OR).', sql: "SELECT DISTINCT Jmeno, Plat FROM LEKAR WHERE Specializace = 'kardiolog';", ra: "LEKAR(Specializace = 'kardiolog')[Jmeno, Plat]" }
+    { h: 'Závorky v notaci z kuchařky', p: '`( )` selekce, `[ ]` projekce, `{ }` obalí složitější výraz. Text v apostrofech, AND = `∧`, OR = `∨` (můžeš psát i slovy AND/OR).', sql: "SELECT DISTINCT Jmeno, Plat FROM LEKAR WHERE Specializace = 'kardiolog';", ra: "LEKAR(Specializace = 'kardiolog')[Jmeno, Plat]" },
+    { h: 'Negace ¬', p: '`¬` (nebo slovem NOT) podmínku otočí: platí pro řádky, které ji **nesplňují**. U jednoduchého porovnání stačí `<>`.', ra: "POKOJ(¬(TypPokoje = 'standard'))[CisloPokoje, TypPokoje]" }
   ],
   ra2: [
     { h: 'Přirozené spojení *', p: '`R * S` spojí řádky, které mají stejnou hodnotu ve **všech stejně pojmenovaných** sloupcích. Proto se často nejdřív projektuje, aby se nespojovalo přes nechtěný sloupec (PACIENT i LEKAR mají sloupec Jmeno!).', sql: 'SELECT DISTINCT Jmeno, NazevOdd FROM LEKAR NATURAL JOIN ODDELENI;', ra: '{LEKAR * ODDELENI}[Jmeno, NazevOdd]' },
@@ -79,10 +98,12 @@ export const INTROS = {
     { h: 'Množinové operace', p: '`∪` sjednocení, `∩` průnik, `\\` rozdíl. Obě strany musí mít stejný počet sloupců – proto se před nimi projektuje. `×` je kartézský součin (každý s každým).', sql: 'SELECT CisloPokoje FROM POKOJ EXCEPT SELECT CisloPokoje FROM HOSPITALIZACE;', ra: 'POKOJ[CisloPokoje] \\ HOSPITALIZACE[CisloPokoje]' }
   ],
   ra4: [
-    { h: 'Polospojení a antispojení', p: '`R <* S` = řádky R, které **mají** protějšek v S. `R !<* S` = řádky R, které **nemají** protějšek v S („nikdy“, „žádný“). Výsledek má jen sloupce R.', sql: 'SELECT * FROM LEK l WHERE NOT EXISTS (SELECT 1 FROM PREDPIS p WHERE p.KodLeku = l.KodLeku);', ra: 'LEK !<* PREDPIS' }
+    { h: 'Polospojení a antispojení', p: '`R <* S` = řádky R, které **mají** protějšek v S. `R !<* S` = řádky R, které **nemají** protějšek v S („nikdy“, „žádný“). Výsledek má jen sloupce R.', sql: 'SELECT * FROM LEK l WHERE NOT EXISTS (SELECT 1 FROM PREDPIS p WHERE p.KodLeku = l.KodLeku);', ra: 'LEK !<* PREDPIS' },
+    { h: 'Totéž zprava', p: '`R *> S` a `R !*> S` fungují stejně, jen vrací řádky **pravé** relace. `PREDPIS !*> LEK` jsou tedy léky, které nejsou na žádném předpisu.', ra: 'PREDPIS !*> LEK' }
   ],
   ra5: [
-    { h: 'Dělení ÷ = „pro všechny“', p: '`R ÷ S` vrátí hodnoty, které jsou v R spárované se **všemi** řádky S. Např. pacienti, kteří absolvovali všechny typy vyšetření.', sql: 'SELECT RodneCislo FROM VYSETRENI GROUP BY RodneCislo HAVING COUNT(DISTINCT TypVys) = (SELECT COUNT(DISTINCT TypVys) FROM VYSETRENI);', ra: 'VYSETRENI[RodneCislo, TypVys] ÷ VYSETRENI[TypVys]' }
+    { h: 'Dělení ÷ = „pro všechny“', p: '`R ÷ S` vrátí hodnoty, které jsou v R spárované se **všemi** řádky S. Např. pacienti, kteří absolvovali všechny typy vyšetření.', sql: 'SELECT RodneCislo FROM VYSETRENI GROUP BY RodneCislo HAVING COUNT(DISTINCT TypVys) = (SELECT COUNT(DISTINCT TypVys) FROM VYSETRENI);', ra: 'VYSETRENI[RodneCislo, TypVys] ÷ VYSETRENI[TypVys]' },
+    { h: 'Přejmenování ⟨a → b⟩', p: 'Když potřebuješ porovnat relaci **samu se sebou**, musí mít kopie jiné názvy sloupců. `R⟨a → b⟩` přejmenuje sloupec a na b. Tady ke každému lékaři hledáš někoho s vyšším platem:', ra: '{LEKAR[Jmeno, Plat] [Plat < P2] LEKAR⟨Jmeno → J2, Plat → P2⟩[J2, P2]}[Jmeno]', note: 'Vyjdou všichni, kdo nemají nejvyšší plat. Když je odečteš od všech lékařů, zbude ten s maximem.' }
   ],
   ra6: [
     { h: 'Překladový slovník', p: '`WHERE` → `( )`, sloupce v SELECT → `[ ]`, `JOIN` → `*`, `UNION` → `∪`, `INTERSECT` → `∩`, `EXCEPT/MINUS` → `\\`, `NOT EXISTS` → `!<*`, `CROSS JOIN` → `×`.', sql: "SELECT DISTINCT NazevLeku FROM LEK WHERE CenaLeku > 500;", ra: 'LEK(CenaLeku > 500)[NazevLeku]' }
@@ -96,10 +117,14 @@ export const INTROS = {
     { h: 'Normální formy krátce', p: '**1NF** atomické hodnoty. **2NF** vše závisí na celém klíči. **3NF** žádné tranzitivní závislosti (neklíčový atribut nezávisí na jiném neklíčovém).' }
   ],
   teo2: [
-    { h: 'Modelování', p: '**Zdola nahoru**: z univerzální relace U, do 25 atributů. **Shora dolů**: od popisu entit, pro velké domény. E-R diagram: obdélník = entita, kosočtverec = vztah, puntíky = atributy. 1:1 → 1 tabulka, 1:N → min. 2, M:N → min. 3.' }
+    { h: 'Modelování', p: '**Zdola nahoru**: z univerzální relace U, do 25 atributů. **Shora dolů**: od popisu entit, pro velké domény. E-R diagram: obdélník = entita, kosočtverec = vztah, puntíky = atributy. 1:1 → 1 tabulka, 1:N → min. 2, M:N → min. 3.' },
+    { h: 'Tři úrovně databáze', p: '**Externí** (uživatelská) = co vidí jednotliví uživatelé, tedy subschéma nebo pohled. **Konceptuální** = celé schéma, které spravuje správce databáze. **Interní** (fyzická) = jak jsou data uložená na disku. V E-R diagramu značí přerušovaná spojnice **nepovinný** vztah.' }
   ],
   teo3: [
-    { h: 'Teorie ke zkoušce', p: 'Tyto otázky se na písemce opakují téměř doslova. Odpovědi stačí krátké a přesné – podívej se i do **Taháku** na hlavní stránce.' }
+    { h: 'Teorie ke zkoušce', p: 'Tyto otázky se na písemce opakují téměř doslova. Odpovědi stačí krátké a přesné – podívej se i do **Taháku** na hlavní stránce.' },
+    { h: 'Příkazy SQL*Plus', p: '`LIST` vypíše obsah bufferu (poslední příkaz), `RUN` ho vypíše a spustí, `INPUT` přidá řádky, `DEL` smaže řádek. `BREAK ON sloupec SKIP n` ve výpisu neopakuje stejné hodnoty a mezi skupiny vloží n prázdných řádků.', code: 'BREAK ON Specializace SKIP 2\nSELECT Specializace, Jmeno FROM lekar ORDER BY Specializace;' },
+    { h: 'Skupiny SQL příkazů', p: '**DDL** definuje strukturu: CREATE, ALTER, DROP. **DML** pracuje s daty: SELECT, INSERT, UPDATE, DELETE. **DCL** řídí práva: GRANT, REVOKE. **TCL** řídí transakce: COMMIT, ROLLBACK, SAVEPOINT.' },
+    { h: 'Coddova pravidla a integrita', p: '**Pravidlo přístupu**: každý údaj najdeš přes název tabulky, sloupce a hodnotu primárního klíče. **Relační katalog**: informace o struktuře databáze jsou také v tabulkách. **Integritní omezení** hlídají správnost dat. Podrobně je to na stránce **Teorie k ústní**.' }
   ]
 };
 
