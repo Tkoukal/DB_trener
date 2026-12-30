@@ -4,6 +4,7 @@ Trenažér ve stylu Duolinga na **databáze**, **matiku**, **ekonomii** a **něm
 
 - úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie; 48 lekcí, zkouška nanečisto na čas a pět starých testů, čísla se generují pokaždé nová)
 - **Ekonomie**: 15 lekcí mikro i makro (výklad, příklady s novými čísly, posouvání křivek a klikání v grafech), test nanečisto z 20 úloh a 45 otázek k ústní s losováním
+- **Komponentová tvorba SW** (C#): 167 pojmů jako kartičky a kvízy ve 14 lekcích, ukázky kódu a 37 základních otázek se stručnou odpovědí
 - **Němčina A1**: 26 lekcí ke čtyřem lekcím zimního semestru (slovíčka s výslovností, lehká gramatika, rozhovory), k tomu 3 lekce mluvení, 3 sranda kvízy a zápočet nanečisto (30 otázek, projde se od 20 správných)
 - databáze: 30 lekcí, přes 400 úloh od úplných základů po expertní dotazy
 - sekce **Zkouška 2026**: popis zkoušky od spolužáků, cvičný test jako na zkoušce (9 úloh, 90 minut, 30 bodů: 5× SQL nad e-shopem, 2× RA, 10 příkazů mimo SELECT, konceptuální schéma) a stránka **Teorie k ústní** (databáze, záznam, klíče, vztahy, transakce, ACID…)
@@ -60,6 +61,7 @@ npm run build    # produkční build do dist/
 | `src/math.js` | výpočty pro matiku (zlomky, matice, simplex, doprava, okruhy, hry, kritéria) |
 | `src/mathui.js` | klikací tabulky a kontrola odpovědí v matice |
 | `src/ekonomie.js`, `src/ekonomie-ustni.js` | kurz ekonomie: výklad, úlohy, tahák a otázky k ústní |
+| `src/komponenty.js` | kurz komponentové tvorby SW: pojmy, otázky s kódem a základní otázky (lekce skládá `src/drill.js`) |
 | `src/econui.js`, `src/ekonomie.css` | grafy, posun křivky, klikání v grafu a přiřazování |
 | `src/nemcina.js`, `src/nemcina-slovicka.js` | kurz němčiny: výklad, úlohy, rozhovory, zápočet, tahák a slovní zásoba |
 | `src/deui.js`, `src/nemcina.css` | výslovnost, párování, der/die/das, skládání vět, rozhovory a psaní s přehláskami |
