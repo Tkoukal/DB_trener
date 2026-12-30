@@ -27,7 +27,7 @@ export default defineConfig({
       manifest: {
         name: APP_NAME,
         short_name: APP_NAME,
-        description: 'Trenažér na databáze, matiku, ekonomii a interakci člověka s počítačem ve stylu Duolinga',
+        description: 'Trenažér na databáze, matiku, ekonomii, němčinu a interakci člověka s počítačem ve stylu Duolinga',
         lang: 'cs',
         start_url: './',
         scope: './',
