@@ -2,7 +2,8 @@
 
 Trenažér na písemku z databází ve stylu Duolinga: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**.
 
-- 30 lekcí, přes 400 úloh od úplných základů po expertní dotazy
+- úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie; 47 lekcí zkouška nanečisto na čas a pět starých testů, čísla se generují pokaždé nová)
+- databáze: 30 lekcí, přes 400 úloh od úplných základů po expertní dotazy
 - sekce **Zkouška 2026**: popis zkoušky od spolužáků, cvičný test jako na zkoušce (9 úloh, 90 minut, 30 bodů: 5× SQL nad e-shopem, 2× RA, 10 příkazů mimo SELECT, konceptuální schéma) a stránka **Teorie k ústní** (databáze, záznam, klíče, vztahy, transakce, ACID…)
 - sekce **Nemocnice z Moodle (DBS portál)**: databáze hospital (PAT, DOC, VIS) z Labu 3 a 4 a ordinace (DOCTOR, PATIENT, VISITATION) ze cvičení SQL; RA v notaci editoru DBS portálu včetně Θ-polospojení `R<p]S`, `R[p>S`, mezikroků `X := …` a dat `'01.01.1920'`, SQL úlohy, klíče a uzávěry a kvíz s oficiálními pravidly zkoušky z Cookbooku
 - většina úloh nad jednou velkou databází nemocnice, zkouškové úlohy nad e-shopem ze zkoušky 2026 (oddělení, lékaři, pacienti, pojišťovny, pokoje, hospitalizace, vyšetření, léky, předpisy)
@@ -48,7 +49,14 @@ npm run build    # produkční build do dist/
 | `src/grade.js` | vyhodnocování odpovědí (porovnání výsledků, převod Oracle a PostgreSQL zápisu) |
 | `src/content.js` | výklad před lekcemi, lekce od nuly, snadné úlohy a SQL ↔ RA dvojice |
 | `src/coach.js` | nápovědy, vysvětlení chyb, doplňovačky |
-| `src/app.js` | rozhraní aplikace |
+| `src/matika.js`, `src/matika2.js`, `src/matika3.js` | kurz matiky: výklad, generátory úloh, zkouška nanečisto a tahák |
+| `src/mathgen.js` | pomůcky pro generátory úloh |
+| `src/mathsteps.js` | metody po krocích (simplex, MODI, okruhy) |
+| `src/stare-testy.js` | staré testy z matiky s původním zadáním a dopočítaným řešením |
+| `src/local/*.js` | nepovinné soukromé kapitoly matiky, nejsou v repu; export `SECTIONS` |
+| `src/math.js` | výpočty pro matiku (zlomky, matice, simplex, doprava, okruhy, hry, kritéria) |
+| `src/mathui.js` | klikací tabulky a kontrola odpovědí v matice |
+| `src/app.js` | rozhraní aplikace; předměty v úvodním menu jsou v `COURSES` |
 | `public/jak-funguje.html` | samostatná stránka s přehledem stavby aplikace a ER diagramy |
 
 ### Přidání úlohy
