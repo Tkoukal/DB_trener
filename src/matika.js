@@ -3,6 +3,7 @@
 import { R, nz, one, M, until, sub, mc, m, h, inp, S, asInputs, par, xs, equation, system, echelon, tableau, REL, sel, transport, plan, D, cname, maxOf } from './mathgen.js';
 import { matAdd, matMul, transpose, jordan, rank, show, vogelState, penalties, vogelMoves, vogel, northWest, potentials, tests, loop, theta, shift, cost, key } from './math.js';
 import { MORE, MA_LESSONS, MO_LESSONS, SIMPLEX, DP_LESSONS } from './matika2.js';
+import { EXCEL } from './matika5.js';
 import { TABULKY, ZE_ZADANI } from './matika4.js';
 import { OKRUH, HRY, ROZHOD, KRIT, TEORIE, NANECISTO } from './matika3.js';
 
@@ -178,7 +179,7 @@ MATICE.lessons.push(...MA_LESSONS); MODEL.lessons.push(...MO_LESSONS); DOPRAVA.l
 MODEL.lessons.push(TABULKY);
 // tytéž úlohy i u témat, kam patří
 for (const [s, id, keys] of [[DOPRAVA, 'dp1', ['doprava']], [OKRUH, 'ok1', ['okruh']], [HRY, 'th1', ['hra']], [ROZHOD, 'ro1', ['stavy']], [KRIT, 'vk1', ['kriteria']], [KRIT, 'vk4', ['saaty']]]) s.lessons.find(l => l.id === id).items.push(...keys.map(k => ZE_ZADANI[k]));
-export const MATH_SECTIONS = [MATICE, MODEL, SIMPLEX, DOPRAVA, OKRUH, HRY, ROZHOD, KRIT, TEORIE, NANECISTO];
+export const MATH_SECTIONS = [MATICE, MODEL, SIMPLEX, DOPRAVA, OKRUH, HRY, ROZHOD, KRIT, TEORIE, EXCEL, NANECISTO];
 export const MATH_CHEAT = [
   ['Matice', [['Typ m × n', 'm řádků, n sloupců'], ['Prvek aᵢⱼ', 'řádek i, sloupec j'], ['Součin A · B', 'sloupce A = řádky B; řádek krát sloupec'], ['Nový řídící řádek', 'starý řádek ÷ pivot'], ['Ostatní řádky', 'starý řádek − číslo ve sloupci pivotu × nový řídící řádek'], ['Hodnost', 'počet nenulových řádků po eliminaci'], ['Frobeniova věta', 'řešení existuje, když h(A) = h(A | b)'], ['Právě jedno řešení', 'h(A) = h(A | b) = počet neznámých'], ['Nekonečně mnoho', 'h(A) = h(A | b) < počet neznámých'], ['Parametrů', 'počet neznámých − hodnost'], ['Závislé vektory', 'hodnost < počet vektorů'], ['Inverzní matice', '(A | E) eliminací na (E | A⁻¹); x = A⁻¹ · b']]],
   ['Model úlohy', [['Proměnná', 'to, o čem rozhoduješ'], ['nejvýše, k dispozici', '≤'], ['aspoň, potřebuje', '≥'], ['přesně', '='], ['zisk, tržby', 'MAX'], ['náklady, čas', 'MIN'], ['Nezápornost', 'x₁, x₂, … ≥ 0'], ['Grafické řešení', 'optimum je v rohu; stejná hodnota ve dvou rozích = nekonečně mnoho']]],
