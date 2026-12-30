@@ -214,7 +214,7 @@ table.ref{border-collapse:collapse;width:100%;margin:8px 0 12px}.ref th,.ref td{
 .cbody{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;width:100%;flex:1}.cbody b{font:700 26px Rubik,sans-serif}.cbody span{color:var(--mut)}.cbody small{font-weight:600}
 .cbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:auto}.cbar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .back{margin-bottom:14px}
-.sec-ma{--c:var(--mat)}.sec-mo{--c:var(--teal)}.sec-dp{--c:var(--pink)}.sec-si{--c:#1f6b3a}.sec-ok{--c:var(--mat)}.sec-th{--c:#7a2fb5}.sec-ro{--c:var(--blue)}.sec-vk{--c:var(--teal)}.sec-te{--c:#8a4b08}.sec-mz{--c:var(--pink)}.sec-st{--c:#37414f}
+.sec-ma{--c:var(--mat)}.sec-mo{--c:var(--teal)}.sec-dp{--c:var(--pink)}.sec-si{--c:#1f6b3a}.sec-ok{--c:var(--mat)}.sec-th{--c:#7a2fb5}.sec-ro{--c:var(--blue)}.sec-vk{--c:var(--teal)}.sec-te{--c:#8a4b08}.sec-xl{--c:#1f6b3a}.sec-mz{--c:var(--pink)}.sec-st{--c:#37414f}
 /* matika */
 #math{font-variant-numeric:tabular-nums}
 .story{background:var(--bg2);border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:17px;line-height:1.65}
@@ -261,3 +261,30 @@ select.mi{width:auto;min-width:64px}
 .review .btn[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
 .sol p{margin:6px 0}
 @media(max-width:600px){.mg.st td,.mg.sx td,.mg.sx th{min-width:30px}.mg.click button{min-width:40px;font-size:13px;padding:0 3px}}
+/* kalkulačka k úlohám */
+.calc{position:fixed;right:max(16px,calc(50vw - 640px));bottom:90px;z-index:16;width:264px;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 12px 36px rgba(0,0,0,.25);outline:none}
+.calc[hidden],.check.good~.calc,.check.bad~.calc{display:none}
+.chead{display:flex;align-items:center;gap:4px;margin-bottom:8px}.cout{flex:1;min-width:0;background:var(--code);border-radius:10px;padding:6px 10px;height:58px;text-align:right;font-family:"JetBrains Mono",monospace}
+.cx{display:block;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:17px;line-height:1.35}.cr{display:block;font-size:17px;line-height:1.3}
+.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ckeys button{min-height:44px;border:0;border-radius:10px;background:var(--bg2);color:inherit;font:600 19px "JetBrains Mono",monospace;touch-action:manipulation}.ckeys .op{background:var(--blue2)}.ckeys .eq{grid-column:span 3;background:var(--blue);color:#fff}.ckeys button:active{filter:brightness(.88)}
+.cput{width:100%;margin-top:8px}.cput[hidden]{display:none}.calc p{margin:8px 0 0;text-align:center}
+.calcbtn[aria-expanded=true]{background:var(--blue);color:#fff}.calcon td:not(:has(button,input,select)){cursor:pointer}.took{background:#ffd166!important;color:#14131a!important}
+.lesson.calcpad{padding-bottom:560px}
+/* čísla ze zadání, která jdou naklikat do tabulky */
+.numb{border:0;border-bottom:2px solid var(--blue);border-radius:7px 7px 0 0;background:var(--blue2);color:inherit;font:inherit;font-weight:700;padding:1px 7px;min-width:32px;min-height:32px;margin:1px 0;touch-action:manipulation}.numb.used{background:none;border-bottom-color:var(--line);font-weight:400}
+.mi.now{border-color:var(--blue);background:var(--blue2)}.mir{color:var(--mut)}.answer .scroll+.mlabel{margin-top:16px}
+@media(max-width:600px){.calc{left:8px;right:8px;width:auto;padding:8px}.calc p,.cput span{display:none}.ckeys{grid-template-columns:repeat(6,1fr);gap:5px}.ckeys button{min-height:42px}.ckeys .eq{grid-column:auto}.ckeys button:nth-child(18){order:18}.ckeys button:nth-child(5){order:7}.ckeys button:nth-child(6){order:8}.ckeys button:nth-child(7){order:9}.ckeys button:nth-child(8){order:5}.ckeys button:nth-child(9){order:13}.ckeys button:nth-child(10){order:14}.ckeys button:nth-child(11){order:15}.ckeys button:nth-child(12){order:10}.ckeys button:nth-child(13){order:16}.ckeys button:nth-child(14){order:17}.ckeys button:nth-child(15){order:12}.ckeys button:nth-child(16){order:11}.ckeys button:nth-child(17){order:6}.chead{margin:0 74px 6px 0}.cout{height:46px;padding:3px 10px;}.cx,.cr{font-size:15px}.cput{position:absolute;top:8px;right:8px;width:auto;margin:0;min-height:42px;padding:4px 10px}.lesson.calcpad{padding-bottom:440px}.lbar{gap:8px}.lbar>.small{display:none}}
+/* tabulka se vzorci */
+.xl{border:2px solid var(--line);border-radius:16px;padding:10px;background:var(--bg)}
+.xbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}.xname{min-width:58px;text-align:center;font:600 14px "JetBrains Mono",monospace;color:var(--mut)}
+.xin{flex:1;min-width:0;min-height:44px;font:600 16px "JetBrains Mono",monospace;border:2px solid var(--line);border-radius:10px;background:var(--code);color:var(--ink);padding:4px 10px}.xin:focus{border-color:light-dark(#1f8f4d,#4fd08a);outline:none}
+.xtools{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}.xtools button{flex:none;min-width:40px;min-height:40px;border:0;border-radius:9px;background:var(--bg2);color:inherit;font:600 14px "JetBrains Mono",monospace;padding:0 10px;touch-action:manipulation}.xtools button:active{filter:brightness(.88)}
+.xs{border-collapse:separate;border-spacing:0;font:500 14px "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+.xs th{background:var(--bg2);color:var(--mut);font-weight:500;font-size:12px;padding:3px 6px;border:solid var(--line);border-width:0 1px 1px 0;min-width:26px;text-align:center}.xs tbody th{position:sticky;left:0;z-index:2}
+.xs td{position:relative;border:solid var(--line);border-width:0 1px 1px 0;height:36px;min-width:58px;max-width:190px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell;touch-action:manipulation}
+.xs td.n{text-align:right}.xs .hd{font-weight:700;font-family:Rubik,sans-serif;font-size:13px}.xs .gv{background:var(--blue2)}.xs .an{background:light-dark(#fff1c2,#654a22)}.xs .sp{color:var(--mut)}.xs .er{color:var(--bad);font-size:12px}
+.xs .rf{box-shadow:inset 0 0 0 2px var(--pink)}.xs .se{background:light-dark(#dff3e6,#1f5136)}.xs .ac{box-shadow:inset 0 0 0 2px light-dark(#1f8f4d,#4fd08a);overflow:visible}.xs .fi{box-shadow:inset 0 0 0 1px light-dark(#1f8f4d,#4fd08a)}.xs .gok{background:var(--good2)}.xs .gbad{background:var(--bad2);box-shadow:inset 0 0 0 2px var(--bad)}
+.xh{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;background:light-dark(#1f8f4d,#4fd08a);border:1px solid var(--bg);cursor:crosshair;touch-action:none;z-index:1}.xh::after{content:"";position:absolute;inset:-9px -4px -4px -9px}
+.xmsg{min-height:1.5em;margin:8px 0}.xl .runrow{gap:6px;flex-wrap:wrap}.xl .runrow .btn{min-height:42px;padding:6px 12px;font-size:14px}.xfoot{margin:10px 0 0}
+@media (min-width:700px){.xtools{flex-wrap:wrap}}
+@media (min-height:560px){.xbar,.xtools{position:sticky;z-index:4;background:var(--bg)}.xbar{top:71px;margin:0;padding:6px 0 8px}.xtools{top:129px;padding-bottom:8px;margin:0}}

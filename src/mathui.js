@@ -1,5 +1,6 @@
 /* Rozhraní úloh z matiky: vykreslení, klikání v tabulce a kontrola odpovědi. Zadání tvoří src/matika.js. */
 import { show, parseNum, sameNum, isZero, jordan, solvedRows, key, vogelState, vogelMoves, vogelDone, penalties, allocate, fillRest, cost } from './math.js';
+import { sheetUi } from './sheetui.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
@@ -19,8 +20,10 @@ export function plain(rows, cls = 'mg', clickable) {
   }).join('') + '</tr>').join('') + '</tbody></table></div>';
 }
 const txt = v => typeof v === 'string' ? esc(v) : show(v);
+// čísla v zadání jako tlačítka, klepnutím se přepíšou do tabulky (q.tap)
+const chips = t => t.split(/(\d+(?:,\d+)?)/).map((x, i) => i % 2 ? '<button class="numb" data-num="' + x + '">' + x + '</button>' : esc(x)).join('');
 function given(q) {
-  return (q.text ? '<p class="story">' + esc(q.text) + '</p>' : '') +
+  return (q.text ? '<p class="story">' + (q.tap ? chips(q.text) : esc(q.text)) + '</p>' : '') +
     (q.eqs ? '<div class="eqs">' + q.eqs.map(e => '<div>' + esc(e) + '</div>').join('') + '</div>' : '') +
     (q.pre ? '<div class="mrow">' + q.pre.map(p => '<figure>' + (p.n ? '<figcaption>' + esc(p.n) + '</figcaption>' : '') + matrix(p.m, p) + '</figure>').join('') + '</div>' : '') +
     (q.tabs || []).map(t => (t.n ? '<p class="mlabel">' + esc(t.n) + '</p>' : '') + plain(t.rows, 'mg st')).join('') + (q.svg || '');
@@ -58,16 +61,19 @@ export function mountMath(q, el, onEdit) {
   if (q.ui === 'self') return selfUi(q, el, top);
   if (q.ui === 'multi') return multi(q, el, top);
   if (q.ui === 'steps') return stepsUi(q, el, top, onEdit);
+  if (q.ui === 'sheet') return sheetUi(q, el, top, onEdit);
   if (q.ui === 'vogel') return vogelUi(q, el, top);
   throw new Error('Neznámý typ úlohy ' + q.ui);
 }
 
+// buňka { mir: n } jen opakuje políčko n (souměrná tabulka), q.from = kolik políček je v tabulkách před touhle
 function gridHTML(q, fill) {
-  let n = 0;
+  let n = q.from || 0; const cells = q.rows.flat().filter(c => 'a' in c);
   const rows = q.rows.map(r => '<tr>' + r.map((c, j) => {
     const bar = q.bar === j ? ' class="bar"' : '';
     if ('h' in c && !('a' in c)) return '<th' + bar + '>' + esc(c.h) + '</th>';
     if ('v' in c) return '<td' + bar + '>' + txt(c.v) + '</td>';
+    if ('mir' in c) return '<td class="mir" data-mir="' + c.mir + '">' + (fill ? show(cells[c.mir].a) : '') + '</td>';
     const i = n++;
     if (fill) return '<td' + bar + '><b>' + (c.s ? esc([].concat(c.a).map(k => c.s[k]).join(' / ')) : show(c.a)) + '</b></td>';
     if (c.s) return '<td' + bar + '><select class="mi" data-mi="' + i + '" aria-label="Vyber"><option value="">?</option>' + c.s.map((s, k) => '<option value="' + k + '">' + esc(s) + '</option>').join('') + '</select></td>';
@@ -86,19 +92,38 @@ function readInputs(el, cells) {
 }
 function mark(r) { r.f.forEach((x, i) => { x.classList.toggle('gok', r.right[i]); x.classList.toggle('gbad', !r.right[i]); x.disabled = true; }); }
 function grid(q, el, top, onEdit) {
-  const cells = q.rows.flat().filter(c => 'a' in c);
-  el.innerHTML = top + (q.tp ? transportTable(q.tp) : '') + '<div class="answer">' + (q.label ? '<p class="mlabel">' + esc(q.label) + ' =</p>' : '') + gridHTML(q) + '</div>' + KEYS;
-  el.oninput = onEdit;
+  const first = q.rows.flat().filter(c => 'a' in c), cells = first.concat((q.rows2 || []).flat().filter(c => 'a' in c));
+  const both = fill => gridHTML(q, fill) + (q.rows2 ? '<p class="mlabel">' + esc(q.label2) + '</p>' + gridHTML({ rows: q.rows2, from: first.length }, fill) : '');
+  el.innerHTML = top + (q.tap ? '<p class="small muted">Klepni na číslo v zadání a skočí do modrého políčka. Nebo ho napiš.</p>' : '') + (q.tp ? transportTable(q.tp) : '') + '<div class="answer">' + (q.label ? '<p class="mlabel">' + esc(q.label) + ' =</p>' : '') + both() + '</div>' + KEYS;
+  const mirror = () => el.querySelectorAll('[data-mir]').forEach(x => { x.textContent = el.querySelector('[data-mi="' + x.dataset.mir + '"]').value; });
+  el.oninput = () => { mirror(); onEdit(); };
+  if (q.tap) tapFill(el);
   return {
     ready: () => readInputs(el, cells).empty ? 'Vyplň všechna políčka.' : '',
     check(skip) {
-      const r = readInputs(el, cells), sol = gridHTML(q, true);
+      const r = readInputs(el, cells), sol = both(true);
       if (!skip && r.bad.length) return { ok: false, sol, retry: [BADNUM] };
       if (!skip) mark(r);
       const wrong = r.right.filter(x => !x).length;
       return { ok: !wrong, score: 1 - wrong / cells.length, sol, note: wrong && !skip && cells.length > 1 ? 'Správně ' + (cells.length - wrong) + ' z ' + cells.length + ' políček. Chybná jsou červeně.' : '' };
     }
   };
+}
+// klepnutí na číslo v zadání ho zapíše do vybraného políčka a posune výběr na další prázdné
+function tapFill(el) {
+  const f = [...el.querySelectorAll('input.mi')], touch = !matchMedia('(pointer:fine)').matches;
+  let now = null;
+  const pick = x => { now = x || null; f.forEach(i => i.classList.toggle('now', i === now)); };
+  pick(f[0]);
+  el.addEventListener('focusin', e => { if (f.includes(e.target)) pick(e.target); });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.numb'); if (!b || !now || now.disabled) return;
+    now.value = b.dataset.num; b.classList.add('used');
+    now.dispatchEvent(new Event('input', { bubbles: true }));
+    const i = f.indexOf(now); pick(f.slice(i + 1).concat(f.slice(0, i)).find(x => !x.value.trim()));
+    // na dotyku by se jinak vysunula klávesnice
+    if (touch) { if (f.includes(document.activeElement)) document.activeElement.blur(); } else if (now) now.focus();
+  });
 }
 function choice(q, el, top) {
   let sel = null;

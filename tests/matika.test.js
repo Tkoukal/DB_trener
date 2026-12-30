@@ -3,6 +3,9 @@ import { SECTIONS } from '../src/content.js';
 import { MATH_SECTIONS } from '../src/matika.js';
 import { SECTIONS as OLD_TESTS } from '../src/stare-testy.js';
 import { corners, lpGen, rangeB } from '../src/matika2.js';
+import { evaluate, format, press } from '../src/calc.js';
+import { calc, shift as pull, lock, read, same, text, Err } from '../src/sheet.js';
+import { wanted } from '../src/sheetui.js';
 import { mixed } from '../src/matika3.js';
 import { simplex, values, objective, zc, fr, show, parseNum, sameNum, eq, jordan, reduce, rank, matMul, solvedRows, vogel, vogelState, penalties, vogelMoves, northWest, cost, tests, potentials, loop, shift, theta, regular } from '../src/math.js';
 
@@ -22,6 +25,52 @@ describe('čísla', () => {
     expect(sameNum('0,33', fr(1, 3))).toBe(true);
     expect(sameNum('0,3', fr(1, 3))).toBe(false);
     expect(sameNum('2,01', 2)).toBe(false);
+  });
+});
+describe('kalkulačka', () => {
+  const type = (...k) => k.reduce(press, { e: '', done: false });
+  it('počítá i s předností krát před plus', () => {
+    expect(evaluate('12+7×3')).toBe(33); expect(evaluate('10−4−3')).toBe(3); expect(evaluate('5×−2')).toBe(-10);
+    expect(format(evaluate('0,1+0,2'))).toBe('0,3'); expect(evaluate('12+')).toBe(12); expect(evaluate('5÷0')).toBe(null); expect(evaluate('')).toBe(null);
+  });
+  it('klepnutá čísla se sama sčítají', () => {
+    expect(evaluate(type({ n: '12' }, { n: '7' }, { n: '30' }).e)).toBe(49);
+    expect(evaluate(type({ n: '4' }, { n: '−9' }).e)).toBe(-5); expect(evaluate(type({ n: '4' }, '×', { n: '−9' }).e)).toBe(-36); expect(evaluate(type({ n: '1/2' }, { n: '1/4' }).e)).toBe(0.75);
+  });
+  it('mazání, čárka a pokračování po rovná se', () => {
+    expect(type('5', '+', '−', '3').e).toBe('5−3'); expect(type('1', ',', ',', '5').e).toBe('1,5'); expect(type(',', '5').e).toBe('0,5');
+    expect(type('8', '+', '2', '=', '×', '3', '=').e).toBe('30'); expect(type('8', '+', '2', '=', '4').e).toBe('4'); expect(type('8', '9', '⌫').e).toBe('8');
+  });
+});
+describe('tabulka se vzorci', () => {
+  const val = (c, a) => text(calc(c).v[a]);
+  it('počítá česky i anglicky a drží pořadí operací', () => {
+    const c = { A1: 2, B1: 3, C1: '=A1+B1*2^2', D1: '=SUMA(A1:B1)', E1: '=sum(A1;B1)', F1: '=KDYŽ(A1>B1;"ano";"ne")', G1: '=-A1^2', H1: '=MAX(0,5;A1:B1)', I1: '=50%*A1' };
+    expect(['C1', 'D1', 'E1', 'F1', 'G1', 'H1', 'I1'].map(a => val(c, a))).toEqual(['14', '5', '5', 'ne', '4', '3', '1']);
+  });
+  it('vrací i buňky, na které žádný vzorec neukazuje', () => expect(calc({ A1: 'kurz', B1: 24.5, C1: '1,5' }).v).toEqual({ A1: 'kurz', B1: 24.5, C1: 1.5 }));
+  it('hlásí chyby místo nesmyslu', () => {
+    const c = { A1: 1, B1: '=A1/Z9', C1: '=C1', D1: '=ABC(1)', E1: '=(1+', F1: 'text', G1: '=F1*2', H1: '=B1+1' };
+    expect(['B1', 'C1', 'D1', 'E1', 'G1', 'H1'].map(a => val(c, a))).toEqual(['#DĚLENÍ_NULOU!', '#DOKOLA!', '#NÁZEV?', '#ZÁPIS!', '#HODNOTA!', '#DĚLENÍ_NULOU!']);
+  });
+  it('celý řádek jedním vzorcem přeteče doprava', () => {
+    const c = { A1: 2, B1: 4, C1: 6, A2: 1, B2: 5, C2: 9, A4: '=A1:C1/A1', A5: '=A2:C2-A2*A4:C4' };
+    expect(['A4', 'B4', 'C4', 'A5', 'B5', 'C5'].map(a => val(c, a))).toEqual(['1', '2', '3', '0', '3', '6']);
+    expect(val({ ...c, B4: 7 }, 'A4')).toBe('#PŘESAH!');
+  });
+  it('roztahování a dolary', () => {
+    expect(pull('=C3-$C3*C$6', 1, 2)).toBe('=E4-$C4*E$6'); expect(pull('="A1"&A1', 1, 0)).toBe('="A1"&A2'); expect(pull('=A1', -1, 0)).toBe('=#ODKAZ!');
+    expect(['B1', '$B$1', 'B$1', '$B1'].map(lock)).toEqual(['$B$1', 'B$1', '$B1', 'B1']); expect([read('1/4'), read('30 %'.replace(' ', '')), read('−2,5'), read('ahoj')]).toEqual([.25, .3, -2.5, 'ahoj']);
+  });
+  it('Jordan, simplex a MODI v tabulce sedí s výpočtem aplikace', () => {
+    const find = n => items.find(i => i.q === n);
+    for (let k = 0; k < 25; k++) {
+      const q = find('Celá soustava 3 × 3').gen(), v = calc({ ...q.cells, ...q.sol }).v, S = [2, 3, 4].map(r => ['C', 'D', 'E', 'F'].map(c => q.cells[c + r]));
+      const x = [14, 15, 16].map(r => v['F' + r]); S.forEach(r => expect(r[0] * x[0] + r[1] * x[1] + r[2] * x[2]).toBeCloseTo(r[3], 6)); [14, 15, 16].forEach((r, i) => ['C', 'D', 'E'].forEach((c, j) => expect(v[c + r]).toBeCloseTo(+(i === j), 6)));
+      const s = find('Celý simplex v tabulce').gen(), w = calc({ ...s.cells, ...s.sol }).v, z = Object.keys(s.cells).filter(a => s.cells[a] === 'z − c').map(a => +a.slice(1)).at(-1);
+      for (const c of 'CDEF') expect(w[c + z]).toBeGreaterThan(-1e-9);
+      const lp = { max: true, c: [s.cells.C1, s.cells.D1], rows: [3, 4].map(r => ({ a: [s.cells['C' + r], s.cells['D' + r]], rel: 0, b: s.cells['G' + r] })) }, f = objective(simplex(lp).at(-1)); expect(w['G' + z]).toBeCloseTo(f.n / f.d, 6);
+    }
   });
 });
 describe('výpočty', () => {
@@ -95,9 +144,14 @@ describe('obsah matiky', () => {
       expect(txt).not.toMatch(/undefined|NaN|null|Infinity/);
       expect(q.q && q.kind && q.hint && q.ex).toBeTruthy();
       if (q.ui === 'grid') {
-        const cells = q.rows.flat().filter(c => 'a' in c);
+        const cells = q.rows.concat(q.rows2 || []).flat().filter(c => 'a' in c);
         expect(cells.length).toBeGreaterThan(0);
         for (const c of cells) if (c.s) expect([].concat(c.a).every(k => c.s[k])).toBe(true); else expect(sameNum(show(c.a), c.a)).toBe(true);
+      } else if (q.ui === 'sheet') {
+        const { v } = calc({ ...q.cells, ...q.sol }), w = wanted(q);
+        for (const k in q.sol) expect(k in q.cells).toBe(false);
+        for (const k in w) { expect(v[k] instanceof Err, k + ' ' + v[k]).toBe(false); expect(same(v[k], w[k])).toBe(true); }
+        for (const [k] of q.show) expect(q.sol[k]).toBeTruthy();
       } else if (q.ui === 'multi') {
         expect(new Set(q.o).size).toBe(q.o.length); expect(q.a.length).toBeGreaterThan(0); expect(q.a.length).toBeLessThan(q.o.length);
       } else if (q.ui === 'steps') {

@@ -1,9 +1,11 @@
 # Zkouškovník
 
-Trenažér ve stylu Duolinga na **databáze**, **matiku**, **ekonomii** a **němčinu**. Databázová část připravuje na písemku: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**. Název aplikace je na jednom místě v `src/name.js`.
+Trenažér ve stylu Duolinga na **databáze**, **matiku**, **ekonomii**, **němčinu** a **interakci člověka s počítačem**. Databázová část připravuje na písemku: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**. Název aplikace je na jednom místě v `src/name.js`.
 
-- úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie; 47 lekcí, zkouška nanečisto na čas a pět starých testů, čísla se generují pokaždé nová)
+- úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie, matika v Excelu; 55 lekcí, zkouška nanečisto na čas a pět starých testů, čísla se generují pokaždé nová)
 - **Ekonomie**: 15 lekcí mikro i makro (výklad, příklady s novými čísly, posouvání křivek a klikání v grafech), test nanečisto z 20 úloh a 63 otázek k ústní z mikra i makra s losováním
+- **Komponentová tvorba SW** (C#): 167 pojmů jako kartičky a kvízy ve 14 lekcích, ukázky kódu a 37 základních otázek se stručnou odpovědí
+- **Interakce člověk–počítač**: přes 150 pojmů jako slovíčka (kartičky, výběr významu, přiřazování) a 30 základních otázek ke zkoušce
 - **Němčina A1**: 26 lekcí ke čtyřem lekcím zimního semestru (slovíčka s výslovností, lehká gramatika, rozhovory), k tomu 3 lekce mluvení, 3 sranda kvízy a zápočet nanečisto (30 otázek, projde se od 20 správných)
 - databáze: 30 lekcí, přes 400 úloh od úplných základů po expertní dotazy
 - sekce **Zkouška 2026**: popis zkoušky od spolužáků, cvičný test jako na zkoušce (9 úloh, 90 minut, 30 bodů: 5× SQL nad e-shopem, 2× RA, 10 příkazů mimo SELECT, konceptuální schéma) a stránka **Teorie k ústní** (databáze, záznam, klíče, vztahy, transakce, ACID…)
@@ -51,7 +53,9 @@ npm run build    # produkční build do dist/
 | `src/grade.js` | vyhodnocování odpovědí (porovnání výsledků, převod Oracle a PostgreSQL zápisu) |
 | `src/content.js` | výklad před lekcemi, lekce od nuly, snadné úlohy a SQL ↔ RA dvojice |
 | `src/coach.js` | nápovědy, vysvětlení chyb, doplňovačky |
-| `src/matika.js`, `src/matika2.js`, `src/matika3.js` | kurz matiky: výklad, generátory úloh, zkouška nanečisto a tahák |
+| `src/matika.js`, `src/matika2.js`, `src/matika3.js`, `src/matika4.js`, `src/matika5.js` | kurz matiky: výklad, generátory úloh, zkouška nanečisto a tahák |
+| `src/sheet.js`, `src/sheetui.js`, `src/xlsx.js` | tabulka se vzorci jako v Excelu: výpočet, ovládání a stažení úlohy do .xlsx |
+| `src/calc.js` | kalkulačka k úlohám s čísly |
 | `src/mathgen.js` | pomůcky pro generátory úloh |
 | `src/mathsteps.js` | metody po krocích (simplex, MODI, okruhy) |
 | `src/stare-testy.js` | staré testy z matiky s původním zadáním a dopočítaným řešením |
@@ -59,7 +63,10 @@ npm run build    # produkční build do dist/
 | `src/math.js` | výpočty pro matiku (zlomky, matice, simplex, doprava, okruhy, hry, kritéria) |
 | `src/mathui.js` | klikací tabulky a kontrola odpovědí v matice |
 | `src/ekonomie.js`, `src/ekonomie-ustni.js` | kurz ekonomie: výklad, úlohy, tahák a otázky k ústní |
+| `src/komponenty.js` | kurz komponentové tvorby SW: pojmy, otázky s kódem a základní otázky (lekce skládá `src/drill.js`) |
 | `src/econui.js`, `src/ekonomie.css` | grafy, posun křivky, klikání v grafu a přiřazování |
+| `src/drill.js`, `src/drill.css` | drilování pojmů: z dvojic pojem–význam udělá lekce a kartičky |
+| `src/hci.js` | kurz interakce člověka s počítačem: pojmy a otázky ke zkoušce |
 | `src/nemcina.js`, `src/nemcina-slovicka.js` | kurz němčiny: výklad, úlohy, rozhovory, zápočet, tahák a slovní zásoba |
 | `src/deui.js`, `src/nemcina.css` | výslovnost, párování, der/die/das, skládání vět, rozhovory a psaní s přehláskami |
 | `src/app.js` | rozhraní aplikace; předměty v úvodním menu jsou v `COURSES` |
