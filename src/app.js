@@ -27,6 +27,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import './style.css';
 import './ekonomie.css';
+import './drill.css';
 
 // popisky buněk pro úzké tabulky (.stack)
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
@@ -62,6 +63,7 @@ function addXp(n) {
 const level = xp => { let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++; return { i, name: LEVELS[i][1], from: LEVELS[i][0], to: LEVELS[i + 1] ? LEVELS[i + 1][0] : null }; };
 
 // ---------- kurzy ----------
+// nepovinné: cards = kartičky z drill.js, oral = { key, groups, desc, note } otázky k ústní, foot = text v patičce
 // další předmět = další položka; id lekcí musí být jedinečná napříč kurzy, postup je společný
 // src/local/ není v repu: soukromé kapitoly, které se přidají jen do místního sestavení
 // (export SECTIONS = matika, export ECON = ekonomie)
@@ -72,7 +74,8 @@ const ECO_EXAM = local('ECON_EXAM')[0];
 const COURSES = [
   { id: 'db', name: 'Databáze', sections: DB_SECTIONS, desc: 'SQL, relační algebra, normalizace a teorie. Od prvního SELECTu po cvičný test jako na zkoušce.' },
   { id: 'mat', name: 'Matika', sections: MATH_SECTIONS.concat(OLD_TESTS, local('SECTIONS')), desc: 'Celý semestr od matic přes simplex, dopravu a hry po AHP. Klikáš přímo v tabulce a čísla jsou pokaždé jiná.' },
-  { id: 'eko', name: 'Ekonomie', sections: local('ECON').concat(ECON_SECTIONS), desc: 'Mikro i makro: výklad, příklady s novými čísly a grafy, ve kterých sám posouváš křivky. K tomu otázky k ústní.' }
+  { id: 'eko', name: 'Ekonomie', sections: local('ECON').concat(ECON_SECTIONS), desc: 'Mikro i makro: výklad, příklady s novými čísly a grafy, ve kterých sám posouváš křivky. K tomu otázky k ústní.',
+    oral: { key: 'ust', groups: ORAL, desc: 'Všech 45 otázek z makra se stručnou odpovědí.', note: 'Čísla pro ČR jsou z prosince 2026, před zkouškou si je ověř na webu ČSÚ a ČNB.' } }
 ];
 const SECTIONS = COURSES.flatMap(c => c.sections);
 let course = null; // otevřený kurz, null = úvodní menu
@@ -193,18 +196,19 @@ function renderCourse() {
   const pct = lv.to ? Math.round((S.xp - lv.from) / (lv.to - lv.from) * 100) : 100;
   let h = '<section class="hero band"><div class="hero-l"><button class="linkbtn back" data-menu>← Všechny předměty</button><h1>' + esc(T.h) + '</h1><p class="lead">' + esc(T.p) + '</p>' +
     '<div class="lvbar"><div><b>' + esc(lv.name) + '</b><span>' + (lv.to ? S.xp + ' / ' + lv.to + ' XP do další úrovně' : 'Nejvyšší úroveň') + '</span></div><i style="width:' + pct + '%"></i></div>' +
-    '<div class="actions">' + (nl ? '<button class="btn primary big" data-go="' + nl.id + '">' + (finished ? 'Pokračovat' : 'Začít') + ': ' + esc(nl.name) + '</button>' : isDb ? '<button class="btn primary big" data-exam>Zkouškový simulátor</button>' : '<p>Všechny lekce máš hotové. Pusť si kteroukoli znovu, čísla budou jiná.</p>') + '</div>' +
+    '<div class="actions">' + (nl ? '<button class="btn primary big" data-go="' + nl.id + '">' + (finished ? 'Pokračovat' : 'Začít') + ': ' + esc(nl.name) + '</button>' : isDb ? '<button class="btn primary big" data-exam>Zkouškový simulátor</button>' : '<p>Všechny lekce máš hotové. Pusť si kteroukoli znovu, ' + (course.cards ? 'možnosti' : 'čísla') + ' budou ' + (course.cards ? 'jiné' : 'jiná') + '.</p>') + '</div>' +
     '<p class="muted small">Hotovo ' + finished + ' z ' + total + ' lekcí. <span id="syncline">' + esc(syncText()) + '</span></p><p class="small backupline"><button class="linkbtn" data-backup>Záloha pokroku (kód)</button> · <button class="linkbtn" data-jump>Přeskočit na lekci</button></p></div>' +
     '<div class="cards">' + (isDb ?
     '<button class="card c-exam" data-examinfo><b>Zkouška 2026</b><span>Jak zkouška vypadá, oficiální pravidla z Moodle, tipy od spolužáků a cvičný test: 9 úloh, 90 minut, 30 bodů.</span></button>' +
     '<button class="card c-teo" data-theory><b>Teorie k ústní</b><span>Databáze, klíče, vztahy, transakce, ACID: definice, jak je rozvést a doplňující otázky.</span></button>' +
     '<button class="card c-old" data-exam><b>Starší simulátor</b><span>8 otázek ze starších písemek (nemocnice), se známkou na konci.</span></button>' : '') +
-    (course.id === 'eko' ? '<button class="card c-exam" data-ecoexam><b>Test nanečisto</b><span>' + (ECO_EXAM ? '13 otázek po 4 tvrzeních ANO/NE za 40 minut, stejně jako u zkoušky. Projdeš od 40 bodů z 52.' : '20 otázek a příkladů ze všech témat, vyhodnocení až na konci.') + '</span></button>' +
-    '<button class="card c-teo" data-oral><b>Otázky k ústní</b><span>Všech 45 otázek z makra se stručnou odpovědí. Umíš jich ' + oralKnown() + '.</span></button>' : '') +
+    (course.id === 'eko' ? '<button class="card c-exam" data-ecoexam><b>Test nanečisto</b><span>' + (ECO_EXAM ? '13 otázek po 4 tvrzeních ANO/NE za 40 minut, stejně jako u zkoušky. Projdeš od 40 bodů z 52.' : '20 otázek a příkladů ze všech témat, vyhodnocení až na konci.') + '</span></button>' : '') +
+    (course.cards ? '<button class="card c-exam" data-cards><b>Kartičky</b><span>Pojem, otočit, význam. Rychlé opakování jako slovíčka. Umíš ' + cardsKnown() + ' z ' + allCards().length + '.</span></button>' : '') +
+    (course.oral ? '<button class="card c-teo" data-oral><b>Otázky k ústní</b><span>' + esc(course.oral.desc) + ' Umíš jich ' + oralKnown() + '.</span></button>' : '') +
     '<button class="card c-wrong" data-wrong ' + (wrongN ? '' : 'disabled') + '><b>Opakovat chyby' + (wrongN ? ' (' + wrongN + ')' : '') + '</b><span>' + (wrongN ? 'Úlohy, ve kterých ses spletl.' : 'Zatím žádné chyby k opakování.') + '</span></button>' +
     (isDb ? '<button class="card c-sand" data-sand><b>Pískoviště</b><span>Volné psaní SQL a relační algebry nad všemi tabulkami.</span></button>' +
     '<button class="card c-cheat" data-cheat><b>Tahák</b><span>Notace RA, pořadí klauzulí SQL a fakta, která padají na zkoušce.</span></button>' +
-    '<a class="card c-how" href="./jak-funguje.html"><b>Jak to funguje</b><span>Obrázek, jak je aplikace postavená, cvičné databáze s vazbami a co umí a neumí.</span></a>' : '<button class="card c-cheat" data-cheat><b>Tahák</b><span>Postupy a vzorečky ze všech lekcí na jedné stránce.</span></button>') +
+    '<a class="card c-how" href="./jak-funguje.html"><b>Jak to funguje</b><span>Obrázek, jak je aplikace postavená, cvičné databáze s vazbami a co umí a neumí.</span></a>' : '<button class="card c-cheat" data-cheat><b>Tahák</b><span>' + (course.cards ? 'Všechny pojmy a významy na jedné stránce.' : 'Postupy a vzorečky ze všech lekcí na jedné stránce.') + '</span></button>') +
     '</div></section>';
   for (const s of course.sections) {
     h += '<section class="band sec sec-' + s.id + '"><div class="sec-h"><h2>' + esc(s.name) + '</h2><p>' + esc(s.desc) + '</p></div><ol class="path">';
@@ -216,7 +220,7 @@ function renderCourse() {
     });
     h += '</ol></section>';
   }
-  h += '<footer class="band foot"><p>' + (isDb ? 'Data v tabulkách jsou ukázková. SQL běží přímo v prohlížeči (SQLite); Oracle zápis jako MINUS nebo „SQL&gt; 2 …“ se převede automaticky.' : 'Zadání příkladů jsou vymyšlená' + (course.id === 'mat' || local('ECON').length ? ', jen testy ze školy jsou skutečné.' : '.')) + '</p><button class="btn ghost" data-reset>Smazat postup</button></footer>';
+  h += '<footer class="band foot"><p>' + (isDb ? 'Data v tabulkách jsou ukázková. SQL běží přímo v prohlížeči (SQLite); Oracle zápis jako MINUS nebo „SQL&gt; 2 …“ se převede automaticky.' : course.foot ? esc(course.foot) : 'Zadání příkladů jsou vymyšlená' + (course.id === 'mat' || local('ECON').length ? ', jen testy ze školy jsou skutečné.' : '.')) + '</p><button class="btn ghost" data-reset>Smazat postup</button></footer>';
   $('#main').innerHTML = h;
   window.scrollTo(0, 0);
 }
@@ -227,11 +231,12 @@ function pick(lesson) {
   if (lesson.test) return lesson.items.slice();
   const items = lesson.items.slice();
   const fresh = shuffle(items.filter(it => !S.ok[it.key])), seen = shuffle(items.filter(it => S.ok[it.key]));
-  const chosen = fresh.concat(seen).slice(0, Math.min(PER_LESSON, items.length));
+  const chosen = fresh.concat(seen).slice(0, Math.min(lesson.n || PER_LESSON, items.length));
   const tier = it => ({ mc: 0, fill: 0, gap: 1, m: 1, build: 2 }[it.t] ?? 3);
   return chosen.sort((a, b) => tier(a) - tier(b) || lesson.items.indexOf(a) - lesson.items.indexOf(b));
 }
 const findLesson = id => SECTIONS.flatMap(s => s.lessons).find(l => l.id === id);
+const wordTable = ws => '<table class="ref words"><tbody>' + ws.map(w => '<tr><td><b>' + esc(w[0]) + '</b></td><td>' + esc(w[1]) + (w[2] ? '<small>' + esc(w[2]) + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>';
 function introCards(lesson) {
   return (lesson.intro || []).map((c, i) => {
     let h = '<article class="icard"><h3>' + esc(c.h) + '</h3><p>' + md(c.p, esc) + '</p>';
@@ -239,6 +244,7 @@ function introCards(lesson) {
     if (c.graph) h += chart(c.graph);
     if (c.tb) h += schemaBox(c.tb, c.tb.length <= 2);
     if (c.code) h += '<pre>' + esc(c.code) + '</pre>';
+    if (c.words) h += wordTable(c.words);
     if (c.sql || c.ra) {
       h += '<div class="pair' + (c.sql && c.ra ? '' : ' one') + '">' + (c.sql ? '<div><span class="lang sqlc">SQL</span><pre>' + esc(c.sql) + '</pre></div>' : '') + (c.ra ? '<div><span class="lang rac">Relační algebra</span><pre>' + esc(c.ra) + '</pre></div>' : '') + '</div>';
       h += '<div class="ires" data-card="' + i + '"></div>';
@@ -550,7 +556,7 @@ function finishExam() {
   L = null;
 }
 
-// ---------- ekonomie: test nanečisto a ústní ----------
+// ---------- ekonomie: test nanečisto; otázky k ústní pro každý kurz, který je má ----------
 function startEcoExam() {
   if (ECO_EXAM) return startMathExam(ECO_EXAM);
   const ls = ECON_SECTIONS.flatMap(s => s.lessons), one = ls.map(l => shuffle(l.items)[0]);
@@ -559,36 +565,71 @@ function startEcoExam() {
   L = { title: 'Test nanečisto', queue: shuffle(one.concat(calc.slice(0, 5))), idx: 0, firstWrong: new Set(), done: 0, start: Date.now(), exam: true, eco: true, answers: [] };
   L.total = L.queue.length; view = 'lesson'; renderItem();
 }
-// co uživatel u ústní umí, je v S.ok pod klíčem ust:číslo otázky
-const ORALS = ORAL.flatMap(g => g.items.map(x => ({ ...x, g: g.name })));
-function oralKnown() { return ORALS.filter(x => S.ok['ust:' + x.n]).length; }
+// co uživatel u ústní umí, je v S.ok pod klíčem course.oral.key:číslo otázky
+const orals = () => course.oral.groups.flatMap(g => g.items.map(x => ({ ...x, g: g.name })));
+const oralKey = n => course.oral.key + ':' + n;
+function oralKnown() { return orals().filter(x => S.ok[oralKey(x.n)]).length; }
 const oralAnswer = x => '<ul>' + x.a.map(a => '<li>' + md(a, esc) + '</li>').join('') + '</ul>' + (x.graph ? chart(x.graph) : '');
 function renderOral() {
   view = 'oral'; renderTop();
   $('#main').innerHTML = '<section class="band cheat oral"><div class="lbar"><button class="iconbtn" data-home aria-label="Zpět">' + ICON.x + '</button><h1>Otázky k ústní</h1></div>' +
     '<p class="lead">Vylosuj si otázku, odpověz nahlas a teprve potom ukaž odpověď. Losují se hlavně ty, které ještě neumíš.</p>' +
     '<div id="draw" class="draw">' + drawIdle() + '</div>' +
-    '<p class="muted small">Umíš ' + oralKnown() + ' z ' + ORALS.length + '. Čísla pro ČR jsou z prosince 2026, před zkouškou si je ověř na webu ČSÚ a ČNB.</p>' +
-    '<nav class="toc">' + ORAL.map((g, i) => '<a href="#or' + i + '">' + esc(g.name) + '</a>').join('') + '</nav>' +
-    ORAL.map((g, i) => '<h2 class="th" id="or' + i + '">' + esc(g.name) + '</h2>' + g.items.map(x => '<details class="qa"><summary><span class="no">' + x.n + '</span><span>' + esc(x.q) + '</span>' + (S.ok['ust:' + x.n] ? '<span class="know">umím</span>' : '') + '</summary>' + oralAnswer(x) + '</details>').join('')).join('') + '</section>';
+    '<p class="muted small">Umíš ' + oralKnown() + ' z ' + orals().length + '. ' + esc(course.oral.note || '') + '</p>' +
+    '<nav class="toc">' + course.oral.groups.map((g, i) => '<a href="#or' + i + '">' + esc(g.name) + '</a>').join('') + '</nav>' +
+    course.oral.groups.map((g, i) => '<h2 class="th" id="or' + i + '">' + esc(g.name) + '</h2>' + g.items.map(x => '<details class="qa"><summary><span class="no">' + x.n + '</span><span>' + esc(x.q) + '</span>' + (S.ok[oralKey(x.n)] ? '<span class="know">umím</span>' : '') + '</summary>' + oralAnswer(x) + '</details>').join('')).join('') + '</section>';
   window.scrollTo(0, 0);
 }
 const drawIdle = () => '<button class="btn primary big" data-odraw>Vylosovat otázku</button>';
 let oralNow = 0;
 function drawOral() {
-  const left = ORALS.filter(x => !S.ok['ust:' + x.n]), pool = (left.length ? left : ORALS).filter((x, i, a) => a.length < 2 || x.n !== oralNow);
+  const left = orals().filter(x => !S.ok[oralKey(x.n)]), pool = (left.length ? left : orals()).filter((x, i, a) => a.length < 2 || x.n !== oralNow);
   const x = shuffle(pool)[0]; oralNow = x.n;
   $('#draw').innerHTML = '<p class="kind">' + esc(x.g) + ' · otázka ' + x.n + '</p><h2 class="q">' + esc(x.q) + '</h2><div class="actions"><button class="btn primary" data-oshow>Ukázat odpověď</button><button class="btn ghost" data-odraw>Jinou otázku</button></div>';
 }
 function showOral() {
-  const x = ORALS.find(o => o.n === oralNow);
+  const x = orals().find(o => o.n === oralNow);
   $('#draw').innerHTML = '<p class="kind">' + esc(x.g) + ' · otázka ' + x.n + '</p><h2 class="q">' + esc(x.q) + '</h2>' + oralAnswer(x) + '<div class="actions"><button class="btn ok" data-oknow="1">Umím</button><button class="btn ghost" data-oknow="0">Ještě neumím</button></div>';
 }
 function markOral(yes) {
-  const k = 'ust:' + oralNow;
+  const k = oralKey(oralNow);
   if (yes) { if (!S.ok[k]) { S.ok[k] = 1; addXp(2); } } else delete S.ok[k];
   save(); renderOral(); drawOral();
 }
+
+// ---------- kartičky s pojmy ----------
+// naučená kartička je v S.ok pod klíčem k-<id lekce>:<pořadí pojmu>
+const allCards = () => course.cards.flatMap(d => d.words.map((w, i) => ({ w, k: 'k-' + d.id + ':' + i, d })));
+function cardsKnown() { return allCards().filter(c => S.ok[c.k]).length; }
+let K = null; // { topic id lekce nebo '', rev význam → pojem, q fronta, open, all opakuju i naučené }
+function startCards(topic = '', rev = false) {
+  const pool = allCards().filter(c => !topic || c.d.id === topic), left = pool.filter(c => !S.ok[c.k]);
+  K = { topic, rev, q: shuffle(left.length ? left : pool), open: false, all: !left.length };
+  renderCards(); window.scrollTo(0, 0);
+}
+function renderCards() {
+  view = 'cards'; renderTop();
+  const pool = allCards().filter(c => !K.topic || c.d.id === K.topic), known = pool.filter(c => S.ok[c.k]).length, c = K.q[0];
+  const side = c && (K.rev ? [c.w[1], c.w[0]] : [c.w[0], c.w[1]]);
+  $('#main').innerHTML = '<section class="lesson cards-v"><div class="lbar"><button class="iconbtn" data-home aria-label="Zpět">' + ICON.x + '</button><div class="pbar"><i style="width:' + (known / pool.length * 100) + '%"></i></div><span class="muted small">Umíš ' + known + ' z ' + pool.length + '</span></div>' +
+    '<div class="ktools"><select id="ktopic" class="mi wide" aria-label="Téma"><option value="">Všechna témata</option>' + course.cards.map(d => '<option value="' + d.id + '"' + (d.id === K.topic ? ' selected' : '') + '>' + esc(d.name) + '</option>').join('') + '</select>' +
+    '<button class="btn ghost" data-krev>' + (K.rev ? 'Význam → pojem' : 'Pojem → význam') + '</button></div>' +
+    (c ? '<button class="kcard' + (K.open ? ' open' : '') + '" data-kflip aria-live="polite"><small>' + esc(c.d.name) + '</small><span class="' + (K.rev ? 'kmean' : 'kterm') + '">' + esc(side[0]) + '</span>' +
+      (K.open ? '<span class="kback ' + (K.rev ? 'kterm' : 'kmean') + '">' + esc(side[1]) + '</span>' + (c.w[2] ? '<em>' + esc(c.w[2]) + '</em>' : '') : '<i>Klepni a otoč</i>') + '</button>' +
+      '<div class="actions kact">' + (K.open ? '<button class="btn no" data-kknow="0">Ještě ne</button><button class="btn ok" data-kknow="1" id="kgo">Umím</button>' : '<button class="btn primary big" data-kflip id="kgo">Otočit</button>') + '</div>' +
+      '<p class="muted small keys">Mezerník otočí, šipka vpravo = umím, vlevo = ještě ne.</p>'
+      : '<div class="kdone"><h2>' + (K.topic ? 'Tohle téma máš hotové' : 'Umíš všechny pojmy') + '</h2><div class="actions center"><button class="btn primary big" data-kagain>Projít znovu</button><button class="btn ghost big" data-home>Zpět na kurz</button></div></div>') + '</section>';
+  const g = $('#kgo'); if (g) g.focus({ preventScroll: true });
+}
+function flipCard() { if (K.q.length) { K.open = !K.open; renderCards(); } }
+function gradeCard(yes) {
+  if (!K.open || !K.q.length) return;
+  const c = K.q.shift(); K.open = false;
+  if (yes) { if (!S.ok[c.k]) { S.ok[c.k] = 1; addXp(1); } }
+  else { delete S.ok[c.k]; K.q.splice(Math.min(3, K.q.length), 0, c); } // vrátí se za chvilku
+  save(); renderCards();
+}
+document.addEventListener('change', e => { if (e.target.id === 'ktopic') startCards(e.target.value, K.rev); });
 
 // ---------- zkouška 2026: 9 úloh, 90 minut, 30 bodů ----------
 const EXAM_MIN = 90, EXAM_PASS = 10;
@@ -743,7 +784,7 @@ function sandRun() {
 // ---------- tahák ----------
 function renderCheat() {
   view = 'cheat'; renderTop();
-  const sheet = course && { mat: ['Tahák z matiky', MATH_CHEAT], eko: ['Tahák z ekonomie', ECON_CHEAT] }[course.id];
+  const sheet = course && course.cards ? ['Tahák: všechny pojmy', course.cards.map(d => [d.name, d.words])] : course && { mat: ['Tahák z matiky', MATH_CHEAT], eko: ['Tahák z ekonomie', ECON_CHEAT] }[course.id];
   if (sheet) {
     $('#main').innerHTML = '<section class="band cheat"><div class="lbar"><button class="iconbtn" data-home aria-label="Zpět">' + ICON.x + '</button><h1>' + sheet[0] + '</h1></div>' +
       sheet[1].map(([n, rows]) => '<h2>' + esc(n) + '</h2><table class="ref"><tbody>' + rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td><b>' + esc(r[1]) + '</b></td></tr>').join('') + '</tbody></table>').join('') + '</section>';
@@ -814,6 +855,11 @@ document.addEventListener('click', e => {
   else if (d.exam26 !== undefined) startExam26();
   else if (d.ecoexam !== undefined) startEcoExam();
   else if (d.oral !== undefined) renderOral();
+  else if (d.cards !== undefined) startCards();
+  else if (d.kflip !== undefined) flipCard();
+  else if (d.kknow) gradeCard(d.kknow === '1');
+  else if (d.krev !== undefined) startCards(K.topic, !K.rev);
+  else if (d.kagain !== undefined) startCards(K.topic, K.rev);
   else if (d.odraw !== undefined) drawOral();
   else if (d.oshow !== undefined) showOral();
   else if (d.oknow) markOral(d.oknow === '1');
@@ -994,6 +1040,12 @@ window.addEventListener('online', () => { syncNow(); });
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').hidden = true; });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#modal').hidden) { $('#modal').hidden = true; return; }
+  if (view === 'cards' && $('#modal').hidden && !e.target.matches('select')) {
+    if (e.key === ' ') { e.preventDefault(); if (!e.repeat) flipCard(); }
+    else if (e.key === 'ArrowRight') gradeCard(true);
+    else if (e.key === 'ArrowLeft') gradeCard(false);
+    return;
+  }
   if (view !== 'lesson' || !cur) { if (view === 'sand' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sandRun(); } return; }
   if (e.key === 'Enter' && cur.state === 'answer' && e.target.matches('#math input')) {
     // Enter skočí na další prázdné políčko, na konci zkontroluje
