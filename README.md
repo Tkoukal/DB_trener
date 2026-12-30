@@ -1,4 +1,4 @@
-# ČZU Learning
+# Zkouškovník
 
 Trenažér ve stylu Duolinga na **databáze**, **matiku** a **ekonomii**. Databázová část připravuje na písemku: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**. Název aplikace je na jednom místě v `src/name.js`.
 
