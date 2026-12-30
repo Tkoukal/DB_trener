@@ -3,6 +3,7 @@ import { SECTIONS } from '../src/content.js';
 import { MATH_SECTIONS } from '../src/matika.js';
 import { ECON_SECTIONS } from '../src/ekonomie.js';
 import { ORAL } from '../src/ekonomie-ustni.js';
+import { ORAL_MICRO } from '../src/ekonomie-ustni-mikro.js';
 import { chart, cross, shifted, MODELS } from '../src/econui.js';
 import { fr, show, sameNum } from '../src/math.js';
 
@@ -21,7 +22,7 @@ describe('grafy', () => {
     expect(shifted('adh', 'AD', 1).dir).toEqual([1, 0]);
   });
   it('žádný graf nemá neplatné souřadnice', () => {
-    const gs = lessons.flatMap(l => l.intro.map(c => c.graph)).concat(ORAL.flatMap(g => g.items.map(x => x.graph))).filter(Boolean);
+    const gs = lessons.flatMap(l => l.intro.map(c => c.graph)).concat(ORAL_MICRO.concat(ORAL).flatMap(g => g.items.map(x => x.graph))).filter(Boolean);
     for (const g of gs) { expect(chart(g)).not.toMatch(/NaN|undefined|Infinity/); expect(g.alt).toBeTruthy(); }
     for (const [k, M] of Object.entries(MODELS)) for (const c of Object.keys(M.names)) for (const d of [1, -1]) expect(chart(shifted(k, c, d).G)).not.toMatch(/NaN|undefined/);
   });
@@ -48,9 +49,12 @@ describe('obsah ekonomie', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(items.map(i => i.q)).size).toBe(items.length);
   });
-  it('ústní má otázky 1–45', () => {
+  it('ústní má otázky 1–45 z makra a M1–M18 z mikra', () => {
     expect(ORAL.flatMap(g => g.items.map(x => x.n)).sort((a, b) => a - b)).toEqual(Array.from({ length: 45 }, (_, i) => i + 1));
-    expect(JSON.stringify(ORAL)).not.toMatch(/PDF|<\/?[a-z]/);
+    const micro = ORAL_MICRO.flatMap(g => g.items);
+    expect(micro.map(x => x.n)).toEqual(Array.from({ length: 18 }, (_, i) => 'M' + (i + 1)));
+    expect(micro.every(x => x.graph && x.a.length > 3)).toBe(true);
+    expect(JSON.stringify(ORAL_MICRO.concat(ORAL))).not.toMatch(/PDF|<\/?[a-z]/);
   });
   for (const x of items) it(`${x.id} ${x.q}`, () => {
     if (x.t === 'mc') { expect(x.o[x.a]).toBeTruthy(); expect(new Set(x.o).size).toBe(x.o.length); expect(x.ex).toBeTruthy(); return; }
