@@ -3,9 +3,12 @@ import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { DB, SECTIONS as DB_SECTIONS, LEVELS } from './content.js';
 import { MATH_SECTIONS, MATH_CHEAT } from './matika.js';
 import { SECTIONS as OLD_TESTS } from './stare-testy.js';
+import { matrix } from './mathui.js';
 import { ECON_SECTIONS, ECON_CHEAT } from './ekonomie.js';
 import { ORAL } from './ekonomie-ustni.js';
 import { mountEcon, chart } from './econui.js';
+import { DE_SECTIONS, DE_CHEAT } from './nemcina.js';
+import { DE_UI, vocTable, grid } from './deui.js';
 import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
 import { encodeProgress, decodeProgress } from './backup.js';
 import { CLOUD_URL } from './config.js';
@@ -25,6 +28,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import './style.css';
 import './ekonomie.css';
+import './nemcina.css';
 import './kolej.css';
 import { startSky, paintSky, skyLayer, orb, skyControl } from './obloha.js';
 import { guy, startGuy } from './pandulak.js';
@@ -65,7 +69,7 @@ const level = xp => { let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i 
 // ---------- kurzy ----------
 // další předmět = další položka; id lekcí musí být jedinečná napříč kurzy, postup je společný
 // src/local/ není v repu: soukromé kapitoly, které se přidají jen do místního sestavení
-// (export SECTIONS = matika, export ECON = ekonomie)
+// (export SECTIONS = matika, export ECON = ekonomie, export DE = němčina)
 const LOCAL = Object.values(import.meta.glob('./local/*.js', { eager: true }));
 const local = name => LOCAL.flatMap(x => x[name] || []);
 // kapitola, která nahradí test nanečisto z veřejných úloh
@@ -73,7 +77,8 @@ const ECO_EXAM = local('ECON_EXAM')[0];
 const COURSES = [
   { id: 'db', name: 'Databáze', sections: DB_SECTIONS, desc: 'SQL, relační algebra, normalizace a teorie. Od prvního SELECTu po cvičný test jako na zkoušce.' },
   { id: 'mat', name: 'Matika', sections: MATH_SECTIONS.concat(OLD_TESTS, local('SECTIONS')), desc: 'Celý semestr od matic přes simplex, dopravu a hry po AHP. Klikáš přímo v tabulce a čísla jsou pokaždé jiná.' },
-  { id: 'eko', name: 'Ekonomie', sections: local('ECON').concat(ECON_SECTIONS), desc: 'Mikro i makro: výklad, příklady s novými čísly a grafy, ve kterých sám posouváš křivky. K tomu otázky k ústní.' }
+  { id: 'eko', name: 'Ekonomie', sections: local('ECON').concat(ECON_SECTIONS), desc: 'Mikro i makro: výklad, příklady s novými čísly a grafy, ve kterých sám posouváš křivky. K tomu otázky k ústní.' },
+  { id: 'de', name: 'Němčina', sections: DE_SECTIONS.concat(local('DE')), desc: 'A1 od pozdravu po domluvenou schůzku: slovíčka s výslovností, lehká gramatika, rozhovory a zápočet nanečisto.' }
 ];
 const SECTIONS = COURSES.flatMap(c => c.sections);
 let course = null; // otevřený kurz, null = úvodní menu
@@ -188,7 +193,8 @@ function openCourse(id) { if (id) try { localStorage.setItem(COURSE_KEY, id); } 
 const TEXTS = {
   db: { h: 'Připrav se na písemku z databází', p: 'SQL, relační algebra, normalizace a teorie. Začni úplně od nuly: každá lekce má krátký výklad s ukázkou, pak výběr, doplňování a skládání dílků, a teprve potom psaní celých dotazů. Úlohy vychází ze zkouškových variant, zápočtu 2022 a kuchařky relační algebry.' },
   mat: { h: 'Matika, kterou si naklikáš', p: 'Každá lekce má krátký výklad a pak úlohy s novými čísly, takže se výsledky nedají naučit nazpaměť. Výsledky piš jako celá čísla, zlomky (1/2) nebo desetinně (0,5).' },
-  eko: { h: 'Ekonomie od nabídky po IS–LM', p: 'Patnáct témat od vzácnosti zdrojů po hospodářskou politiku. Každé má krátký výklad, otázky s vysvětlením a příklady, u kterých se čísla pokaždé změní. V grafech křivky sám posouváš a sleduješ, co to udělá s rovnováhou.' }
+  eko: { h: 'Ekonomie od nabídky po IS–LM', p: 'Patnáct témat od vzácnosti zdrojů po hospodářskou politiku. Každé má krátký výklad, otázky s vysvětlením a příklady, u kterých se čísla pokaždé změní. V grafech křivky sám posouváš a sleduješ, co to udělá s rovnováhou.' },
+  de: { h: 'Němčina A1, hezky nahlas', p: 'Čtyři lekce podle zimního semestru, k tomu rozhovory a sranda kvízy. Slova si můžeš přehrát, tak je po každém přehrání zopakuj. Nemáš zvuk? Všechno jde projít i potichu.' }
 };
 function renderCourse() {
   view = 'home'; renderTop();
@@ -199,7 +205,7 @@ function renderCourse() {
   const pct = lv.to ? Math.round((S.xp - lv.from) / (lv.to - lv.from) * 100) : 100;
   let h = '<section class="sky hero band"><div class="hero-l"><button class="linkbtn back" data-menu>← Všechny předměty</button><h1>' + esc(T.h) + '</h1><p class="lead">' + esc(T.p) + '</p>' +
     '<div class="lvbar"><div><b>' + esc(lv.name) + '</b><span>' + (lv.to ? S.xp + ' / ' + lv.to + ' XP do další úrovně' : 'Nejvyšší úroveň') + '</span></div><i style="width:' + pct + '%"></i></div>' +
-    '<div class="actions">' + (nl ? '<button class="btn primary big" data-go="' + nl.id + '">' + (finished ? 'Pokračovat' : 'Začít') + ': ' + esc(nl.name) + '</button>' : isDb ? '<button class="btn primary big" data-exam>Zkouškový simulátor</button>' : '<p>Všechny lekce máš hotové. Pusť si kteroukoli znovu, čísla budou jiná.</p>') + '</div>' +
+    '<div class="actions">' + (nl ? '<button class="btn primary big" data-go="' + nl.id + '">' + (finished ? 'Pokračovat' : 'Začít') + ': ' + esc(nl.name) + '</button>' : isDb ? '<button class="btn primary big" data-exam>Zkouškový simulátor</button>' : '<p>Všechny lekce máš hotové. Pusť si kteroukoli znovu, zadání bude jiné.</p>') + '</div>' +
     '<p class="muted small">Hotovo ' + finished + ' z ' + total + ' lekcí. <span id="syncline">' + esc(syncText()) + '</span></p><p class="small backupline"><button class="linkbtn" data-backup>Záloha pokroku (kód)</button> · <button class="linkbtn" data-jump>Přeskočit na lekci</button></p></div>' +
     '<div class="cards">' + (isDb ?
     '<button class="card c-exam" data-examinfo><b>Zkouška 2026</b><span>Jak zkouška vypadá, oficiální pravidla z Moodle, tipy od spolužáků a cvičný test: 9 úloh, 90 minut, 30 bodů.</span></button>' +
@@ -221,7 +227,7 @@ function renderCourse() {
     });
     h += '</ol></div></section>';
   }
-  h += '<footer class="band foot"><p>' + (isDb ? 'Data v tabulkách jsou ukázková. SQL běží přímo v prohlížeči (SQLite); Oracle zápis jako MINUS nebo „SQL&gt; 2 …“ se převede automaticky.' : 'Zadání příkladů jsou vymyšlená' + (course.id === 'mat' || local('ECON').length ? ', jen testy ze školy jsou skutečné.' : '.')) + '</p><button class="btn ghost" data-reset>Smazat postup</button></footer>';
+  h += '<footer class="band foot"><p>' + (course.id === 'de' ? 'Výslovnost čte hlas tvého prohlížeče nebo telefonu, rodilý mluvčí to není.' : isDb ? 'Data v tabulkách jsou ukázková. SQL běží přímo v prohlížeči (SQLite); Oracle zápis jako MINUS nebo „SQL&gt; 2 …“ se převede automaticky.' : 'Zadání příkladů jsou vymyšlená' + (course.id === 'mat' || local('ECON').length ? ', jen testy ze školy jsou skutečné.' : '.')) + '</p><button class="btn ghost" data-reset>Smazat postup</button></footer>';
   $('#main').innerHTML = h;
   window.scrollTo(0, 0);
 }
@@ -242,6 +248,8 @@ function introCards(lesson) {
     let h = '<article class="icard"><h3>' + esc(c.h) + '</h3><p>' + md(c.p, esc) + '</p>';
     if (c.mat) h += matrix(c.mat);
     if (c.graph) h += chart(c.graph);
+    if (c.voc) h += vocTable(c.voc);
+    if (c.grid) h += grid(c.grid);
     if (c.tb) h += schemaBox(c.tb, c.tb.length <= 2);
     if (c.code) h += '<pre>' + esc(c.code) + '</pre>';
     if (c.sql || c.ra) {
@@ -358,7 +366,7 @@ function renderItem() {
   $('#main').innerHTML = '<section class="lesson"><div class="lbar"><button class="iconbtn" data-quit aria-label="Ukončit lekci">' + ICON.x + '</button><div class="pbar"><i style="width:' + (prog * 100) + '%"></i></div><span class="muted small' + (L.exam ? '' : ' ltitle') + '">' + (L.exam ? (L.idx + 1) + '/' + L.total : esc(L.title)) + '</span>' + (L.deadline ? '<span id="timer" class="timer">' + fmtLeft(L.deadline - Date.now()) + '</span>' : '') + introBtn + '</div><div class="qbox">' + body + '<div id="hintbox"></div></div></section>' +
     '<div class="check" id="check"><div class="check-in"><div id="fb"></div><div class="cbtns">' + (L.exam ? '<button class="btn ghost" data-skip>Přeskočit</button>' : '<button class="btn ghost" data-hint>Nápověda</button>') + '<button class="btn primary" id="go" data-check>' + (L.exam ? 'Odeslat odpověď' : 'Zkontrolovat') + '</button></div></div></div>';
   if (it.t === 'build') renderBuild();
-  if (cur.m) cur.ui = mountEcon(cur.m, $('#math'), clearWarn);
+  if (cur.m) cur.ui = (DE_UI[cur.m.ui] || mountEcon)(cur.m, $('#math'), clearWarn);
   const a = $('#ans') || $('.gapin') || $('#math input'); if (a && matchMedia('(pointer:fine)').matches) a.focus();
   renderTop();
   window.scrollTo(0, 0);
@@ -502,7 +510,7 @@ function check(skip) {
     (r.note ? '<p class="note">' + esc(r.note) + '</p>' : '') +
     (r.tips && r.tips.length && !skip ? '<ul class="tips">' + r.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') +
     (!r.ok || r.self || it.t === 'sql' || it.t === 'ra' || it.t === 'txt' ? '<div class="sol"><span>' + (r.ok || r.self ? 'Vzorové řešení' : 'Správně') + ':</span> ' + (r.brief || r.sol) + '</div>' : '') +
-    (r.cmp || '') + '<p class="ex">' + esc((cur.m || it).ex || '') + '</p>' + pairHTML(it) + (r.ok ? '' : '<p class="muted small">Úloha se ti ještě jednou vrátí na konci lekce' + (cur.m && !it.st && !it.lesson.test ? ' s jinými čísly' : '') + '.</p>');
+    (r.cmp || '') + '<p class="ex">' + esc((cur.m || it).ex || '') + '</p>' + pairHTML(it) + (r.ok ? '' : '<p class="muted small">Úloha se ti ještě jednou vrátí na konci lekce' + (cur.m && !it.st && !it.lesson.test ? (/^d(e\d|m|q|t|l)$/.test(it.section.id) ? ' s jiným zadáním' : ' s jinými čísly') : '') + '.</p>');
   $('.cbtns').innerHTML = '<button class="btn ' + (r.ok ? 'ok' : 'no') + '" id="go" data-next>Pokračovat</button>';
   $('#go').focus();
   const pb = $('.pbar i'); if (pb) pb.style.width = (L.done / L.total * 100) + '%';
@@ -650,7 +658,7 @@ function finishMathExam() {
   addXp(ok * 5); save(); renderTop();
   const sum = () => E.answers.reduce((s, a) => s + (a.pts || 0), 0);
   const head = () => { const p = sum(), left = E.answers.filter(a => a.pts === null).length; return '<h1>' + pts1(p) + ' / ' + max + ' bodů</h1><p class="lead">' + (left ? 'Ještě si ohodnoť vlastní odpovědi (' + left + '), porovnej je se vzorem níže.' : p >= need ? 'Test bys udělal, minimum je ' + need + '.' : 'Pod minimem ' + need + ' bodů. Projdi si řešení a zkus to znovu.') + '</p>'; };
-  $('#main').innerHTML = '<section class="done band"><div id="mscore">' + head() + '</div><p class="muted">' + (E.timedOut ? 'Čas vypršel. ' : '') + mins + ' min z ' + min + '. +' + ok * 5 + ' XP. Body jsou orientační, u zkoušky opravuje postup i vyučující.</p>' +
+  $('#main').innerHTML = '<section class="done band"><div id="mscore">' + head() + '</div><p class="muted">' + (E.timedOut ? 'Čas vypršel. ' : '') + mins + ' min z ' + min + '. +' + ok * 5 + ' XP. ' + (courseOf(id).id === 'de' ? '' : 'Body jsou orientační, u zkoušky opravuje postup i vyučující.') + '</p>' +
     '<ol class="review">' + E.answers.map((a, i) => '<li class="' + (a.ok ? 'ok' : 'no') + '"><p class="q2"><b data-mp="' + i + '">' + (a.pts === null ? '? / ' : pts1(a.pts) + ' / ') + a.max + ' b</b> · ' + esc(a.m ? a.m.q : a.it.q) + '</p>' +
       (a.skip ? '<p class="note">Bez odpovědi.</p>' : a.r.note ? '<p class="note">' + esc(a.r.note) + '</p>' : '') + (a.given ? '<p class="small muted">Tvoje odpověď:</p><pre>' + esc(a.given) + '</pre>' : '') +
       (a.ok && !a.r.self ? '' : '<div class="sol"><span>' + (a.r.self ? 'Vzor' : 'Správně') + ':</span> ' + a.r.sol + '</div>') + '<p class="ex">' + esc((a.m || a.it).ex || '') + '</p>' +
@@ -748,7 +756,7 @@ function sandRun() {
 // ---------- tahák ----------
 function renderCheat() {
   view = 'cheat'; renderTop();
-  const sheet = course && { mat: ['Tahák z matiky', MATH_CHEAT], eko: ['Tahák z ekonomie', ECON_CHEAT] }[course.id];
+  const sheet = course && { mat: ['Tahák z matiky', MATH_CHEAT], eko: ['Tahák z ekonomie', ECON_CHEAT], de: ['Tahák z němčiny', DE_CHEAT] }[course.id];
   if (sheet) {
     $('#main').innerHTML = '<section class="band cheat"><div class="lbar"><button class="iconbtn" data-home aria-label="Zpět">' + ICON.x + '</button><h1>' + sheet[0] + '</h1></div>' +
       sheet[1].map(([n, rows]) => '<h2>' + esc(n) + '</h2><table class="ref"><tbody>' + rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td><b>' + esc(r[1]) + '</b></td></tr>').join('') + '</tbody></table>').join('') + '</section>';
