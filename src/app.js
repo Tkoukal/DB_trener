@@ -382,7 +382,7 @@ function renderItem() {
     body += '<p class="muted">' + (it.schema ? 'Entity jsou ve sloupcích. Zaškrtni, které atributy každá entita (tabulka) má, včetně cizích klíčů. Cizí klíč patří do obou propojených tabulek.' : 'Zaškrtni, do kterých tabulek atribut patří. Cizí klíč patří do obou propojených tabulek.') + '</p><div class="scroll"><table class="matrix"><thead><tr><th>Atribut</th>' + it.tables.map(t => '<th>' + esc(t.n) + '</th>').join('') + '</tr></thead><tbody>' +
       it.attrs.map((a, ai) => '<tr><td>' + esc(a) + '</td>' + it.tables.map((t, ti) => '<td><label class="chk"><input type="checkbox" data-a="' + ai + '" data-t="' + ti + '"><span></span></label></td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   }
-  const calcOn = cur.m && !DE_UI[cur.m.ui] && !['match', 'gaps'].includes(cur.m.ui); // u přiřazování a cizího jazyka není co počítat
+  const calcOn = cur.m && !DE_UI[cur.m.ui] && !['match', 'gaps', 'sheet'].includes(cur.m.ui); // u přiřazování a cizího jazyka není co počítat, tabulka počítá sama
   const introBtn = !L.exam && it.lesson.intro ? '<button class="linkbtn" data-introm>Výklad</button>' : '';
   $('#main').innerHTML = '<section class="lesson"><div class="lbar"><button class="iconbtn" data-quit aria-label="Ukončit lekci">' + ICON.x + '</button><div class="pbar"><i style="width:' + (prog * 100) + '%"></i></div><span class="muted small' + (L.exam ? '' : ' ltitle') + '">' + (L.exam ? (L.idx + 1) + '/' + L.total : esc(L.title)) + '</span>' + (L.deadline ? '<span id="timer" class="timer">' + fmtLeft(L.deadline - Date.now()) + '</span>' : '') + (calcOn ? '<button class="linkbtn calcbtn" id="calcbtn" aria-expanded="false" aria-controls="calc">Kalkulačka</button>' : '') + introBtn + '</div><div class="qbox">' + body + '<div id="hintbox"></div></div></section>' +
     '<div class="check" id="check"><div class="check-in"><div id="fb"></div><div class="cbtns">' + (L.exam ? '<button class="btn ghost" data-skip>Přeskočit</button>' : '<button class="btn ghost" data-hint>Nápověda</button>') + '<button class="btn primary" id="go" data-check>' + (L.exam ? 'Odeslat odpověď' : 'Zkontrolovat') + '</button></div></div></div>' + (calcOn ? '<div id="calc" class="calc" role="group" aria-label="Kalkulačka" tabindex="-1" hidden></div>' : '');
@@ -686,7 +686,7 @@ function solHTML(it) {
 function timeUp() {
   if (!L || !(L.exam26 || L.math)) return;
   if (L.math) {
-    if (cur && cur.state === 'answer') check(!!cur.ui && !!cur.ui.ready());
+    if (cur && cur.state === 'answer') check(!!cur.ui && !!cur.ui.ready() && !!cur.ui.ready()); // druhé volání: rozdělaná tabulka se počítá i neúplná
     while (L && L.idx < L.queue.length) { L.timedOut = true; check(true); }
     return;
   }

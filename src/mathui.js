@@ -1,5 +1,6 @@
 /* Rozhraní úloh z matiky: vykreslení, klikání v tabulce a kontrola odpovědi. Zadání tvoří src/matika.js. */
 import { show, parseNum, sameNum, isZero, jordan, solvedRows, key, vogelState, vogelMoves, vogelDone, penalties, allocate, fillRest, cost } from './math.js';
+import { sheetUi } from './sheetui.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
@@ -60,6 +61,7 @@ export function mountMath(q, el, onEdit) {
   if (q.ui === 'self') return selfUi(q, el, top);
   if (q.ui === 'multi') return multi(q, el, top);
   if (q.ui === 'steps') return stepsUi(q, el, top, onEdit);
+  if (q.ui === 'sheet') return sheetUi(q, el, top, onEdit);
   if (q.ui === 'vogel') return vogelUi(q, el, top);
   throw new Error('Neznámý typ úlohy ' + q.ui);
 }

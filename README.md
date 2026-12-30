@@ -2,7 +2,7 @@
 
 Trenažér ve stylu Duolinga na **databáze**, **matiku**, **ekonomii**, **němčinu** a **interakci člověka s počítačem**. Databázová část připravuje na písemku: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**. Název aplikace je na jednom místě v `src/name.js`.
 
-- úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie; 48 lekcí, zkouška nanečisto na čas a pět starých testů, čísla se generují pokaždé nová)
+- úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie, matika v Excelu; 55 lekcí, zkouška nanečisto na čas a pět starých testů, čísla se generují pokaždé nová)
 - **Ekonomie**: 15 lekcí mikro i makro (výklad, příklady s novými čísly, posouvání křivek a klikání v grafech), test nanečisto z 20 úloh a 45 otázek k ústní s losováním
 - **Komponentová tvorba SW** (C#): 167 pojmů jako kartičky a kvízy ve 14 lekcích, ukázky kódu a 37 základních otázek se stručnou odpovědí
 - **Interakce člověk–počítač**: přes 150 pojmů jako slovíčka (kartičky, výběr významu, přiřazování) a 30 základních otázek ke zkoušce
@@ -53,7 +53,8 @@ npm run build    # produkční build do dist/
 | `src/grade.js` | vyhodnocování odpovědí (porovnání výsledků, převod Oracle a PostgreSQL zápisu) |
 | `src/content.js` | výklad před lekcemi, lekce od nuly, snadné úlohy a SQL ↔ RA dvojice |
 | `src/coach.js` | nápovědy, vysvětlení chyb, doplňovačky |
-| `src/matika.js`, `src/matika2.js`, `src/matika3.js`, `src/matika4.js` | kurz matiky: výklad, generátory úloh, zkouška nanečisto a tahák |
+| `src/matika.js`, `src/matika2.js`, `src/matika3.js`, `src/matika4.js`, `src/matika5.js` | kurz matiky: výklad, generátory úloh, zkouška nanečisto a tahák |
+| `src/sheet.js`, `src/sheetui.js`, `src/xlsx.js` | tabulka se vzorci jako v Excelu: výpočet, ovládání a stažení úlohy do .xlsx |
 | `src/calc.js` | kalkulačka k úlohám s čísly |
 | `src/mathgen.js` | pomůcky pro generátory úloh |
 | `src/mathsteps.js` | metody po krocích (simplex, MODI, okruhy) |
