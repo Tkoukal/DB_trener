@@ -3,6 +3,7 @@ import { SECTIONS } from '../src/content.js';
 import { MATH_SECTIONS } from '../src/matika.js';
 import { SECTIONS as OLD_TESTS } from '../src/stare-testy.js';
 import { corners, lpGen, rangeB } from '../src/matika2.js';
+import { evaluate, format, press } from '../src/calc.js';
 import { mixed } from '../src/matika3.js';
 import { simplex, values, objective, zc, fr, show, parseNum, sameNum, eq, jordan, reduce, rank, matMul, solvedRows, vogel, vogelState, penalties, vogelMoves, northWest, cost, tests, potentials, loop, shift, theta, regular } from '../src/math.js';
 
@@ -22,6 +23,21 @@ describe('čísla', () => {
     expect(sameNum('0,33', fr(1, 3))).toBe(true);
     expect(sameNum('0,3', fr(1, 3))).toBe(false);
     expect(sameNum('2,01', 2)).toBe(false);
+  });
+});
+describe('kalkulačka', () => {
+  const type = (...k) => k.reduce(press, { e: '', done: false });
+  it('počítá i s předností krát před plus', () => {
+    expect(evaluate('12+7×3')).toBe(33); expect(evaluate('10−4−3')).toBe(3); expect(evaluate('5×−2')).toBe(-10);
+    expect(format(evaluate('0,1+0,2'))).toBe('0,3'); expect(evaluate('12+')).toBe(12); expect(evaluate('5÷0')).toBe(null); expect(evaluate('')).toBe(null);
+  });
+  it('klepnutá čísla se sama sčítají', () => {
+    expect(evaluate(type({ n: '12' }, { n: '7' }, { n: '30' }).e)).toBe(49);
+    expect(evaluate(type({ n: '4' }, { n: '−9' }).e)).toBe(-5); expect(evaluate(type({ n: '4' }, '×', { n: '−9' }).e)).toBe(-36); expect(evaluate(type({ n: '1/2' }, { n: '1/4' }).e)).toBe(0.75);
+  });
+  it('mazání, čárka a pokračování po rovná se', () => {
+    expect(type('5', '+', '−', '3').e).toBe('5−3'); expect(type('1', ',', ',', '5').e).toBe('1,5'); expect(type(',', '5').e).toBe('0,5');
+    expect(type('8', '+', '2', '=', '×', '3', '=').e).toBe('30'); expect(type('8', '+', '2', '=', '4').e).toBe('4'); expect(type('8', '9', '⌫').e).toBe('8');
   });
 });
 describe('výpočty', () => {
@@ -95,7 +111,7 @@ describe('obsah matiky', () => {
       expect(txt).not.toMatch(/undefined|NaN|null|Infinity/);
       expect(q.q && q.kind && q.hint && q.ex).toBeTruthy();
       if (q.ui === 'grid') {
-        const cells = q.rows.flat().filter(c => 'a' in c);
+        const cells = q.rows.concat(q.rows2 || []).flat().filter(c => 'a' in c);
         expect(cells.length).toBeGreaterThan(0);
         for (const c of cells) if (c.s) expect([].concat(c.a).every(k => c.s[k])).toBe(true); else expect(sameNum(show(c.a), c.a)).toBe(true);
       } else if (q.ui === 'multi') {

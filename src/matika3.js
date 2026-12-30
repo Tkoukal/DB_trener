@@ -11,9 +11,9 @@ const w2 = x => ap(x, 2, 0.0061), w3 = x => ap(x, 3, 0.0061);
 const letters = 'ABCDEFG'.split('');
 
 /* ---------- okružní problém ---------- */
-const dist = n => { const P = Array.from({ length: n }, () => [R(0, 60), R(0, 60)]); return P.map(p => P.map(q => Math.round(Math.hypot(p[0] - q[0], p[1] - q[1])))); };
-const far = D => D.every((r, i) => r.every((d, j) => i === j || d > 5));
-const uniqNear = (D, s) => { const t = [s]; while (t.length < D.length) { const i = last(t), f = D.map((_, j) => j).filter(j => !t.includes(j)).sort((a, b) => D[i][a] - D[i][b]); if (f.length > 1 && D[i][f[0]] === D[i][f[1]]) return false; t.push(f[0]); } return true; };
+export const dist = n => { const P = Array.from({ length: n }, () => [R(0, 60), R(0, 60)]); return P.map(p => P.map(q => Math.round(Math.hypot(p[0] - q[0], p[1] - q[1])))); };
+export const far = D => D.every((r, i) => r.every((d, j) => i === j || d > 5));
+export const uniqNear = (D, s) => { const t = [s]; while (t.length < D.length) { const i = last(t), f = D.map((_, j) => j).filter(j => !t.includes(j)).sort((a, b) => D[i][a] - D[i][b]); if (f.length > 1 && D[i][f[0]] === D[i][f[1]]) return false; t.push(f[0]); } return true; };
 // délky všech okruhů, ke kterým může Vogelova metoda dojít (při shodě diferencí je cest víc)
 export function vogelTours(D) {
   const out = new Set(), go = st => { if (!st.rows.length) return out.add(tourLen(D, tour(st.next))); if (out.size < 2) for (const k of tspMoves(st)) go(tspGo(st, ...k.split(',').map(Number))); };
