@@ -71,6 +71,31 @@ describe('výuka', () => {
       if (c.ra) expect(RA.run(c.ra, DB).values.length).toBeGreaterThan(0);
     }
   });
+  it('každý příkaz z úlohy je vysvětlený ve výkladu téže nebo dřívější lekce', () => {
+    // příkaz se hledá v textu i ukázkách karet; lekce se berou popořadě od začátku kurzu
+    const CMDS = ['SELECT', 'DISTINCT', 'WHERE', 'IN', 'BETWEEN', 'LIKE', 'IS NULL', 'IS NOT NULL', 'ORDER BY', 'DESC', 'LIMIT', 'COUNT', 'SUM', 'AVG', 'MIN', 'MAX',
+      'COUNT(DISTINCT', 'GROUP BY', 'HAVING', 'JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'CROSS JOIN', 'NOT IN', 'EXISTS', 'NOT EXISTS', 'UNION', 'UNION ALL', 'INTERSECT', 'MINUS', 'EXCEPT',
+      'EXTRACT', 'CREATE VIEW', 'CREATE TABLE', 'CREATE INDEX', 'CREATE ROLE', 'CREATE TRIGGER', 'ALTER TABLE', 'ADD', 'MODIFY', 'RENAME', 'DROP COLUMN', 'TRUNCATE', 'INSERT INTO', 'UPDATE', 'DELETE FROM',
+      'PRIMARY KEY', 'FOREIGN KEY', 'REFERENCES', 'CHECK', 'NOT NULL', 'ON DELETE CASCADE', 'GRANT', 'GRANT ALL', 'REVOKE', 'WITH GRANT OPTION', 'COMMIT', 'ROLLBACK', 'ROLLBACK TO', 'SAVEPOINT', 'BEGIN',
+      'DESCRIBE', 'START', 'ACCEPT', 'BREAK ON', 'LIST'];
+    const RAOPS = ['!<*', '!*>', '<*', '*>', '÷', '∪', '∩', '\\', '×', '⟨', ':=', '->', '∨', '∧', '¬'];
+    const has = (text, c) => new RegExp('(?<![A-Z_])' + c.replace(/[(]/g, '\\(').replace(/ /g, '\\s+') + '(?![A-Z_])').test(text.toUpperCase());
+    const missing = [];
+    let seen = '';
+    for (const s of SECTIONS) {
+      for (const l of s.lessons) {
+        seen += l.intro.map(c => [c.h, c.p, c.sql, c.ra, c.code, c.note].join(' ')).join(' ') + ' ';
+        for (const it of l.items) {
+          // u výběru z možností se počítá otázka a správná odpověď, ne chytáky
+          const text = it.t === 'mc' ? it.q + ' ' + it.o[it.a] + ' ' + (it.code || '') : it.t === 'cmds' || it.t === 'norm' ? '' : it.q + ' ' + (it.sol || '').replace(/[⟦⟧]/g, '');
+          // malými písmeny psaná slova v české větě nejsou příkazy
+          for (const c of CMDS) if (new RegExp('(?<![A-Z_])' + c.replace(/[(]/g, '\\(').replace(/ /g, '\\s+') + '(?![A-Z_a-z])').test(text) && !has(seen, c)) missing.push(l.id + ': ' + c);
+          if (it.t === 'ra' || it.lang === 'ra') for (const c of RAOPS) if (it.sol.includes(c) && !seen.includes(c)) missing.push(l.id + ': ' + c);
+        }
+      }
+    }
+    expect([...new Set(missing)]).toEqual([]);
+  });
   it('kostra řešení skryje sloupce a hodnoty', () => {
     expect(skeleton("SELECT Jmeno FROM LEKAR WHERE Specializace = 'chirurg';")).toBe("SELECT … FROM LEKAR WHERE … = '…';");
     expect(skeleton("LEKAR(Specializace = 'chirurg')[Jmeno]", 'ra')).toBe("LEKAR(… = '…')[…]");
