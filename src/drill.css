@@ -10,5 +10,5 @@
 @media(pointer:coarse){.cards-v .keys{display:none}}
 
 /* komponentová tvorba SW */
-:root{--kts:#5b2fa8}.co-kts{--c:var(--kts)}.co-kts .cover pre{margin:0;padding:14px 18px;border-radius:10px;background:#1b1430;color:#fff;font-size:15px;line-height:1.5;text-align:left}.co-kts .cover pre i{font-style:normal;color:#ffd166}
+:root{--kts:#5b2fa8}
 .sec-kto{--c:var(--kts)}.sec-ktc{--c:var(--blue)}.sec-ktd{--c:var(--teal)}.sec-ktv{--c:#a8325e}
