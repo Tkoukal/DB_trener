@@ -1,17 +1,33 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { APP_NAME } from './src/name.js';
+
+const withName = html => html.replaceAll('%APP_NAME%', APP_NAME);
+
+// doplní název do index.html a do stránky z public/, kterou Vite jen kopíruje
+const appName = {
+  name: 'app-name',
+  transformIndexHtml: { order: 'pre', handler: withName },
+  writeBundle({ dir }) {
+    const page = join(dir, 'jak-funguje.html');
+    writeFileSync(page, withName(readFileSync(page, 'utf8')));
+  }
+};
 
 export default defineConfig({
   // relativní cesty – funguje na GitHub Pages i v podsložce
   base: './',
   plugins: [
+    appName,
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'DB trenér',
-        short_name: 'DB trenér',
-        description: 'Trenažér SQL, relační algebry a teorie databází ve stylu Duolinga',
+        name: APP_NAME,
+        short_name: APP_NAME,
+        description: 'Trenažér na databáze, matiku a ekonomii ve stylu Duolinga',
         lang: 'cs',
         start_url: './',
         scope: './',

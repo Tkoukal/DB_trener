@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jak funguje DB trenér</title>
-<meta name="claude:search" content="Přehled stavby výukové aplikace DB trenér na databáze, matiku a ekonomii. Klikací schéma ukazuje, kudy tečou data mezi prohlížečem, Firebase a GitHubem, pod ním jsou ER diagramy cvičných databází a seznam, co aplikace umí a neumí. Architektura aplikace, schéma databází, vysvětlení.">
+<title>Jak funguje %APP_NAME%</title>
+<meta name="claude:search" content="Přehled stavby výukové aplikace %APP_NAME% na databáze, matiku a ekonomii. Klikací schéma ukazuje, kudy tečou data mezi prohlížečem, Firebase a GitHubem, pod ním jsou ER diagramy cvičných databází a seznam, co aplikace umí a neumí. Architektura aplikace, schéma databází, vysvětlení.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--bg2:light-dark(#f1f2fd,#171a2b);--ink:light-dark(#14131a,#eef0ff);--mut:light-dark(#55586d,#a9adc8);--line:light-dark(#d5d8ea,#333854);--blue:#2537e8;--pink:light-dark(#d01a60,#ff6ba3);--hero:light-dark(#2537e8,#1a27ad);--gold:#ffc53d}
@@ -37,8 +37,8 @@ table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:start
 @media(max-width:600px){thead{display:none}tr{display:block;padding:12px 0;border-top:1px solid var(--line)}td{display:block;border:0;padding:2px 0}td:first-child{font-weight:700}}
 </style></head><body>
 <header class="band hero"><div class="in">
-<a class="back" href="./">← Zpět do trenéru</a>
-<h1>Jak funguje DB trenér</h1>
+<a class="back" href="./">← Zpět do aplikace</a>
+<h1>Jak funguje %APP_NAME%</h1>
 <p class="lead">Skoro všechno běží přímo v tvém prohlížeči. Internet je potřeba jen ke stažení aplikace a k přenosu postupu mezi zařízeními. Klepni na situaci a uvidíš, kudy data tečou.</p>
 <div class="tabs" id="tabs" role="group" aria-label="Situace"></div>
 <svg id="map" role="img" aria-label="Schéma: GitHub posílá aplikaci do prohlížeče, v něm běží aplikace, SQLite a parser relační algebry, postup se ukládá do prohlížeče a do Firebase."></svg>
