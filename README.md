@@ -66,6 +66,9 @@ npm run build    # produkční build do dist/
 | `src/nemcina.js`, `src/nemcina-slovicka.js` | kurz němčiny: výklad, úlohy, rozhovory, zápočet, tahák a slovní zásoba |
 | `src/deui.js`, `src/nemcina.css` | výslovnost, párování, der/die/das, skládání vět, rozhovory a psaní s přehláskami |
 | `src/app.js` | rozhraní aplikace; předměty v úvodním menu jsou v `COURSES` |
+| `src/kolej.css` | vzhled „Kolej v noci“: barvy pro den a noc, domy a okna; na výrazné ploše má text barvu `--onb` |
+| `src/obloha.js` | slunce, měsíc a barvy nebe podle času v Praze |
+| `src/pandulak.js` | Tomáš na úvodní stránce a jeho IT vtipy (`JOKES`) |
 | `public/jak-funguje.html` | samostatná stránka s přehledem stavby aplikace a ER diagramy |
 
 ### Přidání úlohy
