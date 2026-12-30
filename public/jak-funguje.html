@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jak funguje DB trenér</title>
-<meta name="claude:search" content="Přehled stavby výukové aplikace DB trenér na SQL a relační algebru. Klikací schéma ukazuje, kudy tečou data mezi prohlížečem, Firebase a GitHubem, pod ním jsou ER diagramy cvičných databází a seznam, co aplikace umí a neumí. Architektura aplikace, schéma databází, vysvětlení.">
+<meta name="claude:search" content="Přehled stavby výukové aplikace DB trenér na databáze, matiku a ekonomii. Klikací schéma ukazuje, kudy tečou data mezi prohlížečem, Firebase a GitHubem, pod ním jsou ER diagramy cvičných databází a seznam, co aplikace umí a neumí. Architektura aplikace, schéma databází, vysvětlení.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--bg2:light-dark(#f1f2fd,#171a2b);--ink:light-dark(#14131a,#eef0ff);--mut:light-dark(#55586d,#a9adc8);--line:light-dark(#d5d8ea,#333854);--blue:#2537e8;--pink:light-dark(#d01a60,#ff6ba3);--hero:light-dark(#2537e8,#1a27ad);--gold:#ffc53d}
@@ -67,9 +67,15 @@ SELECT Jmeno FROM LEKAR WHERE KodOdd = 'CHIR';</pre></div>
 </div></section>
 
 <section class="band"><div class="in">
-<h2>503 úloh ve 38 lekcích</h2>
+<h2>Databáze: 503 úloh ve 38 lekcích</h2>
 <div class="bars" id="bars"></div>
 <p>Celý dotaz píšeš ve 103 úlohách na SQL a v 99 na relační algebru. Zbytek je výběr z možností, doplňování, skládání z dílků, psaní příkazů a návrh schématu. Jedna lekce z nich vybere nejvýš 8, přednostně ty, které ještě neumíš.</p>
+<h2 style="margin-top:44px">Matika: 337 typů úloh ve 48 lekcích</h2>
+<p>Celý semestr: matice, simplex, doprava a MODI, okružní problém, teorie her, rozhodování, kritéria a AHP. Většina úloh si čísla vymýšlí pokaždé znovu a správný výsledek si aplikace sama spočítá, proto se odpovědi nedají naučit nazpaměť. Počítá v přesných zlomcích, takže uzná <code>1/2</code> i <code>0,5</code>.</p>
+<p>Na konci je zkouška nanečisto a pět starých testů s původním zadáním. Jde je projít s kontrolou po každé úloze, nebo na čas s body. Oficiální řešení starých testů nemáme, výsledky jsou dopočítané.</p>
+<h2 style="margin-top:44px">Ekonomie: 15 lekcí mikro i makro</h2>
+<p>Každá lekce začíná výkladem. Pak přijdou otázky, příklady s novými čísly a grafy, ve kterých sám posouváš křivky nebo klikáš na správný bod.</p>
+<p>K tomu je test nanečisto z 20 úloh a 45 otázek k ústní z makra s losováním. Otázky jsou vlastní, nejsou to opsané školní testy.</p>
 </div></section>
 
 <section class="band alt"><div class="in two">
@@ -80,6 +86,7 @@ SELECT Jmeno FROM LEKAR WHERE KodOdd = 'CHIR';</pre></div>
 <li><b>Hlídat zápis</b>Špatný apostrof, velikost písmen nebo syntaxe: poprvé upozorní, podruhé je to chyba. Ve zkoušce neupozorňuje.</li>
 <li><b>Zkouška nanečisto</b>9 úloh, 90 minut, 30 bodů jako v prosinci 2026. K tomu starší simulátor s 8 otázkami a známkou.</li>
 <li><b>Držet tě u toho</b>XP, 6 úrovní, denní cíl 50 XP, série dní a opakování chyb.</li>
+<li><b>Klikací matika</b>Matice, simplex i dopravní tabulku řešíš přímo klikáním a aplikace kontroluje každý krok.</li>
 <li><b>Fungovat offline a jako appka</b>Po prvním načtení běží bez internetu. Jde přidat na plochu mobilu, tabletu i PC.</li>
 <li><b>Přenést postup</b>Stejné jméno na jiném zařízení, nebo ručně kód zálohy.</li>
 <li><b>Pískoviště, tahák a teorie k ústní</b>Volné psaní nad všemi tabulkami a 28 okruhů teorie.</li>
@@ -91,8 +98,8 @@ SELECT Jmeno FROM LEKAR WHERE KodOdd = 'CHIR';</pre></div>
 <li><b>Být přesně jako PostgreSQL</b>Dotazy běží v SQLite. Běžné rozdíly aplikace převede, ale některé funkce, třeba <code>TO_CHAR</code>, nepůjdou.</li>
 <li><b>Spustit práva a triggery v úlohách</b>U <code>GRANT</code>, <code>CREATE ROLE</code> nebo triggerů jen kontroluje, jestli text obsahuje správné části.</li>
 <li><b>Hlídat klíče v datech</b>Tabulky vznikají bez <code>PRIMARY KEY</code> a <code>FOREIGN KEY</code>, takže pískoviště pustí i duplicitní řádek.</li>
-<li><b>Známkovat jako vyučující</b>Za skoro správný dotaz nedá částečné body. Dělí je jen u schématu a seznamu příkazů.</li>
-<li><b>Vymýšlet nové úlohy</b>Není v ní umělá inteligence. Každá úloha je napsaná v kódu a nová se musí přidat tam.</li>
+<li><b>Známkovat jako vyučující</b>Za skoro správný dotaz nedá částečné body. Dělí je u schématu, seznamu příkazů a testů z matiky. Slovní odpovědi v matice si podle vzoru boduješ sám.</li>
+<li><b>Vymýšlet nové typy úloh</b>Není v ní umělá inteligence. V matice se mění čísla, ale každý typ úlohy je napsaný v kódu.</li>
 <li><b>Porovnat tě se spolužáky</b>Žebříček ani společný přehled v ní není.</li>
 </ul></div></div></section>
 
@@ -100,7 +107,7 @@ SELECT Jmeno FROM LEKAR WHERE KodOdd = 'CHIR';</pre></div>
 <h2>Jak by se tomu řeklo v IT</h2>
 <p>Je to statická webová aplikace bez vlastního serveru. To, co by jinde dělal server, tu dělá prohlížeč a hotové služby zdarma.</p>
 <table><thead><tr><th>Pojem</th><th>Co to je tady</th><th>Kde v kódu</th></tr></thead><tbody id="it"></tbody></table>
-<p class="mut">Stav k 22. 12. 2026. Adresa: <a href="https://tkoukal.github.io/DB_trener/">tkoukal.github.io/DB_trener</a>, kód: <a href="https://github.com/Tkoukal/DB_trener">github.com/Tkoukal/DB_trener</a>. Některé firemní sítě můžou Firebase blokovat, pak pomůže kód zálohy.</p>
+<p class="mut">Stav k 30. 12. 2026. Adresa: <a href="https://tkoukal.github.io/DB_trener/">tkoukal.github.io/DB_trener</a>, kód: <a href="https://github.com/Tkoukal/DB_trener">github.com/Tkoukal/DB_trener</a>. Některé firemní sítě můžou Firebase blokovat, pak pomůže kód zálohy.</p>
 </div></section>
 <script>{
 const $=i=>document.getElementById(i);
@@ -135,7 +142,7 @@ const T=[
  ['Odpovím na algebru',['app','ra','ls','fb'],[['Čtení výrazu','Prohlížeče relační algebru neumí, proto má aplikace vlastní parser. Rozloží zápis na jednotlivé operace.','ra'],['Výpočet a porovnání','Operace se provedou nad stejnými tabulkami jako SQL a výsledek se porovná se vzorem. Pak se zapíše v prohlížeči.','ls'],['Odeslání','Postup odejde pod tvým jménem do Firebase.','sync']]],
  ['Přejdu na jiné zařízení',['dev','fb','app','ls'],[['Zadáš jméno','Prohlížeč z něj spočítá otisk a pod ním hledá záznam. Háčky ani velká písmena nerozhodují.','dev'],['Sloučení','Postup z obou zařízení se spojí. XP se sečtou a nic se nepočítá dvakrát.','sync'],['Dál automaticky','Synchronizuje se při spuštění, po odpovědi a po návratu do aplikace nebo na internet.','ls']]],
  ['Nemám internet',['sw','app','sql','ra','ls'],[['Spuštění z kopie','Při první návštěvě se celá aplikace uložila do zařízení, teď se otevře odtud.','load'],['Cvičíš normálně','SQLite i parser jsou součástí aplikace, takže vyhodnocení funguje dál.','sql'],['Odešle se později','Postup počká v prohlížeči a do Firebase odejde, až budeš online.','ls']]],
- ['Přidáme novou úlohu',['gh','act','pg','sw','app'],[['Změna v kódu','Úloha se dopíše do souboru a schválí na GitHubu.','push'],['Testy','Projede se 536 kontrol, třeba že vzorová řešení fungují. Když něco spadne, nová verze se nevydá.','dep'],['Vydání','GitHub Pages vystaví novou verzi na stejné adrese.','web'],['Aktualizace u tebe','Aplikace si ji stáhne na pozadí. Někdy je potřeba ji otevřít dvakrát.','load']]]];
+ ['Přidáme novou úlohu',['gh','act','pg','sw','app'],[['Změna v kódu','Úloha se dopíše do souboru a schválí na GitHubu.','push'],['Testy','Projede se přes 900 kontrol, třeba že vzorová řešení fungují. Když něco spadne, nová verze se nevydá.','dep'],['Vydání','GitHub Pages vystaví novou verzi na stejné adrese.','web'],['Aktualizace u tebe','Aplikace si ji stáhne na pozadí. Někdy je potřeba ji otevřít dvakrát.','load']]]];
 let cur=1,nar=null;
 function draw(){
  const n=nar?1:0,W=nar?360:1040,Hh=nar?590:530,[,on,st]=T[cur],all=!on.length,num={};
@@ -196,6 +203,8 @@ $('it').innerHTML=[
 ['SQL engine','Opravdová databáze SQLite přeložená do WebAssembly, aby běžela v prohlížeči (knihovna sql.js).','app.js'],
 ['Parser','Vlastní program, který čte zápis relační algebry a spočítá výsledek.','ra.js'],
 ['Obsah','Tabulky, úlohy, výklad a teorie. Tohle jsou data, která se mění nejčastěji.','data.js, content.js, exam.js, moodle.js, eshop.js, hospital.js'],
+['Matika','Výpočty, generátory úloh a klikací tabulky.','math.js, matika.js, matika2.js, matika3.js, mathui.js, stare-testy.js'],
+['Ekonomie','Výklad, příklady, grafy a otázky k ústní.','ekonomie.js, ekonomie-ustni.js, econui.js, ekonomie.css'],
 ['Cloudová databáze','Firebase Realtime Database v bezplatném tarifu. Kdo smí co číst a zapsat, hlídají pravidla.','cloud.js, merge.js, database.rules.json'],
 ['CI/CD','GitHub Actions po schválení změny spustí testy, aplikaci sestaví a vydá. Pravidla Firebase se tím nenasadí, ta se vkládají ručně v konzoli.','deploy.yml'],
 ['Hosting','GitHub Pages, tedy jen rozdávání hotových souborů.','–'],

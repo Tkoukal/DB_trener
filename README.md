@@ -2,7 +2,7 @@
 
 Trenažér na písemku z databází ve stylu Duolinga: **SQL**, **relační algebra** (notace z kuchařky: `R(podmínka)`, `R[a, b]`, `*`, `!<*`, `÷` …), **normalizace** a **teorie**.
 
-- úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie; 47 lekcí a zkouška nanečisto na čas, čísla se generují pokaždé nová)
+- úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie; 47 lekcí, zkouška nanečisto na čas a pět starých testů, čísla se generují pokaždé nová)
 - **Ekonomie**: 15 lekcí mikro i makro (výklad, příklady s novými čísly, posouvání křivek a klikání v grafech), test nanečisto z 20 úloh a 45 otázek k ústní s losováním
 - databáze: 30 lekcí, přes 400 úloh od úplných základů po expertní dotazy
 - sekce **Zkouška 2026**: popis zkoušky od spolužáků, cvičný test jako na zkoušce (9 úloh, 90 minut, 30 bodů: 5× SQL nad e-shopem, 2× RA, 10 příkazů mimo SELECT, konceptuální schéma) a stránka **Teorie k ústní** (databáze, záznam, klíče, vztahy, transakce, ACID…)
@@ -53,6 +53,7 @@ npm run build    # produkční build do dist/
 | `src/matika.js`, `src/matika2.js`, `src/matika3.js` | kurz matiky: výklad, generátory úloh, zkouška nanečisto a tahák |
 | `src/mathgen.js` | pomůcky pro generátory úloh |
 | `src/mathsteps.js` | metody po krocích (simplex, MODI, okruhy) |
+| `src/stare-testy.js` | staré testy z matiky s původním zadáním a dopočítaným řešením |
 | `src/local/*.js` | nepovinné soukromé kapitoly matiky, nejsou v repu; export `SECTIONS` |
 | `src/math.js` | výpočty pro matiku (zlomky, matice, simplex, doprava, okruhy, hry, kritéria) |
 | `src/mathui.js` | klikací tabulky a kontrola odpovědí v matice |
