@@ -617,7 +617,7 @@ function solHTML(it) {
 function timeUp() {
   if (!L || !(L.exam26 || L.math)) return;
   if (L.math) {
-    if (cur && cur.state === 'answer') check(!!cur.ui && !!cur.ui.ready());
+    if (cur && cur.state === 'answer') check(!!cur.ui && !!cur.ui.ready() && !!cur.ui.ready()); // druhé volání: rozdělaná tabulka se počítá i neúplná
     while (L && L.idx < L.queue.length) { L.timedOut = true; check(true); }
     return;
   }

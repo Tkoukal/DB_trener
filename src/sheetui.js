@@ -17,7 +17,7 @@ const clean = v => typeof v === 'number' ? +v.toFixed(10) : v;
 export function sheetUi(q, el, top, onEdit) {
   const want = wanted(q), ans = Object.keys(want), all = Object.keys(q.cells).concat(ans).map(at);
   const R = Math.max(...all.map(x => x[0])) + 2, C = Math.max(...all.map(x => x[1])) + 2;
-  let mine = {}, hist = [], a = at(ans[0]), b = a, editing = false, over = false, live = null, pasted = false, told = false, msg = '', mouse = null, touch = false;
+  let mine = {}, hist = [], a = at(ans[0]), b = a, editing = false, over = false, live = null, pasted = false, told = false, msg = '', mouse = null, touch = false, asked = '';
   const fns = q.fn || [];
   el.innerHTML = top + '<div class="xl"><div class="xbar"><b class="xname"></b><input type="text" class="xin" aria-label="Obsah buňky" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
     '<div class="xtools" role="group" aria-label="Znaky a funkce"></div><div class="scroll xwrap"><table class="xs"><thead><tr><th></th>' + Array.from({ length: C }, (_, c) => '<th>' + colName(c) + '</th>').join('') + '</tr></thead><tbody>' +
@@ -28,7 +28,7 @@ export function sheetUi(q, el, top, onEdit) {
   const cellsNow = () => ({ ...q.cells, ...mine });
   const cur = () => addr(...a), raw = k => String((k in mine ? mine[k] : q.cells[k]) ?? '').replace('.', isFormula(mine[k]) ? '.' : ',');
   const tools = () => {
-    el.querySelector('.xtools').innerHTML = ['=', '+', '−', '*', '/', '(', ')', ':', ';'].map(s => '<button data-xs="' + s + '">' + s + '</button>').join('') + '<button data-xa="lock" aria-label="Zamknout odkaz dolary">$</button>' + fns.map(f => '<button data-xs="' + localize(f) + '(">' + localize(f) + '</button>').join('');
+    el.querySelector('.xtools').innerHTML = ['=', '+', '−', '*', '/', '(', ')', ':', ';'].map(s => '<button data-xs="' + s + '">' + s + '</button>').join('') + '<button data-xa="lock" aria-label="Zamknout odkaz dolary">$</button>' + fns.map(f => localize(f + '(')).map(f => '<button data-xs="' + f + '">' + f.slice(0, -1) + '</button>').join('');
     el.querySelector('[data-xa=lang]').textContent = lang === 'cs' ? 'Funkce anglicky' : 'Funkce česky';
   };
   const paint = () => {
@@ -140,7 +140,7 @@ export function sheetUi(q, el, top, onEdit) {
   tools(); load();
   const lines = () => '<p>Vzorec, který stačí roztáhnout:</p>' + q.show.map(([k, n]) => '<p><b>' + k + '</b> <code>' + esc(localize(q.sol[k])) + '</code>' + (n ? ' ' + esc(n) : '') + '</p>').join('');
   return {
-    ready: () => { commit(); paint(); const v = calc(cellsNow()).v, miss = ans.filter(k => v[k] === undefined || v[k] === null); return miss.length ? 'Ještě chybí ' + (miss.length > 4 ? miss.slice(0, 4).join(', ') + ' a další (' + miss.length + ')' : miss.join(', ')) + '.' : ''; },
+    ready: () => { commit(); paint(); const v = calc(cellsNow()).v, miss = ans.filter(k => v[k] === undefined || v[k] === null), st = JSON.stringify(mine); if (miss.length && miss.length < ans.length) { if (asked === st) return ''; asked = st; } return miss.length ? 'Ještě chybí ' + (miss.length > 4 ? miss.slice(0, 4).join(', ') + ' a další (' + miss.length + ')' : miss.join(', ')) + '.' + (miss.length < ans.length ? ' Dalším klepnutím odevzdáš, co máš.' : '') : ''; },
     check(skip) {
       if (!skip) commit(); const v = calc(cellsNow()).v, bad = ans.filter(k => !same(v[k], want[k])), given = ans.filter(k => k in mine).slice(0, 12).map(k => k + ' ' + mine[k]).join('\n');
       if (skip) { mine = { ...q.sol }; a = b = at(ans[0]); inp.value = localize(q.sol[ans[0]] || ''); }
