@@ -4,6 +4,7 @@ Trenažér ve stylu Duolinga na **databáze**, **matiku** a **ekonomii**. Datab�
 
 - úvodní menu s výběrem předmětu: **Databáze** a **Matika** (celý semestr: matice, model a grafické řešení, simplex a postoptimalizace, doprava, okružní problém, teorie her, rozhodování, kritéria a AHP, teorie; 47 lekcí, zkouška nanečisto na čas a pět starých testů, čísla se generují pokaždé nová)
 - **Ekonomie**: 15 lekcí mikro i makro (výklad, příklady s novými čísly, posouvání křivek a klikání v grafech), test nanečisto z 20 úloh a 45 otázek k ústní s losováním
+- **Komponentová tvorba SW** (C#): 167 pojmů jako kartičky a kvízy ve 14 lekcích, ukázky kódu a 37 základních otázek se stručnou odpovědí
 - databáze: 30 lekcí, přes 400 úloh od úplných základů po expertní dotazy
 - sekce **Zkouška 2026**: popis zkoušky od spolužáků, cvičný test jako na zkoušce (9 úloh, 90 minut, 30 bodů: 5× SQL nad e-shopem, 2× RA, 10 příkazů mimo SELECT, konceptuální schéma) a stránka **Teorie k ústní** (databáze, záznam, klíče, vztahy, transakce, ACID…)
 - sekce **Nemocnice z Moodle (DBS portál)**: databáze hospital (PAT, DOC, VIS) z Labu 3 a 4 a ordinace (DOCTOR, PATIENT, VISITATION) ze cvičení SQL; RA v notaci editoru DBS portálu včetně Θ-polospojení `R<p]S`, `R[p>S`, mezikroků `X := …` a dat `'01.01.1920'`, SQL úlohy, klíče a uzávěry a kvíz s oficiálními pravidly zkoušky z Cookbooku
@@ -58,6 +59,7 @@ npm run build    # produkční build do dist/
 | `src/math.js` | výpočty pro matiku (zlomky, matice, simplex, doprava, okruhy, hry, kritéria) |
 | `src/mathui.js` | klikací tabulky a kontrola odpovědí v matice |
 | `src/ekonomie.js`, `src/ekonomie-ustni.js` | kurz ekonomie: výklad, úlohy, tahák a otázky k ústní |
+| `src/komponenty.js` | kurz komponentové tvorby SW: pojmy, otázky s kódem a základní otázky (lekce skládá `src/drill.js`) |
 | `src/econui.js`, `src/ekonomie.css` | grafy, posun křivky, klikání v grafu a přiřazování |
 | `src/app.js` | rozhraní aplikace; předměty v úvodním menu jsou v `COURSES` |
 | `public/jak-funguje.html` | samostatná stránka s přehledem stavby aplikace a ER diagramy |

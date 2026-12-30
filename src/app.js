@@ -6,6 +6,7 @@ import { SECTIONS as OLD_TESTS } from './stare-testy.js';
 import { matrix } from './mathui.js';
 import { ECON_SECTIONS, ECON_CHEAT, COVER_GRAPH } from './ekonomie.js';
 import { ORAL } from './ekonomie-ustni.js';
+import { KTS, KTS_QUESTIONS } from './komponenty.js';
 import { mountEcon, chart } from './econui.js';
 import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
 import { encodeProgress, decodeProgress } from './backup.js';
@@ -75,7 +76,10 @@ const COURSES = [
   { id: 'db', name: 'Databáze', sections: DB_SECTIONS, desc: 'SQL, relační algebra, normalizace a teorie. Od prvního SELECTu po cvičný test jako na zkoušce.' },
   { id: 'mat', name: 'Matika', sections: MATH_SECTIONS.concat(OLD_TESTS, local('SECTIONS')), desc: 'Celý semestr od matic přes simplex, dopravu a hry po AHP. Klikáš přímo v tabulce a čísla jsou pokaždé jiná.' },
   { id: 'eko', name: 'Ekonomie', sections: local('ECON').concat(ECON_SECTIONS), desc: 'Mikro i makro: výklad, příklady s novými čísly a grafy, ve kterých sám posouváš křivky. K tomu otázky k ústní.',
-    oral: { key: 'ust', groups: ORAL, desc: 'Všech 45 otázek z makra se stručnou odpovědí.', note: 'Čísla pro ČR jsou z prosince 2026, před zkouškou si je ověř na webu ČSÚ a ČNB.' } }
+    oral: { key: 'ust', groups: ORAL, desc: 'Všech 45 otázek z makra se stručnou odpovědí.', note: 'Čísla pro ČR jsou z prosince 2026, před zkouškou si je ověř na webu ČSÚ a ČNB.' } },
+  { id: 'kts', name: 'Komponentová tvorba SW', sections: KTS.sections, cards: KTS.cards, desc: 'Pojmy z C# a softwarového návrhu jako slovíčka: objekty, typy, LINQ, návrhové vzory a testy. Bez dlouhého výkladu.',
+    foot: 'Otázky a ukázky kódu jsou vlastní, podle témat z přednášek. Nejsou to otázky ze školního testu.',
+    oral: { key: 'ustkts', groups: KTS_QUESTIONS, desc: KTS_QUESTIONS.flatMap(g => g.items).length + ' základních otázek se stručnou odpovědí.', note: 'Stejná teorie se hodí k zápočtovému testu i k obhajobě projektu.' } }
 ];
 const SECTIONS = COURSES.flatMap(c => c.sections);
 let course = null; // otevřený kurz, null = úvodní menu
@@ -170,7 +174,8 @@ function renderHome() { return course ? renderCourse() : renderMenu(); }
 const COVER = {
   db: '<div class="cover" aria-hidden="true"><table><tr><th>Jmeno</th><th>Obor</th></tr><tr class="on"><td>Nováková</td><td>chirurg</td></tr><tr><td>Dvořák</td><td>kardiolog</td></tr><tr class="on"><td>Malý</td><td>chirurg</td></tr></table><code>WHERE Obor = \'chirurg\'</code></div>',
   mat: '<div class="cover" aria-hidden="true">' + matrix([[2, 4, 10], [1, 5, 11]], { cell: '0,0', bar: 2 }) + '<span class="arrow">→</span>' + matrix([[1, 2, 5], [0, 3, 6]], { col: 0, bar: 2 }) + '</div>',
-  eko: '<div class="cover" aria-hidden="true">' + chart(COVER_GRAPH) + '</div>'
+  eko: '<div class="cover" aria-hidden="true">' + chart(COVER_GRAPH) + '</div>',
+  kts: '<div class="cover" aria-hidden="true"><pre><i>interface</i> IZvire\n{\n    <i>void</i> Ozvi();\n}\n<i>class</i> Pes : IZvire { … }</pre></div>'
 };
 function renderMenu() {
   view = 'home'; renderTop();
@@ -185,7 +190,8 @@ function openCourse(id) { course = COURSES.find(c => c.id === id) || null; rende
 const TEXTS = {
   db: { h: 'Připrav se na písemku z databází', p: 'SQL, relační algebra, normalizace a teorie. Začni úplně od nuly: každá lekce má krátký výklad s ukázkou, pak výběr, doplňování a skládání dílků, a teprve potom psaní celých dotazů. Úlohy vychází ze zkouškových variant, zápočtu 2022 a kuchařky relační algebry.' },
   mat: { h: 'Matika, kterou si naklikáš', p: 'Každá lekce má krátký výklad a pak úlohy s novými čísly, takže se výsledky nedají naučit nazpaměť. Výsledky piš jako celá čísla, zlomky (1/2) nebo desetinně (0,5).' },
-  eko: { h: 'Ekonomie od nabídky po IS–LM', p: 'Patnáct témat od vzácnosti zdrojů po hospodářskou politiku. Každé má krátký výklad, otázky s vysvětlením a příklady, u kterých se čísla pokaždé změní. V grafech křivky sám posouváš a sleduješ, co to udělá s rovnováhou.' }
+  eko: { h: 'Ekonomie od nabídky po IS–LM', p: 'Patnáct témat od vzácnosti zdrojů po hospodářskou politiku. Každé má krátký výklad, otázky s vysvětlením a příklady, u kterých se čísla pokaždé změní. V grafech křivky sám posouváš a sleduješ, co to udělá s rovnováhou.' },
+  kts: { h: 'Komponenty a C# jako slovíčka', p: 'V kartičkách se nauč pojmy a jejich významy, v lekcích se z nich nech vyzkoušet. K tomu krátké ukázky kódu s otázkou, co program udělá.' }
 };
 function renderCourse() {
   view = 'home'; renderTop();

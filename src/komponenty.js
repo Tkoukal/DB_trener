@@ -1,6 +1,8 @@
 /* Kurz Komponentová tvorba softwaru (C#): pojmy a významy jako slovíčka + základní otázky.
    Vlastní formulace podle témat přednášek; doslovné otázky ze školy sem nepatří (repo je veřejné).
    p: [pojem, význam], m: otázky s výběrem [otázka, [správně, špatně…], proč, kód] */
+import { deck, mc } from './drill.js';
+
 export const KTS_PACKS = [
   { id: 'oop', name: 'Objekty a třídy', p: [
     ['Objekt', 'celek, který v sobě spojuje data a chování'],
@@ -311,3 +313,15 @@ export const KTS_ORAL = [
     ['Co je unit test?', 'Automatický test jedné části kódu. Skládá se z **Arrange, Act, Assert**.', '**Cyklomatická složitost** = počet nezávislých cest. **PVC** = jestli testy zkouší různé hodnoty parametrů.', '100% pokrytí neznamená, že je kód bez chyb.']
   ] }
 ];
+
+// lekce se číslují podle pořadí (kt1, kt2, …), nové proto přidávej na konec poslední sekce
+const lessons = ids => ids.split(' ').map(id => KTS_PACKS.find(x => x.id === id)).map(k => ({ name: k.name, words: k.p, items: k.m.map(([q, o, ex, code]) => mc(q, o, 0, ex, code)) }));
+export const KTS = deck('kt', [
+  { id: 'kto', name: 'Objekty a třídy', desc: 'Základ všeho: co je objekt, třída, dědění a rozhraní.', lessons: lessons('oop ded tri abs') },
+  { id: 'ktc', name: 'Jazyk C#', desc: '.NET, datové typy, podmínky, cykly, výjimky a generika.', lessons: lessons('net typ rid gen') },
+  { id: 'ktd', name: 'Data a okna', desc: 'Kolekce, dotazy LINQ a grafika ve Windows.', lessons: lessons('kol lin gui') },
+  { id: 'ktv', name: 'Návrh a kvalita kódu', desc: 'Návrhové vzory, refaktoring a testy.', lessons: lessons('vzo tst') }
+], { mix: 'Všechno dohromady' });
+
+let no = 0;
+export const KTS_QUESTIONS = KTS_ORAL.map(g => ({ name: g.name, items: g.items.map(([q, ...a]) => ({ n: ++no, q, a })) }));
