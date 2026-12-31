@@ -1,4 +1,4 @@
-// Panďulák jménem Tomáš, který se na úvodní stránce prochází před kolejemi a pokaždé řekne jeden IT vtip. Klepnutím řekne další.
+// Panďulák jménem Tomáš (ve dne žák s batohem, v noci hlídač s baterkou, přepíná kolej.css podle data-cas), který se na úvodní stránce prochází před kolejemi a pokaždé řekne jeden IT vtip. Klepnutím řekne další.
 export const JOKES = [
   'Přijde SQL dotaz do baru, dojde ke dvěma stolům a ptá se: „Můžu se k vám připojit?“',
   'Existuje 10 druhů lidí: ti, co rozumí dvojkové soustavě, a ti, co ne.',
@@ -53,10 +53,13 @@ export function nextJoke() {
   try { localStorage.setItem(KEY, last); } catch (e) { }
   return JOKES[last];
 }
-const BODY = '<svg viewBox="0 0 44 66" aria-hidden="true"><path class="leg a" d="M19 43v18h5" /><path class="leg b" d="M25 43v18h5"/>' +
-  '<rect x="8" y="26" width="10" height="15" rx="4" fill="#3f8f86"/><rect x="13" y="24" width="18" height="22" rx="7" fill="#e4513d"/>' +
-  '<path class="arm" d="M23 29v11h6"/><circle cx="23" cy="14" r="9.5" fill="#ffd9b8"/>' +
-  '<path d="M12.5 12a10.5 10.5 0 0 1 21 0z" fill="#ffc05c"/><rect x="11.5" y="10" width="23" height="4.5" rx="2.2" fill="#f09a2c"/><circle cx="23" cy="1.8" r="2.6" fill="#f09a2c"/>' +
+// čepice zvlášť, kopírují ji i agenti ve scenky.js
+export const CAP = '<g class="den"><path d="M12.5 12a10.5 10.5 0 0 1 21 0z" fill="#ffc05c"/><rect x="11.5" y="10" width="23" height="4.5" rx="2.2" fill="#f09a2c"/><circle cx="23" cy="1.8" r="2.6" fill="#f09a2c"/></g>' +
+  '<g class="noc"><path d="M12 12q-1-9 11-9.500 11 .5 11 9.500z" fill="#2f7f8f"/><path d="M12 12h26" stroke="#1d5663" stroke-width="3.500" stroke-linecap="round"/><path d="M23 5l1 2 2.200.300-1.600 1.500.4 2.200-2-1-2 1 .4-2.200-1.600-1.500 2.200-.300z" fill="#ffe04a"/></g>';
+const BODY = '<svg viewBox="0 0 44 66" aria-hidden="true"><path class="noc beam" d="M42 38L150 8v62z" fill="#ffe27a"/><path class="leg a" d="M19 43v18h5" /><path class="leg b" d="M25 43v18h5"/>' +
+  '<g class="den"><rect x="8" y="26" width="10" height="15" rx="4" fill="#3f8f86"/><rect x="13" y="24" width="18" height="22" rx="7" fill="#e4513d"/><path class="arm" d="M23 29v11h6"/></g>' +
+  '<g class="noc"><rect x="13" y="24" width="18" height="22" rx="7" fill="#2f7f8f"/><path d="M15 25h5l2.500 5 2.500-5h4v20H15z" fill="#ffe04a"/><path d="M15 37h14" stroke="#fffaf5" stroke-width="3.500"/><path d="M22 32l9 6" stroke="#2f7f8f" stroke-width="5" stroke-linecap="round"/><rect x="31" y="35" width="11" height="6" rx="2" fill="#5d6a86"/><rect x="39" y="34" width="3.500" height="8" rx="1" fill="#ffe27a"/></g>' +
+  '<circle cx="23" cy="14" r="9.5" fill="#ffd9b8"/>' + CAP +
   '<g fill="#2c1a40"><circle cx="25" cy="17" r="1.4"/><circle cx="30" cy="17" r="1.4"/></g><path d="M25 20.5q2.5 1.8 5 0" fill="none" stroke="#2c1a40" stroke-width="1.3" stroke-linecap="round"/></svg>';
 export const guy = () => '<p class="bubble" id="bubble" aria-live="polite" hidden><b>Tomáš</b><span></span></p><button class="guy" id="guy" aria-label="Tomáš, říct další vtip">' + BODY + '</button>';
 

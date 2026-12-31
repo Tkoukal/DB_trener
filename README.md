@@ -72,8 +72,8 @@ npm run build    # produkční build do dist/
 | `src/app.js` | rozhraní aplikace; předměty v úvodním menu jsou v `COURSES` |
 | `src/kolej.css` | vzhled „Kolej v noci“: barvy pro den a noc, domy a okna; na výrazné ploše má text barvu `--onb` |
 | `src/obloha.js` | slunce, měsíc a barvy nebe podle času v Praze |
-| `src/pandulak.js` | Tomáš na úvodní stránce a jeho IT vtipy (`JOKES`) |
-| `src/scenky.js` | krátké scénky mezi domy na úvodu (houpačka na kabelu, souboj na střechách, klony v oknech) |
+| `src/pandulak.js` | Tomáš na úvodní stránce (ve dne žák, v noci hlídač) a jeho IT vtipy (`JOKES`) |
+| `src/scenky.js` | krátké scénky mezi domy na úvodu (houpačka na kabelu, souboj na střechách, agenti v oknech, faraon, učitelé, pár v okně) a kolemjdoucí (ve dne žáci, v noci loupežníci) |
 | `public/jak-funguje.html` | samostatná stránka s přehledem stavby aplikace a ER diagramy |
 
 ### Přidání úlohy
