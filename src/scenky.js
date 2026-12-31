@@ -40,6 +40,46 @@ const HRDINA = svg(110, 84, '<g class="jet"><path d="M20 44L0 50l18 6z" fill="#f
   '<path d="M64 42q10 8 24 8" fill="none" stroke="#ff9d2e" stroke-width="7" stroke-linecap="round"/><circle cx="91" cy="50" r="4" fill="#e8b48c"/>' +
 '<g transform="rotate(-14 94 64)"><rect x="80" y="52" width="28" height="30" rx="5" fill="#ff8fb0"/><path d="M80 66V57a5 5 0 0 1 5-5h18a5 5 0 0 1 5 5v9z" fill="#4f8fe0"/><path d="M80 66h28" stroke="#fffaf5" stroke-width="3"/></g>');
 
+// faraon na trůnu na saních, nad hlavami studentů práská bičem
+const FARAON = svg(130, 120, '<path d="M4 112h112q10 0 12-10" fill="none" stroke="#8a5436" stroke-width="7" stroke-linecap="round"/><path d="M18 108V98M98 108V98" stroke="#8a5436" stroke-width="6"/><rect x="8" y="90" width="100" height="9" rx="3" fill="#b9753f"/>' +
+  '<path d="M18 90V36q0-6 6-6h6v60z" fill="#e0a526"/><rect x="18" y="68" width="50" height="22" rx="3" fill="#e0a526"/><path d="M24 74h38v10H24z" fill="#c23b5a"/>' +
+  '<path d="M34 70V52q0-9 11-9h8q10 0 10 9v18z" fill="#c98a5c"/><path d="M32 47q17 14 33 0l-3 11q-13 8-27 0z" fill="#2fa39a"/><path d="M36 53q13 9 25 0" fill="none" stroke="#ffd23f" stroke-width="2.500"/><path d="M34 66h36l6 16H38z" fill="#fffaf5"/><path d="M50 67l12 1 4 14H53z" fill="#ffd23f"/><path d="M70 82v7h9" fill="none" stroke="#c98a5c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<path d="M34 50q-4-34 16-36 20 2 16 36l-7 0V26H41v24z" fill="#2f6fc4"/><path d="M35 42h6M34.500 35h6.500M36 28h5M59 42h7M59 35h7M59 28h5" stroke="#ffd23f" stroke-width="2.500"/><rect x="40" y="22" width="20" height="23" rx="8" fill="#c98a5c"/><path d="M38 24q12-8 24 0v-4q-12-8-24 0z" fill="#ffd23f"/><path d="M51 17q5-7 1-10" fill="none" stroke="#6fd79a" stroke-width="3" stroke-linecap="round"/>' +
+  eyes(48, 56, 31, 1.7) + '<path d="M44 27l6 1.500M60 27l-5 1.500" stroke="#2c1a40" stroke-width="1.600" stroke-linecap="round"/><path d="M48 39q5-4 9 0" fill="none" stroke="#2c1a40" stroke-width="1.500" stroke-linecap="round"/><path d="M52 45v8" stroke="#2f6fc4" stroke-width="4" stroke-linecap="round"/>' +
+  '<g class="whip"><path d="M60 54L78 44" stroke="#c98a5c" stroke-width="6.500" stroke-linecap="round"/><path d="M78 46l5-12" stroke="#8a5436" stroke-width="4" stroke-linecap="round"/><path d="M83 34Q104-8 134 12t44-6" fill="none" stroke="#7a452b" stroke-width="2.500" stroke-linecap="round"/><path class="crack" d="M180-6v-8M187 0l7-5M187 8l8 3" stroke="#ffd23f" stroke-width="2.500" stroke-linecap="round"/></g>');
+// student v zápřahu, pokaždé jiné triko, vlasy a batoh
+const SKIN = ['#ffd9b8', '#e8b48c', '#b97a50', '#f3c6a0'], SHIRT = ['#e4513d', '#2fa39a', '#ffc05c', '#6f8fe0', '#d673a8', '#7fbf5a'], HAIR = ['#5b3524', '#2c1a40', '#c9772e', '#e8c15a', '#8a4f9e'];
+const student = i => svg(34, 52, '<g transform="rotate(14 17 48)"><path class="leg a" d="M15 34v15h4" /><path class="leg b" d="M19 34v15h4"/><rect x="3" y="18" width="9" height="14" rx="4" fill="' + SHIRT[(i + 2) % 6] + '"/><rect x="8" y="17" width="15" height="20" rx="6" fill="' + SHIRT[i % 6] + '"/>' +
+  '<circle cx="17" cy="10" r="7.500" fill="' + SKIN[i % 4] + '"/><path d="M9 11Q7 1 17 1.500q8 0 8 6-8-2-12 0-1 3-4 3.500z" fill="' + HAIR[i % 5] + '"/>' + (i % 3 ? '' : '<circle cx="9" cy="6" r="4" fill="' + HAIR[i % 5] + '"/>') + eyes(18.5, 23, 11, 1.1) + '<path d="M18.500 15q2-1.500 4 0" fill="none" stroke="#2c1a40" stroke-width="1.100" stroke-linecap="round"/><path d="M16 22l12 4" stroke="' + SKIN[i % 4] + '" stroke-width="4" stroke-linecap="round"/></g>');
+
+// učitelé jsou vymyšlené typy, ne skuteční lidé: vlasy a doplňky, barva oblečení, věc v ruce, hlášky
+const GLASSES = '<g fill="none" stroke="#2c1a40" stroke-width="1.500"><circle cx="27" cy="21" r="3.800"/><circle cx="35.500" cy="21" r="3.800"/></g>';
+export const TEACHERS = [
+  { skin: '#ffd9b8', top: '#7a4fa3', legs: '#5d6a86', // databáze: drdol a ukazovátko
+    head: '<circle cx="19" cy="7" r="6" fill="#8d8796"/><path d="M15 21Q12 7 27 7q11 0 11 9-10-3-15 0-3 5-8 5z" fill="#8d8796"/>' + GLASSES, item: '<path d="M37 44L56 20" stroke="#b9753f" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="20" r="2.500" fill="#e23b4e"/>',
+    lines: ['Kdo zapomněl WHERE, ať se přihlásí. Děkuju, celá tabulka.', 'Tohle ve zkoušce nebude. Ale zeptám se na to.'] },
+  { skin: '#f3c6a0', top: '#3f8f6b', legs: '#6b4a3a', // matika: plnovous a křída
+    head: '<path d="M17 23q0 16 13 16 11 0 9-15-4 4-9 3-7 1-13-4z" fill="#c9772e"/><path d="M17 17q3-5 6-6M37 12q2 2 2 4" stroke="#c9772e" stroke-width="4" stroke-linecap="round"/>', item: '<rect x="40" y="36" width="4" height="11" rx="1.500" fill="#fffaf5" transform="rotate(25 42 41)"/><g fill="#fffaf5" opacity=".7"><circle cx="22" cy="48" r="2"/><circle cx="29" cy="54" r="1.500"/></g>',
+    lines: ['Důkaz je zřejmý. Nechám ho za domácí úkol.', 'Vyšlo vám minus tři stoly? Tak je hezky vyrobte.'] },
+  { skin: '#b97a50', top: '#fffaf5', legs: '#8a5436', // ekonomie: kšandy a prasátko
+    head: '<path d="M16 19Q14 6 28 6t12 10q-6-4-12-3-8 0-12 6z" fill="#2c1a40"/>', item: '<path d="M18 38v20M32 38v20" stroke="#e23b4e" stroke-width="3"/><ellipse cx="43" cy="46" rx="8" ry="6" fill="#ff8fb0"/><path d="M41 41h5" stroke="#b9466b" stroke-width="1.800"/><circle cx="48" cy="45" r="1" fill="#2c1a40"/>',
+    lines: ['Zadarmo není nic. Ani tahle konzultace.', 'Poptávka po zápočtech roste, nabídka je bohužel pevná.'] },
+  { skin: '#ffd0ad', top: '#e4513d', legs: '#3b67c9', // němčina: šála a slovník
+    head: '<path d="M15 32Q10 8 27 7q15 0 12 15-3-7-9-8-6 6-9 6 0 8-2 13z" fill="#e8c15a"/>', item: '<path d="M17 34q9 6 17 0" stroke="#ffc46b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M20 36v14" stroke="#ffc46b" stroke-width="5" stroke-linecap="round"/><rect x="36" y="38" width="13" height="16" rx="2" fill="#2fa39a"/><path d="M39 43h7M39 47h7" stroke="#fffaf5" stroke-width="1.500"/>',
+    lines: ['Der, die, das. Hádejte dál, šance je jedna ku třem.', 'Sloveso přijde na konec. Stejně jako vy na přednášku.'] },
+  { skin: '#e8b48c', top: '#5d6a86', legs: '#4a3a5e', // programování: kapuce a obří hrnek
+    head: '<path d="M14 30Q9 5 27 5t14 20q-1-13-13-13-10 0-9 18z" fill="#465270"/><path d="M21 15q6-5 14-1" stroke="#5b3524" stroke-width="4" stroke-linecap="round" fill="none"/>', item: '<rect x="37" y="36" width="13" height="14" rx="2.500" fill="#ffc46b"/><path d="M50 39q6 3 0 8" fill="none" stroke="#ffc46b" stroke-width="2.500"/><path d="M41 32q2-3 0-6M46 32q2-3 0-6" fill="none" stroke="#fffaf5" stroke-width="1.600" opacity=".8"/>',
+    lines: ['Mně to funguje. Vám to fungovat nemusí, vy to máte na známku.', 'Dokumentace? Tu píšeme zásadně den po odevzdání.'] },
+  { skin: '#ffd9b8', top: '#2f7f8f', legs: '#7a4f63', small: true, // právo: malá paní s červenými kudrlinkami a kloboučkem, tlustým zákoníkem a paragrafem místo hole
+    head: '<g fill="#d9342b"><circle cx="16" cy="27" r="5"/><circle cx="15" cy="20" r="5.500"/><circle cx="18" cy="13" r="5.500"/><circle cx="26" cy="10" r="5.500"/><circle cx="34" cy="12" r="5"/></g><ellipse cx="26" cy="8" rx="13" ry="2.600" fill="#6f5aa8"/><path d="M18 8q1-7 8-7t8 7z" fill="#6f5aa8"/><circle cx="33" cy="4.500" r="2.800" fill="#ffc46b"/>' + GLASSES, item: '<rect x="12" y="42" width="15" height="18" rx="2" fill="#8a5436"/><path d="M15 47h9M15 51h9" stroke="#ffd23f" stroke-width="1.500"/><path d="M46 78V56" stroke="#b9753f" stroke-width="3.500" stroke-linecap="round"/><text x="46" y="54" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="24" fill="#ffc46b">§</text>',
+    lines: ['Z práva nikoho nepustím.'] },
+  { skin: '#e8b48c', top: '#ffc05c', legs: '#39418a', // automaty: pleš, motýlek a výherní automat pod paží
+    head: '<path d="M22 13q3-3 7-2.500" fill="none" stroke="#fffaf5" stroke-width="2.500" stroke-linecap="round" opacity=".8"/><path d="M25 16.500q2.500-1.500 4 0M33 16.500q2-1.500 4 0" fill="none" stroke="#5b3524" stroke-width="1.800" stroke-linecap="round"/><circle cx="17" cy="22" r="2.800" fill="#d49a70"/>', item: '<path d="M28 35l-6-3.500v7zM28 35l6-3.500v7z" fill="#c23b5a"/><rect x="35" y="36" width="24" height="24" rx="4" fill="#e23b4e"/><rect x="38" y="41" width="18" height="9" rx="1.500" fill="#fffaf5"/><circle cx="41.500" cy="45.500" r="2" fill="#6fbf4a"/><circle cx="47" cy="45.500" r="2" fill="#e23b4e"/><circle cx="52.500" cy="45.500" r="2" fill="#ff9d2e"/><path d="M42 55h10" stroke="#ffd23f" stroke-width="2.500" stroke-linecap="round"/><path d="M59 48h2V38" stroke="#aab4c8" stroke-width="2" fill="none"/><circle cx="60.500" cy="37" r="2.200" fill="#ffd23f"/>',
+    lines: ['Automaty… Možná čekáte melounky, jablíčka, třešničky. Ale neee, tyhle automaty dělat nebudeme!'] }
+];
+const teacher = t => svg(62, 82, '<g' + (t.small ? ' transform="translate(8 18) scale(.78)"' : '') + '><path class="leg a" d="M23 56v22h6" stroke="' + t.legs + '"/><path class="leg b" d="M30 56v22h6" stroke="' + t.legs + '"/><rect x="13" y="32" width="25" height="30" rx="9" fill="' + t.top + '"/><circle cx="28" cy="21" r="11.500" fill="' + t.skin + '"/>' + t.head + eyes(27.5, 35, 21, 1.5) +
+  '<path d="M28 27.500q4 2 7 0" fill="none" stroke="#2c1a40" stroke-width="1.500" stroke-linecap="round"/><path d="M26 40l12 5" stroke="' + t.skin + '" stroke-width="5.500" stroke-linecap="round"/>' + t.item + '</g>');
+
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const done = a => a.finished.catch(() => { });
@@ -61,7 +101,11 @@ async function swing(layer) {
   const len = Math.min(...houses.map(h => h.y)) - top + 10, reach = len * Math.sin(80 * Math.PI / 180) - 60;
   const a = reach < W / 2 ? reach : W / 2, from = dir > 0 ? a : W - a, el = add(layer, 'swing', '<i style="height:' + len + 'px"></i><div>' + PATICKA + '</div>', 0, top);
   el.style.setProperty('--len', len + 'px'); el.lastChild.style.transform = 'scaleX(' + dir + ')';
-  await done(el.animate([{ transform: 'translateX(' + from + 'px) rotate(' + 80 * dir + 'deg)' }, { transform: 'translateX(' + (W - from) + 'px) rotate(' + -80 * dir + 'deg)' }], { duration: 3200, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' }));
+  // přiletí, dvakrát se zhoupne nad domy a odletí na druhé straně
+  const wide = Math.asin(Math.min(.8, W * .32 / len)) * 180 / Math.PI, pose = (x, deg) => 'translateX(' + x + 'px) rotate(' + deg * dir + 'deg)', mid = W / 2;
+  const steps = [[from, 80, 0], [mid, -wide, 3000], [mid, wide, 2600], [mid, -wide, 2600], [mid, wide, 2600], [W - from, -80, 3200]], total = steps.reduce((t, k) => t + k[2], 0);
+  let t = 0;
+  await done(el.animate(steps.map(([x, deg, ms]) => ({ transform: pose(x, deg), offset: (t += ms) / total, easing: 'cubic-bezier(.45,.05,.55,.95)' })), { duration: total, fill: 'both' }));
 }
 
 // Tomáš přitáhne klávesu Ctrl+Z, vtipálek zhasne dům, Tomáš na ni skočí a hlídač zase rozsvítí
@@ -77,16 +121,16 @@ async function duel(layer, guard, prank) {
   };
   await done(beam.animate([{ opacity: 0 }, { opacity: .4 }, { opacity: .1 }, { opacity: .4 }], { duration: 500, fill: 'both' })); await wait(300);
   const face = { x: g.x - 14, y: g.y - 14 }, over = { x: -40, y: g.y - 60 };
-  for (let i = 0; i < 2; i++) { hop(prank); const f = fly(p, i ? over : { x: -40, y: g.y - 20 }, 40 + 25 * i, 1100); await wait(750); hop(guard); await f; } // dvakrát vedle
-  hop(prank); await fly(p, face, 60, 1000); hop(guard); await fly(face, { x: p.x + 24, y: p.y - 4 }, 70, 800);
-  const bonk = prank.animate([{ rotate: '0deg' }, { rotate: '12deg' }, { rotate: '-9deg' }, { rotate: '0deg' }], { duration: 500 }); await done(bonk);
+  for (let i = 0; i < 2; i++) { hop(prank); const f = fly(p, i ? over : { x: -40, y: g.y - 20 }, 40 + 25 * i, 1900); await wait(1300); hop(guard); await f; await wait(500); } // dvakrát vedle
+  hop(prank); await fly(p, face, 60, 1800); hop(guard); await fly(face, { x: p.x + 24, y: p.y - 4 }, 70, 1500);
+  const bonk = prank.animate([{ rotate: '0deg' }, { rotate: '12deg' }, { rotate: '-9deg' }, { rotate: '0deg' }], { duration: 900 }); await done(bonk);
   await done(beam.animate([{ opacity: .4 }, { opacity: 0 }], { duration: 250, fill: 'both' })); beam.remove();
 }
 
 async function roofs(layer) {
   const { W, H, houses } = town(layer), l = houses[0], r = houses.at(-1), tom = actor; if (!tom?.el.isConnected) return;
   const up = (h, html, x, w, hgt) => { const el = add(layer, 'perch', html, x, h.y - hgt); el.style.cssText += 'width:' + w + 'px;height:' + hgt + 'px'; return el; };
-  const move = (el, show) => done(el.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out', fill: 'both', direction: show ? 'normal' : 'reverse' }));
+  const move = (el, show) => done(el.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 700, easing: 'ease-out', fill: 'both', direction: show ? 'normal' : 'reverse' }));
   const tx = () => { const b = tom.el.getBoundingClientRect(); return b.left + b.width / 2 - layer.getBoundingClientRect().left; };
   tom.hold();
   const dir = tx() < W / 2 ? 1 : -1, off = -dir * 66, key = add(layer, 'key', KLAVESA + '<i></i>', tx() + off - 38, H - 48); // klávesa jede za Tomášem na provázku
@@ -94,8 +138,8 @@ async function roofs(layer) {
   await done(key.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 300 }));
   let pull = true; (function follow() { if (!pull || !layer.isConnected) return; key.style.left = tx() + off - 38 + 'px'; requestAnimationFrame(follow); })();
   await tom.walk(dir * 90); pull = false; key.classList.add('parked');
-  const prank = up(r, VTIPALEK, r.x + r.w - 64, 64, 52); await move(prank, true); await wait(900);
-  r.el.classList.add('out'); await wait(1100);
+  const prank = up(r, VTIPALEK, r.x + r.w - 64, 64, 52); await move(prank, true); await wait(1500);
+  r.el.classList.add('out'); await wait(1700);
   const kx = key.offsetLeft + 38 - tx(), hop = tom.el.animate([{ translate: '0 0' }, { translate: kx / 2 + 'px -70px', offset: .5 }, { translate: kx + 'px -36px', offset: .9 }, { translate: kx + 'px -32px' }], { duration: 650, easing: 'ease-in-out', fill: 'forwards' });
   await done(hop); key.classList.add('down');
   const guard = up(l, HLIDAC, l.x, 48, 52); await move(guard, true); await wait(400);
@@ -119,20 +163,20 @@ async function copyGuy(layer) {
     const b = add(layer, 'bubble', '<span>' + text + '</span>', 0, 0), left = Math.min(Math.max(x - b.offsetWidth / 2, 20), W - b.offsetWidth - 20);
     b.style.left = left + 'px'; b.style.top = 'auto'; b.style.setProperty('--tip', Math.min(Math.max(x - left, 20), b.offsetWidth - 20) + 'px'); return b;
   };
-  let b = say('Pane Tomáši! Vás si vložíme ještě jednou.'); await wait(1900);
+  let b = say('Pane Tomáši! Vás si vložíme ještě jednou.'); await wait(2800);
   const n = Math.min(6, Math.floor((W - 40) / 62)), step = (W - 40) / n;
   for (let i = 0; i < n; i++) {
     const cx = 20 + step * (i + .5), el = add(layer, 'guy copy', agent(true), cx, 0); el.style.top = 'auto'; if (i % 2) el.classList.add('left');
-    pop(el); out.push({ el, x: cx, y: H, s: 66 }); await wait(230);
+    pop(el); out.push({ el, x: cx, y: H, s: 66 }); await wait(380);
   }
-  b.remove(); b = say('Hotovo. Vloženo řádků: ' + n + '. Unikátní klíč nikdo nehlídal.'); await wait(2600); b.remove();
+  b.remove(); b = say('Hotovo. Vloženo řádků: ' + n + '. Unikátní klíč nikdo nehlídal.'); await wait(3600); b.remove();
   return out;
 }
 async function clones(layer) {
   const { W, houses, wins } = town(layer), spots = wins.map(w => ({ x: w.x + w.w / 2, y: w.y + w.h, s: Math.min(w.h * 1.25, Math.max(w.w, 11)) }));
   for (const h of houses) for (let x = h.x + 14; x < h.x + h.w - 8; x += 30) spots.push({ x, y: h.y, s: 22 });
   for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
-  const T = 9000;
+  const T = 13000;
   const all = spots.map((p, i) => {
     const el = add(layer, 'clone', AGENT, p.x - p.s / 2, p.y - p.s); el.style.width = el.style.height = p.s + 'px';
     el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.2)', offset: .7 }, { transform: 'none' }], { duration: 260, delay: spread(i, spots.length) * T, fill: 'both' });
@@ -141,13 +185,56 @@ async function clones(layer) {
   await wait(3000); const copies = await copyGuy(layer); all.push(...copies);
   await Promise.all(all.flatMap(c => c.el.getAnimations().map(done))); await wait(500);
   // hrdina proletí přes celou scénu a gumou smaže každého, koho mine
-  const T2 = 2600, cy = Math.max(Math.min(...houses.map(h => h.y)) - 20, 60), hero = add(layer, 'hero', HRDINA, 0, cy - 42), px = x => 'translateX(' + (x - 55) + 'px)';
-  add(layer, 'stamp', 'DELETE', W / 2, cy + 50).animate([{ opacity: 0, transform: 'translateX(-50%) rotate(-6deg) scale(1.8)' }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .15 }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .8 }, { opacity: 0, transform: 'translateX(-50%) rotate(-6deg)' }], { duration: 1700, delay: T2 / 2, fill: 'both' });
-  const gone = all.map(c => done(c.el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(5px) skewX(-14deg)', opacity: .7, offset: .3 }, { transform: 'translateX(-5px) skewX(14deg)', opacity: .35, offset: .65 }, { transform: 'translateX(8px) scaleY(.2)', opacity: 0 }], { duration: 420, delay: Math.max(0, (c.x + 40) / (W + 150) * T2), fill: 'both' })));
-  await Promise.all([...gone, wait(T2 / 2 + 1700), done(hero.animate([{ transform: px(-70) }, { transform: px(W + 80) }], { duration: T2, easing: 'linear', fill: 'both' }))]);
+  const T2 = 5000, cy = Math.max(Math.min(...houses.map(h => h.y)) - 20, 60), hero = add(layer, 'hero', HRDINA, 0, cy - 42), px = x => 'translateX(' + (x - 55) + 'px)';
+  add(layer, 'stamp', 'DELETE', W / 2, cy + 50).animate([{ opacity: 0, transform: 'translateX(-50%) rotate(-6deg) scale(1.8)' }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .15 }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .8 }, { opacity: 0, transform: 'translateX(-50%) rotate(-6deg)' }], { duration: 2400, delay: T2 / 2, fill: 'both' });
+  const gone = all.map(c => done(c.el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(5px) skewX(-14deg)', opacity: .7, offset: .3 }, { transform: 'translateX(-5px) skewX(14deg)', opacity: .35, offset: .65 }, { transform: 'translateX(8px) scaleY(.2)', opacity: 0 }], { duration: 700, delay: Math.max(0, (c.x + 40) / (W + 150) * T2), fill: 'both' })));
+  await Promise.all([...gone, wait(T2 / 2 + 2400), done(hero.animate([{ transform: px(-70) }, { transform: px(W + 80) }], { duration: T2, easing: 'linear', fill: 'both' }))]);
 }
 
-const SCENES = [swing, roofs, clones], KEY = 'dbtrener-scenka'; // příště pokračuje další scénkou
+// bublina, která drží nad mluvčím a nevyjede z obrazovky
+function speak(layer, text, at, bottom) {
+  const b = add(layer, 'bubble', '<span>' + text + '</span>', 0, 0), W = layer.clientWidth; b.style.top = 'auto'; b.style.bottom = bottom + 'px';
+  (function follow() {
+    if (!b.isConnected) return;
+    const x = at(), left = Math.min(Math.max(x - b.offsetWidth / 2, 12), W - b.offsetWidth - 12);
+    b.style.left = left + 'px'; b.style.setProperty('--tip', Math.min(Math.max(x - left, 20), b.offsetWidth - 20) + 'px'); requestAnimationFrame(follow);
+  })();
+  return b;
+}
+
+// dvacet studentů táhne faraona přes celý dvůr
+const PULLERS = 20;
+async function pharaoh(layer) {
+  const W = layer.clientWidth, len = 140 + PULLERS * 17 + 40, train = add(layer, 'train', '<div class="sled">' + FARAON + '</div><i class="rope" style="width:' + (PULLERS * 17 + 26) + 'px"></i>', 0, 0);
+  train.style.top = 'auto'; train.style.width = len + 'px';
+  for (let i = 0; i < PULLERS; i++) { const el = add(train, 'puller', student(i), 146 + i * 17, 0); el.style.top = 'auto'; el.style.bottom = i % 2 ? '0' : '7px'; el.style.zIndex = i % 2 ? 2 : 0; el.style.setProperty('--d', -(i * .37 % 1.1) + 's'); }
+  const ms = Math.min(28e3, Math.max(19e3, (W + len) / 60 * 1000)), go = train.animate([{ transform: 'translateX(' + -len + 'px)' }, { transform: 'translateX(' + W + 'px)' }], { duration: ms, easing: 'linear', fill: 'both' });
+  const say = async (text, x, from, to) => {
+    await wait(Math.max(0, from * ms - (go.currentTime || 0))); if (!train.isConnected) return;
+    const b = speak(layer, text, () => train.getBoundingClientRect().left - layer.getBoundingClientRect().left + x, 134);
+    await wait((to - from) * ms); b.remove();
+  };
+  const f = x => (x + len) / (W + len), sled = f(40 - 50), end = f(W - 50); // kdy je faraon na obrazovce
+  const m = sled + (end - sled) * .5;
+  await Promise.all([done(go), say('Táhněte! Pyramida se odevzdává do půlnoci!', 52, sled, m - .01), say('A neměl to být projekt pro dva?', W < 700 ? 200 : 330, m, m + (end - sled) * .4)]);
+}
+
+// přijdou dva učitelé, každý řekne svou hlášku a zase odejde
+let staff = [];
+async function teachers(layer) {
+  const W = layer.clientWidth, H = layer.clientHeight, turn = Math.random() < .5 ? 1 : 0;
+  for (let i = 0; i < 2; i++) {
+    if (!staff.length) staff = TEACHERS.map(t => [Math.random(), t]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const t = staff.pop(), right = (i + turn) % 2, el = add(layer, 'teacher walk', '<div>' + teacher(t) + '</div>', 0, H - 82), stop = W * (right ? .64 : .36) - 31, from = right ? W + 10 : -72, to = right ? -72 : W + 10;
+    if (right) el.classList.add('left');
+    const go = (a, b) => done(el.animate([{ transform: 'translateX(' + a + 'px)' }, { transform: 'translateX(' + b + 'px)' }], { duration: Math.abs(b - a) / Math.max(90, W / 9) * 1000, easing: 'linear', fill: 'both' }));
+    await go(from, stop); el.classList.remove('walk'); await wait(300); if (!el.isConnected) return;
+    const text = t.lines[Math.floor(Math.random() * t.lines.length)], b = speak(layer, text, () => stop + 31, t.small ? 80 : 96);
+    await wait(2600 + text.length * 60); b.remove(); el.classList.add('walk'); await go(stop, to); el.remove();
+  }
+}
+
+const SCENES = [swing, roofs, clones, pharaoh, teachers], KEY = 'dbtrener-scenka'; // příště pokračuje další scénkou
 function nextScene() {
   let i = 0; try { i = (+localStorage.getItem(KEY) || 0) % SCENES.length; localStorage.setItem(KEY, (i + 1) % SCENES.length); } catch (e) { i = Math.floor(Math.random() * SCENES.length); }
   return SCENES[i];

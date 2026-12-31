@@ -19,7 +19,27 @@ export const JOKES = [
   'Zkoušel jsi to vypnout a zapnout? Zkoušku bohužel restartovat nejde.',
   'Každý atribut závisí na klíči, celém klíči a ničem jiném než na klíči. K tomu mi dopomáhej Codd.',
   'Proč se rozešly dvě tabulky? Neměly mezi sebou žádný vztah.',
-  'Programátor jde spát a dá si na stolek dvě sklenice. Plnou, kdyby měl žízeň, a prázdnou, kdyby neměl.'
+  'Programátor jde spát a dá si na stolek dvě sklenice. Plnou, kdyby měl žízeň, a prázdnou, kdyby neměl.',
+  'Primární klíč hledá vztah. Prý ale jen vážný, žádné NULL.',
+  'Na kolejích máme transakční lednici: buď tam zůstane celý oběd, nebo nic. Zatím vždycky nic.',
+  'Můj spánek je jako LEFT JOIN: já přijdu vždycky, on jen někdy.',
+  'Udělal jsem si index na ponožky. Vyhledávání je rychlé, ale praní trvá dvakrát déle.',
+  'Zapomněl jsem WHERE u UPDATE. Teď se celá kolej jmenuje Tomáš.',
+  '„Máš to zálohované?“ „Jasně, na stejném disku.“',
+  'Kartézský součin: pozveš tři kluky a čtyři holky a najednou řešíš dvanáct vztahů.',
+  'Můj kód nemá chyby. Má jen nečekané funkce.',
+  'GROUP BY kamarádi HAVING COUNT(piva) > 0. Vrátilo to celé patro.',
+  'Test jsem psal v ROLLBACKu. Po odevzdání si nic nepamatuju.',
+  'Wi-Fi na koleji je jako NULL: nevíš, jestli je, a porovnávat ji nemá smysl.',
+  'Učím se normalizaci. Pokoj už mám ve třetí normální formě: každá ponožka je v jiné tabulce.',
+  'Proč šel cizí klíč k psychologovi? Pořád se na někoho odkazoval.',
+  'Debugování je detektivka, ve které jsi vyšetřovatel, svědek i pachatel.',
+  '„Kdy to bude hotové?“ „Už jen poslední procento.“ To bylo v říjnu.',
+  'Komentář v kódu: „Tohle nemazat, nevím proč.“ Autor: já, včera.',
+  'Napsal jsem rekurzivní nákupní seznam. První položka: koupit věci z tohoto seznamu.',
+  'Můj počítač má uspávání. Já mám přednášku od osmi. Výsledek je stejný.',
+  'Deadlock na koleji: já čekám na sprchu, spolubydlící na můj ručník.',
+  'Projekce je, když z celého skripta umíš jen názvy kapitol.'
 ];
 const KEY = 'dbtrener-vtip'; // pořadí posledního vtipu, ať se po otevření neopakuje
 let bag = [], last = -1;
