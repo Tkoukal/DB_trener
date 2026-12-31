@@ -33,7 +33,7 @@ export function nextJoke() {
   try { localStorage.setItem(KEY, last); } catch (e) { }
   return JOKES[last];
 }
-const BODY = '<svg viewBox="0 0 44 66" aria-hidden="true"><path class="leg a" d="M19 43v18h5" /><path class="leg b" d="M25 43v18h5"/>' +
+export const BODY = '<svg viewBox="0 0 44 66" aria-hidden="true"><path class="leg a" d="M19 43v18h5" /><path class="leg b" d="M25 43v18h5"/>' +
   '<rect x="8" y="26" width="10" height="15" rx="4" fill="#3f8f86"/><rect x="13" y="24" width="18" height="22" rx="7" fill="#e4513d"/>' +
   '<path class="arm" d="M23 29v11h6"/><circle cx="23" cy="14" r="9.5" fill="#ffd9b8"/>' +
   '<path d="M12.5 12a10.5 10.5 0 0 1 21 0z" fill="#ffc05c"/><rect x="11.5" y="10" width="23" height="4.5" rx="2.2" fill="#f09a2c"/><circle cx="23" cy="1.8" r="2.6" fill="#f09a2c"/>' +
@@ -42,6 +42,7 @@ export const guy = () => '<p class="bubble" id="bubble" aria-live="polite" hidde
 
 const SPEED = 34, HALF = 22; // px za sekundu, půl šířky postavy
 const wait = ms => new Promise(r => setTimeout(r, ms));
+export let actor = null; // scénky (scenky.js) si přes něj Tomáše na chvíli půjčí
 export function startGuy() {
   const el = document.getElementById('guy'), bub = document.getElementById('bubble'); if (!el) return;
   const yard = el.parentElement, still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -73,6 +74,11 @@ export function startGuy() {
       if (my === turn) await wait(1200 + Math.random() * 1500);
     }
   }
+  actor = {
+    el, hold() { turn++; stop(); bub.hidden = true; },
+    walk: async by => { const from = here(), to = Math.min(Math.max(from + by, HALF), width() - HALF); await walk(to, turn); },
+    release() { stroll(++turn); }
+  };
   el.addEventListener('click', async () => { const my = ++turn; stop(); await say(my); if (my === turn) stroll(my); });
   addEventListener('resize', () => { if (el.isConnected && here() > width() - HALF) { stop(); bub.hidden = true; place(width() - HALF); } });
   (async () => {
