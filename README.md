@@ -74,6 +74,7 @@ npm run build    # produkční build do dist/
 | `src/obloha.js` | slunce, měsíc a barvy nebe podle času v Praze |
 | `src/pandulak.js` | Tomáš na úvodní stránce (ve dne žák, v noci hlídač) a jeho IT vtipy (`JOKES`) |
 | `src/aktualizace.js` | načtení nové verze webu po návratu do aplikace, jen na úvodní stránce |
+| `src/pohyb.js` | omezení pohybu v zařízení a tlačítko Pustit animace na úvodu |
 | `src/scenky.js` | krátké scénky mezi domy na úvodu (houpačka na kabelu, souboj na střechách, agenti v oknech, faraon, učitelé, pár v okně) a kolemjdoucí (ve dne žáci, v noci loupežníci) |
 | `public/jak-funguje.html` | samostatná stránka s přehledem stavby aplikace a ER diagramy |
 

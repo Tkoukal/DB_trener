@@ -1,5 +1,6 @@
 // Krátké scénky na úvodní stránce: občas se samy odehrají mezi domy a zase zmizí. Postavičky jsou vlastní, ze světa kolejí a databází.
 import { actor, CAP } from './pandulak.js';
+import { calm } from './pohyb.js';
 const svg = (w, h, body) => '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true">' + body + '</svg>';
 const eyes = (x1, x2, y, r) => '<g fill="#2c1a40"><circle cx="' + x1 + '" cy="' + y + '" r="' + r + '"/><circle cx="' + x2 + '" cy="' + y + '" r="' + r + '"/></g>';
 
@@ -274,10 +275,10 @@ function nextScene() {
 const FIRST = [12e3, 18e3], GAP = [45e3, 75e3];
 const seen = el => { const r = el.getBoundingClientRect(); return !document.hidden && r.bottom > innerHeight * .25; };
 export async function startScenes() {
-  const layer = document.getElementById('eggs'), still = matchMedia('(prefers-reduced-motion: reduce)'); if (!layer) return;
+  const layer = document.getElementById('eggs'); if (!layer) return;
   await wait(rnd(...FIRST));
   while (layer.isConnected) {
-    if (seen(layer) && !still.matches) {
+    if (seen(layer) && !calm()) {
       const W = layer.clientWidth, turned = () => { if (layer.clientWidth !== W) layer.replaceChildren(); }; // po otočení telefonu by postavičky visely jinde
       addEventListener('resize', turned);
       await nextScene()(layer); removeEventListener('resize', turned); layer.replaceChildren();
@@ -288,16 +289,15 @@ export async function startScenes() {
 
 // dvorem občas projde další žák, po setmění loupežník, který uteče, když na něj Tomáš posvítí
 export async function startWalkers() {
-  const yard = document.querySelector('.yard'), still = matchMedia('(prefers-reduced-motion: reduce)'); if (!yard) return;
+  const yard = document.querySelector('.yard'); if (!yard) return;
   let last = -1;
   await wait(rnd(1500, 3500));
   while (yard.isConnected) {
-    if (!still.matches && seen(yard.closest('.sky')) && yard.querySelectorAll('.walker').length < 4) {
+    if (!calm() && seen(yard.closest('.sky')) && yard.querySelectorAll('.walker').length < 4) {
       let i; do i = Math.floor(Math.random() * 60); while (i % 6 === last); last = i % 6; // dva po sobě nemají stejné triko
       const el = document.createElement('div'), left = Math.random() < .5, out = yard.getBoundingClientRect().left + 50, a = -out, b = yard.clientWidth + out;
       el.className = 'walker' + (left ? ' left' : ''); el.innerHTML = '<div><div class="den">' + student(i, false) + '</div><div class="noc">' + robber(i) + '</div></div>'; yard.prepend(el);
-      // posun přes left stejně jako u Tomáše, který na iPadu chodí (chodci s transform tam vidět nebyli, příčina neověřená)
-      const go = el.animate([{ left: (left ? b : a) + 'px' }, { left: (left ? a : b) + 'px' }], { duration: (b - a) / rnd(38, 62) * 1000, easing: 'linear', fill: 'both' });
+      const go = el.animate([{ transform: 'translateX(' + (left ? b : a) + 'px)' }, { transform: 'translateX(' + (left ? a : b) + 'px)' }], { duration: (b - a) / rnd(38, 62) * 1000, easing: 'linear', fill: 'both' });
       const spy = setInterval(() => {
         const g = document.getElementById('guy'); if (!g || document.documentElement.dataset.cas !== 'noc') return;
         const d = el.getBoundingClientRect().left - g.getBoundingClientRect().left - 10, ahead = g.classList.contains('left') ? -d : d;

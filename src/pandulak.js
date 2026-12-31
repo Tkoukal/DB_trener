@@ -1,4 +1,5 @@
 // Panďulák jménem Tomáš (ve dne žák s batohem, v noci hlídač s baterkou, přepíná kolej.css podle data-cas), který se na úvodní stránce prochází před kolejemi a pokaždé řekne jeden IT vtip. Klepnutím řekne další.
+import { calm } from './pohyb.js';
 export const JOKES = [
   'Přijde SQL dotaz do baru, dojde ke dvěma stolům a ptá se: „Můžu se k vám připojit?“',
   'Existuje 10 druhů lidí: ti, co rozumí dvojkové soustavě, a ti, co ne.',
@@ -68,14 +69,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 export let actor = null; // scénky (scenky.js) si přes něj Tomáše na chvíli půjčí
 export function startGuy() {
   const el = document.getElementById('guy'), bub = document.getElementById('bubble'); if (!el) return;
-  const yard = el.parentElement, still = matchMedia('(prefers-reduced-motion: reduce)');
+  const yard = el.parentElement;
   let turn = 0, walking = null; // každé klepnutí ukončí předchozí krok
   const width = () => yard.clientWidth, here = () => el.getBoundingClientRect().left - yard.getBoundingClientRect().left + HALF;
   const place = x => { el.style.left = x + 'px'; };
   function stop() { const x = here(); walking?.cancel(); walking = null; place(x); el.classList.remove('walk'); return x; }
   async function walk(to, my) {
     const from = here(); el.classList.toggle('left', to < from);
-    if (still.matches) { place(Math.min(Math.max(to, HALF), width() - HALF)); return; }
+    if (calm()) { place(Math.min(Math.max(to, HALF), width() - HALF)); return; }
     el.classList.add('walk');
     walking = el.animate([{ left: from + 'px' }, { left: to + 'px' }], { duration: Math.abs(to - from) / SPEED * 1000, easing: 'linear' });
     const w = walking; place(to);
@@ -91,7 +92,7 @@ export function startGuy() {
     if (my === turn && el.isConnected) bub.hidden = true;
   }
   async function stroll(my) {
-    while (el.isConnected && my === turn && !still.matches) {
+    while (el.isConnected && my === turn && !calm()) {
       const x = here(), w = width();
       await walk(x > w / 2 ? HALF + Math.random() * w * .25 : w - HALF - Math.random() * w * .25, my);
       if (my === turn) await wait(1200 + Math.random() * 1500);
@@ -105,8 +106,8 @@ export function startGuy() {
   el.addEventListener('click', async () => { const my = ++turn; stop(); await say(my); if (my === turn) stroll(my); });
   addEventListener('resize', () => { if (el.isConnected && here() > width() - HALF) { stop(); bub.hidden = true; place(width() - HALF); } });
   (async () => {
-    const my = ++turn; place(still.matches ? width() * .3 : -HALF);
-    if (!still.matches) await walk(Math.min(width() * .3, 220), my);
+    const my = ++turn; place(calm() ? width() * .3 : -HALF);
+    if (!calm()) await walk(Math.min(width() * .3, 220), my);
     if (my === turn && el.isConnected) await say(my);
     if (my === turn) stroll(my);
   })();
