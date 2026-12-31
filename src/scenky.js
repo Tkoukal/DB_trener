@@ -296,7 +296,8 @@ export async function startWalkers() {
       let i; do i = Math.floor(Math.random() * 60); while (i % 6 === last); last = i % 6; // dva po sobě nemají stejné triko
       const el = document.createElement('div'), left = Math.random() < .5, out = yard.getBoundingClientRect().left + 50, a = -out, b = yard.clientWidth + out;
       el.className = 'walker' + (left ? ' left' : ''); el.innerHTML = '<div><div class="den">' + student(i, false) + '</div><div class="noc">' + robber(i) + '</div></div>'; yard.prepend(el);
-      const go = el.animate([{ transform: 'translateX(' + (left ? b : a) + 'px)' }, { transform: 'translateX(' + (left ? a : b) + 'px)' }], { duration: (b - a) / rnd(38, 62) * 1000, easing: 'linear', fill: 'both' });
+      // posun přes left stejně jako u Tomáše, který na iPadu chodí (chodci s transform tam vidět nebyli, příčina neověřená)
+      const go = el.animate([{ left: (left ? b : a) + 'px' }, { left: (left ? a : b) + 'px' }], { duration: (b - a) / rnd(38, 62) * 1000, easing: 'linear', fill: 'both' });
       const spy = setInterval(() => {
         const g = document.getElementById('guy'); if (!g || document.documentElement.dataset.cas !== 'noc') return;
         const d = el.getBoundingClientRect().left - g.getBoundingClientRect().left - 10, ahead = g.classList.contains('left') ? -d : d;
