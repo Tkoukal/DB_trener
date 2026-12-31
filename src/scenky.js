@@ -32,13 +32,14 @@ const agent = helmet => svg(44, 66, '<path d="M17 52v11h-5M27 52v11h5" fill="non
   '<path d="M5 13l17 2 17-2v20l-17 2-17-2z" fill="#fffaf5"/><path d="M22 15v20" stroke="#c9b7ab" stroke-width="1.200"/><path d="M8 25l11 1.200M8 29l11 1.200M25 26.200l11-1.200M25 30.200l11-1.200" stroke="#a893a3" stroke-width="1.600"/>' +
   '<g fill="#ffd0ad"><circle cx="16" cy="19.500" r="3.200"/><circle cx="28" cy="19.500" r="3.200"/></g>' + eyes(16.6, 28.6, 19.5, 1.6) + '<g fill="#ffd0ad"><circle cx="5" cy="27" r="3"/><circle cx="39" cy="27" r="3"/></g>' +
   (helmet ? '<path d="M11.500 11a10.500 10.500 0 0 1 21 0z" fill="#ffc05c"/><rect x="10.500" y="9" width="23" height="4.500" rx="2.200" fill="#f09a2c"/>' : '<g transform="translate(5.200 0) scale(1.400)">' + HAT + '</g>'));
-// vrátná paní Distinktová na vysavači s razítkem
-const VRATNA = svg(110, 84, '<path d="M88 66q18 2 17-14t-18-13" fill="none" stroke="#6a4564" stroke-width="5" stroke-linecap="round"/><path d="M20 74q0-20 24-20h30q20 0 20 20z" fill="#3b67c9"/><path d="M30 63h26" stroke="#9fc0ff" stroke-width="4" stroke-linecap="round"/>' +
-  '<g fill="#2c1a40"><circle cx="34" cy="75" r="7"/><circle cx="82" cy="75" r="7"/></g><path d="M62 52q14 2 14 14" fill="none" stroke="#ffd9b8" stroke-width="7" stroke-linecap="round"/><path d="M75 67h9" stroke="#ff7fb0" stroke-width="8" stroke-linecap="round"/>' +
-  '<path d="M42 57q-1-27 13-27t14 27z" fill="#e58a2e"/><g fill="#fff0cf"><circle cx="50" cy="42" r="2"/><circle cx="59" cy="38" r="2"/><circle cx="56" cy="50" r="2"/><circle cx="64" cy="48" r="2"/></g>' +
-  '<circle cx="50" cy="8" r="6.5" fill="#d9d3e3"/><circle cx="57" cy="20" r="11" fill="#ffd9b8"/><path d="M46 21q-1-13 11-13 9 0 11 8-13 0-22 5z" fill="#d9d3e3"/>' +
-  '<g fill="none" stroke="#b42f52" stroke-width="1.6"><circle cx="58" cy="21" r="3.6"/><circle cx="66" cy="21" r="3.6"/></g>' + eyes(58.5, 66, 21, 1.2) + '<path d="M59 27.5h6" stroke="#2c1a40" stroke-width="1.4" stroke-linecap="round"/>' +
-  '<path d="M61 38l19-7" stroke="#e58a2e" stroke-width="7" stroke-linecap="round"/><path d="M84 18v12" stroke="#8a5436" stroke-width="6" stroke-linecap="round"/><rect x="74" y="30" width="21" height="8" rx="2" fill="#b42f52"/>');
+// hrdina s raketovým batohem z hasicích přístrojů a obřím magnetem, letí doprava
+const HRDINA = svg(110, 84, '<g class="jet"><path d="M20 44L0 50l18 6z" fill="#ff7f3d"/><path d="M20 47l-11 3 10 3z" fill="#ffe27a"/></g>' +
+  '<path d="M44 54L26 64l-12-2M46 58L34 72l-12 2" fill="none" stroke="#3b67c9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 58v8M23 70v8" stroke="#fffaf5" stroke-width="6" stroke-linecap="round"/>' +
+  '<rect x="18" y="36" width="34" height="13" rx="6.500" transform="rotate(-8 35 42)" fill="#d63a3a"/><path d="M44 34v13" stroke="#fffaf5" stroke-width="3"/>' +
+  '<path d="M38 56q2-18 20-22 14-2 14 9 0 10-14 14-12 4-20-1z" fill="#ff9d2e"/><path d="M45 57q3-14 14-22" fill="none" stroke="#fffaf5" stroke-width="3.500"/>' +
+  '<circle cx="74" cy="25" r="11.500" fill="#e8b48c"/><path d="M62 27Q58 10 70 9q3-7 8-2 8-2 8 7-9 0-13 4-4 3-5 10z" fill="#2fa39a"/>' + eyes(77, 83, 25, 1.5) + '<path d="M74 21l5 1M82 22l4-1" stroke="#2c1a40" stroke-width="1.600" stroke-linecap="round"/><path d="M75 30q4 4 8 0" fill="#fff" stroke="#2c1a40" stroke-width="1.200"/>' +
+  '<path d="M64 42q10 8 24 8" fill="none" stroke="#ff9d2e" stroke-width="7" stroke-linecap="round"/><circle cx="91" cy="50" r="4" fill="#e8b48c"/>' +
+  '<path d="M84 76V62a10 10 0 0 1 20 0v14" fill="none" stroke="#e23b4e" stroke-width="8"/><path d="M80 76h8M100 76h8" stroke="#f4f0f7" stroke-width="8"/>');
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -121,20 +122,20 @@ async function clones(layer) {
   });
   await wait(3000); const copies = await copyGuy(layer); all.push(...copies);
   await Promise.all(all.flatMap(c => c.el.getAnimations().map(done))); await wait(500);
-  const cx = W / 2, cy = Math.max(Math.min(...houses.map(h => h.y)) - 34, 60), lady = add(layer, 'lady', VRATNA, 0, 0);
+  const cx = W / 2, cy = Math.max(Math.min(...houses.map(h => h.y)) - 34, 60), hero = add(layer, 'hero', HRDINA, 0, 0);
   const at = (x, y, r) => 'translate(' + (x - 55) + 'px,' + (y - 42) + 'px) rotate(' + r + 'deg)';
-  await done(lady.animate([{ transform: at(-70, cy - 50, 8) }, { transform: at(cx, cy, 0) }], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }));
-  await done(lady.animate([{ transform: at(cx, cy, 0) }, { transform: at(cx, cy - 16, -14), offset: .6 }, { transform: at(cx, cy + 8, 10) }], { duration: 480, fill: 'both' }));
+  await done(hero.animate([{ transform: at(-70, cy - 50, 8) }, { transform: at(cx, cy, 0) }], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }));
+  await done(hero.animate([{ transform: at(cx, cy, 0) }, { transform: at(cx, cy - 16, -14), offset: .6 }, { transform: at(cx, cy + 8, 10) }], { duration: 480, fill: 'both' }));
   const R = Math.hypot(Math.max(cx, W - cx), layer.clientHeight);
   add(layer, 'stamp', 'DISTINCT', cx, cy + 44).animate([{ opacity: 0, transform: 'translateX(-50%) rotate(-6deg) scale(1.8)' }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .15 }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .8 }, { opacity: 0, transform: 'translateX(-50%) rotate(-6deg)' }], { duration: 1700, fill: 'both' });
-  // každý řádek jen jednou: vysavač vtáhne všechny kopie, od nejbližších
-  const nx = cx + 48, ny = cy + 22, gone = all.map(c => {
+  // každý řádek jen jednou: magnet přitáhne všechny kopie, od nejbližších
+  const nx = cx + 48, ny = cy + 34, gone = all.map(c => {
     const dx = nx - c.x, dy = ny - c.y, d = Math.hypot(dx, dy);
     return done(c.el.animate([{ transform: 'none' }, { transform: 'translate(' + dx * .12 + 'px,' + (dy * .12 - 14) + 'px) rotate(' + rnd(-30, 30) + 'deg) scale(1.1)', offset: .3 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rnd(-540, 540) + 'deg) scale(0)' }], { duration: 800, delay: 300 + d / R * 1400, easing: 'ease-in', fill: 'both' }));
   });
-  const shake = lady.animate([{ transform: at(cx, cy + 8, -2) }, { transform: at(cx, cy + 5, 3) }], { duration: 90, iterations: Infinity, direction: 'alternate' });
+  const shake = hero.animate([{ transform: at(cx, cy + 8, -2) }, { transform: at(cx, cy + 5, 3) }], { duration: 90, iterations: Infinity, direction: 'alternate' });
   await Promise.all(gone); shake.cancel();
-  await Promise.all([done(lady.animate([{ transform: at(cx, cy + 8, 0) }, { transform: at(W + 80, cy - 70, -10) }], { duration: 1200, easing: 'ease-in', fill: 'both' }))]);
+  await Promise.all([done(hero.animate([{ transform: at(cx, cy + 8, 0) }, { transform: at(W + 80, cy - 70, -10) }], { duration: 1200, easing: 'ease-in', fill: 'both' }))]);
 }
 
 const SCENES = [swing, roofs, clones], KEY = 'dbtrener-scenka'; // příště pokračuje další scénkou
