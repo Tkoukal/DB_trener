@@ -155,15 +155,55 @@ export function literalAdvice(src) {
 const AGG = { COUNT: 'počet', SUM: 'součet', AVG: 'průměr', MIN: 'nejmenší hodnota', MAX: 'největší hodnota' };
 const has = (s, re) => re.test(s);
 
+// aliasy zavedené ve FROM/JOIN: [{ table, alias }], alias je null, když tabulka žádný nemá
+function fromTables(src) {
+  const code = String(src).replace(/'[^']*'/g, "''"), out = [];
+  for (const m of code.matchAll(/(?:\bFROM|\bJOIN|,)\s*([\p{L}_][\p{L}\p{N}_]*)(?:\s+(?:AS\s+)?([\p{L}_][\p{L}\p{N}_]*))?/giu)) {
+    const table = tableName(m[1]);
+    if (table) out.push({ table, alias: m[2] && !KW.has(U(m[2])) ? m[2] : null });
+  }
+  return out;
+}
+const hasCol = (t, c) => DB[t].cols.some(x => x.toLowerCase() === c.toLowerCase());
+// sloupec zapsaný přes tečku, který databáze nenašla: zaměněný název tabulky a alias
+function aliasProblem(name, user) {
+  const [pre, col] = name.split('.'); if (!col) return null;
+  const from = fromTables(user), t = tableName(pre);
+  if (t) {
+    if (!hasCol(t, col)) return null;
+    const used = from.find(f => f.table === t);
+    if (!used) return 'Tabulka ' + t + ' není ve FROM, proto z ní nejde brát sloupec ' + col + '.';
+    return used.alias ? 'Tabulka ' + t + ' má ve FROM alias ' + used.alias + ', takže její celý název už v dotazu neplatí. Místo ' + name + ' napiš ' + used.alias + '.' + col + '.' : null;
+  }
+  if (from.some(f => f.alias && f.alias.toLowerCase() === pre.toLowerCase())) return null;
+  const cand = from.filter(f => hasCol(f.table, col)), f = cand.find(x => x.table[0].toLowerCase() === pre[0].toLowerCase()) || cand[0];
+  if (!f) return null;
+  if (f.alias) return 'Alias „' + pre + '“ ve FROM není. Tabulka ' + f.table + ' tam má alias ' + f.alias + ', napiš tedy ' + f.alias + '.' + col + '.';
+  return 'Alias „' + pre + '“ ve FROM není. Buď ho tam zaveď (' + f.table + ' ' + pre + '), nebo napiš ' + f.table + '.' + col + '.';
+}
+// poznámka k zadání: kdy psát tabulku před sloupec a že na zápisu nezáleží
+export function dotNote(it) {
+  if (it.t !== 'sql' || !it.tb || !/[\p{L}_][\p{L}\p{N}_]*\.[\p{L}_]/u.test(it.sol.replace(/'[^']*'/g, "''"))) return '';
+  const all = it.tb.flatMap(t => DB[t].cols), shared = [...new Set(all.filter((c, i) => all.indexOf(c) !== i))];
+  const c = shared[0], t = c && it.tb.find(x => DB[x].cols.includes(c));
+  return (c ? 'Ve víc tabulkách ' + (shared.length > 1 ? 'jsou sloupce ' : 'je sloupec ') + shared.join(', ') + '. Když takové tabulky spojíš, napiš před sloupec tabulku, např. ' + t + '.' + c + '. ' : '') +
+    'Jestli použiješ celý název tabulky, nebo vlastní alias, je na tobě, uzná se obojí.';
+}
+
 export function explainSQLError(msg, user) {
   const u = U(user), out = [];
   let m;
   if ((m = /no such column: (\S+)/i.exec(msg))) {
+    const swap = aliasProblem(m[1], user);
+    if (swap) return [swap];
     const cols = usedTables(user).filter(t => DB[t]).map(t => t + '(' + DB[t].cols.join(', ') + ')');
     out.push('Sloupec „' + m[1] + '“ neexistuje.' + (cols.length ? ' Dostupné sloupce: ' + cols.join('; ') + '.' : ''));
     if (/^'|"/.test(m[1]) || /"/.test(user)) out.push('Text dávej do apostrofů \'…\', ne do uvozovek.');
   } else if ((m = /no such table: (\S+)/i.exec(msg))) out.push('Tabulka „' + m[1] + '“ neexistuje. Máš k dispozici: ' + TABLES.slice(0, 9).join(', ') + '.');
-  else if ((m = /ambiguous column name: (\S+)/i.exec(msg))) out.push('Sloupec „' + m[1] + '“ je ve víc tabulkách. Napiš před něj název tabulky, např. ' + (usedTables(user).find(t => DB[t].cols.some(c => c.toLowerCase() === m[1].toLowerCase())) || 'TABULKA') + '.' + m[1] + '.');
+  else if ((m = /ambiguous column name: (\S+)/i.exec(msg))) {
+    const f = fromTables(user).filter(x => hasCol(x.table, m[1])).map(x => (x.alias || x.table) + '.' + m[1]);
+    out.push('Sloupec „' + m[1] + '“ je ve víc tabulkách. Napiš, ze které ho chceš: ' + ([...new Set(f)].join(' nebo ') || 'TABULKA.' + m[1]) + '.');
+  }
   else if (/misuse of aggregate/i.test(msg)) out.push('Agregační funkci (COUNT, SUM, AVG…) nejde dát do WHERE. Podmínku na skupiny piš do HAVING, nebo použij vnořený dotaz (SELECT MIN(…) FROM …).');
   else if (/incomplete input/i.test(msg)) out.push('Příkaz není dokončený – chybí konec (třeba uzavírací závorka nebo apostrof).');
   else if (/syntax error/i.test(msg)) {

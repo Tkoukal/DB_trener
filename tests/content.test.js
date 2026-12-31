@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import initSqlJs from 'sql.js';
 import { DB, SECTIONS, EQ_MISSES } from '../src/content.js';
-import { checkGap, gapSolution, hint, skeleton, diagnoseSQL, explainSQLError, repairLiterals, plainPunct, quoteProblem } from '../src/coach.js';
+import { checkGap, gapSolution, hint, skeleton, diagnoseSQL, explainSQLError, dotNote, repairLiterals, plainPunct, quoteProblem } from '../src/coach.js';
 import { GRADE as G } from '../src/grade.js';
 import { RA } from '../src/ra.js';
 import { countCommands, THEORY, EXAM_SECTION } from '../src/exam.js';
@@ -107,6 +107,20 @@ describe('výuka', () => {
     const it1 = { sol: "SELECT * FROM PACIENT WHERE Mesto = 'Plzeň';" };
     expect(diagnoseSQL(it1, "SELECT * FROM PACIENT WHERE Mesto = 'Plzen'", null, null).join(' ')).toMatch(/Plzeň/);
     expect(explainSQLError('misuse of aggregate: COUNT()', 'x').join(' ')).toMatch(/HAVING/);
+  });
+  it('p.Jmeno, PACIENT.Jmeno i Jmeno: uznají se, záměna se vysvětlí', () => {
+    const it1 = items.find(i => i.q.startsWith('Vypiš jména pacientů a jména lékařů, kteří je ošetřovali'));
+    const full = "SELECT PACIENT.Jmeno, LEKAR.Jmeno FROM PACIENT, HOSPITALIZACE, LEKAR WHERE PACIENT.RodneCislo = HOSPITALIZACE.RodneCislo AND HOSPITALIZACE.CisloLekare = LEKAR.CisloLekare AND Diagnoza = 'zlomenina'";
+    expect(G.sameResult(runSQL(full), runSQL(it1.sol), false)).toBe(true);
+    const why = q => { try { runSQL(q); } catch (e) { return explainSQLError(e.message, q).join(' '); } throw new Error('dotaz měl selhat: ' + q); };
+    expect(why('SELECT PACIENT.Jmeno FROM PACIENT p')).toMatch(/alias p.*napiš p\.Jmeno/);
+    expect(why('SELECT p.jmeno FROM pacient WHERE Mesto = 1')).toMatch(/PACIENT p\), nebo napiš PACIENT\.jmeno/);
+    expect(why('SELECT x.Jmeno FROM PACIENT AS p')).toMatch(/napiš tedy p\.Jmeno/);
+    expect(why('SELECT Jmeno FROM PACIENT p, LEKAR')).toMatch(/p\.Jmeno nebo LEKAR\.Jmeno/);
+    expect(why('SELECT LEKAR.Jmeno FROM PACIENT')).toMatch(/není ve FROM/);
+    expect(why('SELECT p.Nic FROM PACIENT p')).toMatch(/neexistuje/);
+    expect(dotNote(it1)).toMatch(/Jmeno.*uzná se obojí/);
+    expect(dotNote(items.find(i => i.t === 'sql' && i.id.startsWith('sql1:')))).toBe('');
   });
 });
 
