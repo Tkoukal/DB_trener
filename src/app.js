@@ -37,6 +37,7 @@ import './nemcina.css';
 import './kolej.css';
 import { startSky, paintSky, skyLayer, orb, skyControl } from './obloha.js';
 import { guy, startGuy } from './pandulak.js';
+import { stageLayer, startScenes } from './scenky.js';
 
 // popisky buněk pro úzké tabulky (.stack)
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
@@ -197,11 +198,11 @@ function renderMenu() {
   view = 'home'; renderTop();
   const last = COURSES.map(c => ({ c, p: progress(c), nl: nextLesson(c) })), go = last.find(x => x.c.id === lastCourse() && x.nl) || last.find(x => x.p.finished && x.nl);
   $('#main').innerHTML = '<section class="sky"><div class="skytxt"><h1>Rozsviť dneska další okno</h1><p>Každé okno je jedna lekce. Svítí ty, které máš hotové.</p>' + skyControl() + '</div>' +
-    '<div class="scene">' + skyLayer() + orb() + '<div class="town">' + COURSES.map(house).join('') + '</div><div class="yard">' + guy() + '</div></div></section><div class="ground"></div>' +
+    '<div class="scene">' + skyLayer() + orb() + '<div class="town">' + COURSES.map(house).join('') + '</div><div class="yard">' + guy() + '</div></div>' + stageLayer() + '</section><div class="ground"></div>' +
     '<ul class="subjects">' + last.map(({ c, p, nl }) => '<li><button class="subj" data-course="' + c.id + '"><b>' + esc(c.name) + '</b><span>' + (nl ? (p.finished ? 'Další: ' : 'Začíná se: ') + esc(nl.name) : 'Všechno hotovo') + '</span><em>' + p.finished + ' z ' + p.total + '</em></button></li>').join('') + '</ul>' +
     '<div class="menuend">' + (go ? '<button class="btn primary big" data-resume="' + go.nl.id + '">Pokračovat: ' + esc(go.nl.name) + '</button>' : '') +
     '<p class="muted small">XP, denní cíl a série jsou společné pro všechny předměty. <span id="syncline">' + esc(syncText()) + '</span></p></div>';
-  paintSky(); startGuy(); window.scrollTo(0, 0);
+  paintSky(); startGuy(); startScenes(); window.scrollTo(0, 0);
 }
 // naposledy otevřený předmět, jen v tomhle zařízení
 const COURSE_KEY = 'dbtrener-predmet';

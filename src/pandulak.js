@@ -42,6 +42,7 @@ export const guy = () => '<p class="bubble" id="bubble" aria-live="polite" hidde
 
 const SPEED = 34, HALF = 22; // px za sekundu, půl šířky postavy
 const wait = ms => new Promise(r => setTimeout(r, ms));
+export let actor = null; // scénky (scenky.js) si přes něj Tomáše na chvíli půjčí
 export function startGuy() {
   const el = document.getElementById('guy'), bub = document.getElementById('bubble'); if (!el) return;
   const yard = el.parentElement, still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -73,6 +74,11 @@ export function startGuy() {
       if (my === turn) await wait(1200 + Math.random() * 1500);
     }
   }
+  actor = {
+    el, hold() { turn++; stop(); bub.hidden = true; },
+    walk: async by => { const from = here(), to = Math.min(Math.max(from + by, HALF), width() - HALF); await walk(to, turn); },
+    release() { stroll(++turn); }
+  };
   el.addEventListener('click', async () => { const my = ++turn; stop(); await say(my); if (my === turn) stroll(my); });
   addEventListener('resize', () => { if (el.isConnected && here() > width() - HALF) { stop(); bub.hidden = true; place(width() - HALF); } });
   (async () => {
