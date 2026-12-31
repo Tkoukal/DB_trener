@@ -55,7 +55,7 @@ body:has(.sky) header{background:color-mix(in srgb,var(--sky1) 90%,transparent)}
 .menuend{max-width:1100px;margin:0 auto;padding:20px max(5vw,20px) 32px}.menuend .btn{width:100%}.menuend p{margin:18px 0 0}
 @media(min-width:700px){.menuend .btn{width:auto}.subjects.many,.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:32px}}
 @media(prefers-reduced-motion:no-preference){.orb{transition:left .4s,top .4s}body,header,.house,.house i,.w{transition:background-color .6s}.house:hover,.house{transition:transform .15s,background-color .6s}}
-@media(prefers-reduced-motion:reduce){.burst{animation:none}}
+@media(prefers-reduced-motion:reduce){.burst,.guy .beam{animation:none}}
 /* předmět */
 .hero:not(.menu){background:none}.sky.hero{background:linear-gradient(var(--sky1),var(--page))}
 .back{background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--ink);min-height:44px;padding:6px 16px}
@@ -82,6 +82,10 @@ body:has(.sky) header{background:color-mix(in srgb,var(--sky1) 90%,transparent)}
 .guy .leg{transform-origin:22px 43px}.guy .arm{transform-origin:23px 29px}
 .guy.walk .leg{animation:step .7s ease-in-out infinite alternate}.guy.walk .leg.b{animation-delay:-.7s}.guy.walk .arm{animation:step .7s ease-in-out infinite alternate}
 @keyframes step{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+:root[data-cas=den] .noc,:root[data-cas=noc] .den{display:none}
+.guy .beam{opacity:.3;pointer-events:none;transform-origin:42px 38px;animation:sweep 5s ease-in-out infinite alternate}@keyframes sweep{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.walker{position:absolute;left:0;bottom:-3px;margin-left:-17px;pointer-events:none}.walker svg{display:block;width:39px;height:60px;overflow:visible}.walker.left>div{transform:scaleX(-1)}
+.walker .leg{fill:none;stroke:light-dark(#5b3b76,#c3a5dc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;transform-origin:17px 34px;animation:step .6s ease-in-out infinite alternate}.walker .leg.b{animation-direction:alternate-reverse}.walker .swing-arm{transform-origin:16px 21px;animation:step .6s ease-in-out infinite alternate}
 .bubble{position:absolute;bottom:80px;left:0;width:max-content;max-width:min(290px,100%);margin:0;padding:12px 15px;border-radius:16px;background:var(--ink);color:var(--page);font-size:16px;line-height:1.35;font-weight:500}
 .bubble b{display:block;font-size:14px;font-weight:600;opacity:.8}
 .bubble[hidden]{display:none}.bubble::after{content:"";position:absolute;left:var(--tip);bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:var(--ink);border-bottom:0}

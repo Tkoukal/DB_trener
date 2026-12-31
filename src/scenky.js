@@ -1,5 +1,5 @@
 // Krátké scénky na úvodní stránce: občas se samy odehrají mezi domy a zase zmizí. Postavičky jsou vlastní, ze světa kolejí a databází.
-import { actor } from './pandulak.js';
+import { actor, CAP } from './pandulak.js';
 const svg = (w, h, body) => '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true">' + body + '</svg>';
 const eyes = (x1, x2, y, r) => '<g fill="#2c1a40"><circle cx="' + x1 + '" cy="' + y + '" r="' + r + '"/><circle cx="' + x2 + '" cy="' + y + '" r="' + r + '"/></g>';
 
@@ -30,7 +30,7 @@ const agent = helmet => svg(44, 66, '<path d="M17 52v11h-5M27 52v11h5" fill="non
   // noviny s dírami, kterými kouká
   '<path d="M5 13l17 2 17-2v20l-17 2-17-2z" fill="#fffaf5"/><path d="M22 15v20" stroke="#c9b7ab" stroke-width="1.200"/><path d="M8 25l11 1.200M8 29l11 1.200M25 26.200l11-1.200M25 30.200l11-1.200" stroke="#a893a3" stroke-width="1.600"/>' +
   '<g fill="#ffd0ad"><circle cx="16" cy="19.500" r="3.200"/><circle cx="28" cy="19.500" r="3.200"/></g>' + eyes(16.6, 28.6, 19.5, 1.6) + '<g fill="#ffd0ad"><circle cx="5" cy="27" r="3"/><circle cx="39" cy="27" r="3"/></g>' +
-  (helmet ? '<path d="M11.500 11a10.500 10.500 0 0 1 21 0z" fill="#ffc05c"/><rect x="10.500" y="9" width="23" height="4.500" rx="2.200" fill="#f09a2c"/>' : '<g transform="translate(5.200 0) scale(1.400)">' + HAT + '</g>'));
+  (helmet ? CAP : '<g transform="translate(5.200 0) scale(1.400)">' + HAT + '</g>'));
 // hrdina s raketovým batohem z hasicích přístrojů a obří gumou, letí doprava
 const HRDINA = svg(110, 84, '<g class="jet"><path d="M20 44L0 50l18 6z" fill="#ff7f3d"/><path d="M20 47l-11 3 10 3z" fill="#ffe27a"/></g>' +
   '<path d="M44 54L26 64l-12-2M46 58L34 72l-12 2" fill="none" stroke="#3b67c9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 58v8M23 70v8" stroke="#fffaf5" stroke-width="6" stroke-linecap="round"/>' +
@@ -49,8 +49,9 @@ const FARAON = svg(130, 120, '<path d="M4 112h112q10 0 12-10" fill="none" stroke
   '<g class="whip"><path d="M60 54L78 44" stroke="#c98a5c" stroke-width="6.500" stroke-linecap="round"/><path d="M78 46l5-12" stroke="#8a5436" stroke-width="4" stroke-linecap="round"/><path d="M83 34Q104-8 134 12t44-6" fill="none" stroke="#7a452b" stroke-width="2.500" stroke-linecap="round"/><path class="crack" d="M180-6v-8M187 0l7-5M187 8l8 3" stroke="#ffd23f" stroke-width="2.500" stroke-linecap="round"/></g>');
 // student v zápřahu, pokaždé jiné triko, vlasy a batoh
 const SKIN = ['#ffd9b8', '#e8b48c', '#b97a50', '#f3c6a0'], SHIRT = ['#e4513d', '#2fa39a', '#ffc05c', '#6f8fe0', '#d673a8', '#7fbf5a'], HAIR = ['#5b3524', '#2c1a40', '#c9772e', '#e8c15a', '#8a4f9e'];
-const student = i => svg(34, 52, '<g transform="rotate(14 17 48)"><path class="leg a" d="M15 34v15h4" /><path class="leg b" d="M19 34v15h4"/><rect x="3" y="18" width="9" height="14" rx="4" fill="' + SHIRT[(i + 2) % 6] + '"/><rect x="8" y="17" width="15" height="20" rx="6" fill="' + SHIRT[i % 6] + '"/>' +
-  '<circle cx="17" cy="10" r="7.500" fill="' + SKIN[i % 4] + '"/><path d="M9 11Q7 1 17 1.500q8 0 8 6-8-2-12 0-1 3-4 3.500z" fill="' + HAIR[i % 5] + '"/>' + (i % 3 ? '' : '<circle cx="9" cy="6" r="4" fill="' + HAIR[i % 5] + '"/>') + eyes(18.5, 23, 11, 1.1) + '<path d="M18.500 15q2-1.500 4 0" fill="none" stroke="#2c1a40" stroke-width="1.100" stroke-linecap="round"/><path d="M16 22l12 4" stroke="' + SKIN[i % 4] + '" stroke-width="4" stroke-linecap="round"/></g>');
+const student = (i, pull = true) => svg(34, 52, '<g' + (pull ? ' transform="rotate(14 17 48)"' : '') + '><path class="leg a" d="M15 34v15h4" /><path class="leg b" d="M19 34v15h4"/><rect x="3" y="18" width="9" height="14" rx="4" fill="' + SHIRT[(i + 2) % 6] + '"/><rect x="8" y="17" width="15" height="20" rx="6" fill="' + SHIRT[i % 6] + '"/>' +
+  '<circle cx="17" cy="10" r="7.500" fill="' + SKIN[i % 4] + '"/><path d="M9 11Q7 1 17 1.500q8 0 8 6-8-2-12 0-1 3-4 3.500z" fill="' + HAIR[i % 5] + '"/>' + (i % 3 ? '' : '<circle cx="9" cy="6" r="4" fill="' + HAIR[i % 5] + '"/>') + eyes(18.5, 23, 11, 1.1) + '<path d="M18.500 15q2' + (pull ? '-1.500' : ' 1.500') + ' 4 0" fill="none" stroke="#2c1a40" stroke-width="1.100" stroke-linecap="round"/>' +
+  (pull ? '<path d="M16 22l12 4" stroke="' + SKIN[i % 4] + '" stroke-width="4" stroke-linecap="round"/>' : '<path class="swing-arm" d="M16 21l1 11" stroke="' + SKIN[i % 4] + '" stroke-width="4" stroke-linecap="round"/>') + '</g>');
 
 // učitelé jsou vymyšlené typy, ne skuteční lidé: vlasy a doplňky, barva oblečení, věc v ruce, hlášky
 const GLASSES = '<g fill="none" stroke="#2c1a40" stroke-width="1.500"><circle cx="27" cy="21" r="3.800"/><circle cx="35.500" cy="21" r="3.800"/></g>';
@@ -251,5 +252,21 @@ export async function startScenes() {
       await nextScene()(layer); removeEventListener('resize', turned); layer.replaceChildren();
       await wait(rnd(...GAP));
     } else await wait(4000);
+  }
+}
+
+// ve dne občas projde dvorem další žák, v noci je tam jen hlídač
+export async function startWalkers() {
+  const yard = document.querySelector('.yard'), still = matchMedia('(prefers-reduced-motion: reduce)'); if (!yard) return;
+  let last = -1;
+  await wait(rnd(1500, 3500));
+  while (yard.isConnected) {
+    if (document.documentElement.dataset.cas === 'den' && !still.matches && seen(yard.closest('.sky')) && yard.querySelectorAll('.walker').length < 4) {
+      let i; do i = Math.floor(Math.random() * 60); while (i % 6 === last); last = i % 6; // dva po sobě nemají stejné triko
+      const el = document.createElement('div'), left = Math.random() < .5, out = parseFloat(getComputedStyle(yard).left) + 50, a = -out, b = yard.clientWidth + out;
+      el.className = 'walker' + (left ? ' left' : ''); el.innerHTML = '<div>' + student(i, false) + '</div>'; yard.prepend(el);
+      done(el.animate([{ transform: 'translateX(' + (left ? b : a) + 'px)' }, { transform: 'translateX(' + (left ? a : b) + 'px)' }], { duration: (b - a) / rnd(38, 62) * 1000, easing: 'linear', fill: 'both' })).then(() => el.remove());
+    }
+    await wait(rnd(5000, 12000));
   }
 }
