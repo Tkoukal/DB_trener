@@ -81,6 +81,11 @@ export const TEACHERS = [
 const teacher = t => svg(62, 82, '<g' + (t.small ? ' transform="translate(8 18) scale(.78)"' : '') + '><path class="leg a" d="M23 56v22h6" stroke="' + t.legs + '"/><path class="leg b" d="M30 56v22h6" stroke="' + t.legs + '"/><rect x="13" y="32" width="25" height="30" rx="9" fill="' + t.top + '"/><circle cx="28" cy="21" r="11.500" fill="' + t.skin + '"/>' + t.head + eyes(27.5, 35, 21, 1.5) +
   '<path d="M28 27.500q4 2 7 0" fill="none" stroke="#2c1a40" stroke-width="1.500" stroke-linecap="round"/><path d="M26 40l12 5" stroke="' + t.skin + '" stroke-width="5.500" stroke-linecap="round"/>' + t.item + '</g>');
 
+// ten samý žák po setmění: loupežník se škraboškou, pruhovaným svetrem a pytlem na zádech
+const robber = i => svg(34, 52, '<path d="M9 20Q-9 18-8 32q1 9 10 8 9-1 9-11z" fill="#b98a5a"/><path d="M-3 28l5 1-1 5-5-1z" fill="#e8c79a"/><path d="M9 21l5 3" stroke="#8a5f38" stroke-width="3" stroke-linecap="round"/><path class="leg a" d="M15 34v15h4"/><path class="leg b" d="M19 34v15h4"/>' +
+  '<rect x="8" y="17" width="15" height="20" rx="6" fill="#fffaf5"/><path d="M8.500 22h14M8.500 27.500h14M8.500 33h14" stroke="' + SHIRT[i % 6] + '" stroke-width="2.800"/><circle cx="17" cy="10" r="7.500" fill="' + SKIN[i % 4] + '"/><path d="M9.500 8.500Q9 0 17 0t8 8.500z" fill="' + SHIRT[(i + 2) % 6] + '"/><path d="M9.500 8.500h16" stroke="#4a3a5e" stroke-width="2.400" stroke-linecap="round"/>' +
+  '<path d="M10 9.500h15.500v4.500q-3 1.500-5-.5-3 2-6 .5l-4.500-1.500z" fill="#2c1a40"/><g fill="#fff"><circle cx="18.500" cy="11.700" r="1.500"/><circle cx="23" cy="11.700" r="1.500"/></g><path d="M19 15.500q2 1 3.500-.5" fill="none" stroke="#2c1a40" stroke-width="1" stroke-linecap="round"/><path d="M17 22L9 20" stroke="' + SKIN[i % 4] + '" stroke-width="4" stroke-linecap="round"/><path class="alarm" d="M17-14v7M17-4v.500" stroke="#ff7f6b" stroke-width="3" stroke-linecap="round"/>');
+
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const done = a => a.finished.catch(() => { });
@@ -255,17 +260,23 @@ export async function startScenes() {
   }
 }
 
-// ve dne občas projde dvorem další žák, v noci je tam jen hlídač
+// dvorem občas projde další žák, po setmění loupežník, který uteče, když na něj Tomáš posvítí
 export async function startWalkers() {
   const yard = document.querySelector('.yard'), still = matchMedia('(prefers-reduced-motion: reduce)'); if (!yard) return;
   let last = -1;
   await wait(rnd(1500, 3500));
   while (yard.isConnected) {
-    if (document.documentElement.dataset.cas === 'den' && !still.matches && seen(yard.closest('.sky')) && yard.querySelectorAll('.walker').length < 4) {
+    if (!still.matches && seen(yard.closest('.sky')) && yard.querySelectorAll('.walker').length < 4) {
       let i; do i = Math.floor(Math.random() * 60); while (i % 6 === last); last = i % 6; // dva po sobě nemají stejné triko
       const el = document.createElement('div'), left = Math.random() < .5, out = parseFloat(getComputedStyle(yard).left) + 50, a = -out, b = yard.clientWidth + out;
-      el.className = 'walker' + (left ? ' left' : ''); el.innerHTML = '<div>' + student(i, false) + '</div>'; yard.prepend(el);
-      done(el.animate([{ transform: 'translateX(' + (left ? b : a) + 'px)' }, { transform: 'translateX(' + (left ? a : b) + 'px)' }], { duration: (b - a) / rnd(38, 62) * 1000, easing: 'linear', fill: 'both' })).then(() => el.remove());
+      el.className = 'walker' + (left ? ' left' : ''); el.innerHTML = '<div><div class="den">' + student(i, false) + '</div><div class="noc">' + robber(i) + '</div></div>'; yard.prepend(el);
+      const go = el.animate([{ transform: 'translateX(' + (left ? b : a) + 'px)' }, { transform: 'translateX(' + (left ? a : b) + 'px)' }], { duration: (b - a) / rnd(38, 62) * 1000, easing: 'linear', fill: 'both' });
+      const spy = setInterval(() => {
+        const g = document.getElementById('guy'); if (!g || document.documentElement.dataset.cas !== 'noc') return;
+        const d = el.getBoundingClientRect().left - g.getBoundingClientRect().left - 10, ahead = g.classList.contains('left') ? -d : d;
+        if (ahead > 15 && ahead < 125) { clearInterval(spy); el.classList.add('spotted'); go.updatePlaybackRate(3.2); }
+      }, 150);
+      done(go).then(() => { clearInterval(spy); el.remove(); });
     }
     await wait(rnd(5000, 12000));
   }
