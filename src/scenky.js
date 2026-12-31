@@ -10,16 +10,15 @@ const PATICKA = svg(60, 84, '<path d="M30 0v26" stroke="#ffd23f" stroke-width="4
   '<rect x="20" y="42" width="20" height="23" rx="8" fill="#1f8a80"/><path d="M22 56h16" stroke="#ffd23f" stroke-width="3"/>' +
   '<path d="M20 38Q9 42 6 52" fill="none" stroke="#b4532a" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="36" r="10" fill="#ffd9b8"/>' +
   '<path d="M19 34a11 11 0 0 1 22 0z" fill="#ff7f6b"/><circle cx="36" cy="29" r="3.4" fill="#fff6c9"/>' + eyes(31, 37, 38, 1.4) + '<path d="M31 42q3 2.4 6 0" fill="none" stroke="#2c1a40" stroke-width="1.3" stroke-linecap="round"/>');
-// sova Záloha s disketou a šálou
-const SOVA = svg(48, 52, '<path d="M8 52V24Q8 6 24 6T40 24V52z" fill="#8d6bb0"/><path d="M9 16L8 3l10 6M39 16l1-13-10 6" fill="#8d6bb0"/><path d="M15 52V38q9-7 18 0v14z" fill="#e9d9f2"/>' +
-  '<g fill="#fff6e6"><circle cx="17" cy="20" r="8"/><circle cx="31" cy="20" r="8"/></g><g class="blink">' + eyes(18, 30, 20, 3.4) + '</g><path d="M21 25h6l-3 5z" fill="#ff9d45"/>' +
-  '<path d="M9 32q15 7 30 0" stroke="#84d8cf" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14 35v11" stroke="#84d8cf" stroke-width="6" stroke-linecap="round"/>' +
-  '<g transform="translate(24 38)"><rect width="14" height="13" rx="1.5" fill="#3b67c9"/><rect x="3" width="8" height="4.5" fill="#dfe6f5"/><rect x="2.5" y="7" width="9" height="6" fill="#fff"/></g>');
-// kuna Výpadek ohlodává kabel
-const KUNA = svg(64, 52, '<path d="M52 50Q66 40 58 22q-4-6-8 0 5 12-6 22z" fill="#5b3524"/><path d="M14 52Q12 28 28 26t24 26z" fill="#8a5436"/><path d="M17 52q0-18 9-19 7 6 4 19z" fill="#fff0cf"/>' +
-  '<g fill="#8a5436"><circle cx="14" cy="9" r="5"/><circle cx="32" cy="9" r="5"/><ellipse cx="23" cy="19" rx="14" ry="12"/></g><ellipse cx="18" cy="24" rx="9" ry="6.5" fill="#fff0cf"/>' + eyes(16, 27, 17, 2.1) +
-  '<path d="M12 13l6 2M31 13l-6 2" stroke="#2c1a40" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="21.5" r="2" fill="#2c1a40"/>' +
-  '<g class="chew"><path d="M0 34q9-10 18-6t18 6" fill="none" stroke="#6fd79a" stroke-width="4" stroke-linecap="round"/><path d="M1 27l3 4-4 1 3 4" fill="none" stroke="#ffd23f" stroke-width="1.8"/></g><path d="M24 38l6-5" stroke="#5b3524" stroke-width="6" stroke-linecap="round"/>');
+// noční hlídač kolejí: reflexní vesta, čepice s kšiltem a baterka namířená přes domy
+const HLIDAC = svg(48, 52, '<path d="M8 52V38q0-9 10-9h8q10 0 10 9v14z" fill="#b5543c"/><path d="M12 52V31l7-2 3 6 3-6 7 2v21z" fill="#ffe04a"/><path d="M12 42h20" stroke="#fffaf5" stroke-width="4"/>' +
+  '<circle cx="22" cy="19" r="10" fill="#f0c09a"/><g class="blink">' + eyes(22, 29, 18, 1.6) + '</g><path d="M20 24q5-4 10 0-5 3-10 0z" fill="#8f8a94"/><path d="M11 14q0-11 11-11t11 10z" fill="#b5543c"/><path d="M11 14h26" stroke="#7d3425" stroke-width="3.500" stroke-linecap="round"/><circle cx="24" cy="8" r="2.200" fill="#ffe04a"/>' +
+  '<path d="M30 38l6-4" stroke="#b5543c" stroke-width="6" stroke-linecap="round"/><rect x="34" y="30" width="9" height="7" rx="2" fill="#5d6a86"/>');
+// student vtipálek v pruhovaném tričku stříhá kabel
+const VTIPALEK = svg(64, 52, '<path d="M18 52V38q0-9 10-9h8q10 0 10 9v14z" fill="#fffaf5"/><path d="M18 38h28M18 45h28" stroke="#ff6f91" stroke-width="3.500"/>' +
+  '<circle cx="32" cy="18" r="10" fill="#ffd9b8"/><g fill="#7a452b"><circle cx="24" cy="10" r="5"/><circle cx="31" cy="6.500" r="5.500"/><circle cx="39" cy="9" r="5"/><circle cx="42" cy="15" r="3.500"/></g>' + eyes(26, 33, 18, 1.6) + '<path d="M23 15l4 1M36 14l-4 1.500" stroke="#2c1a40" stroke-width="1.500" stroke-linecap="round"/><path d="M25 23q5 3 9-1" fill="none" stroke="#2c1a40" stroke-width="1.500" stroke-linecap="round"/>' +
+  '<path d="M0 42q8-8 16-4" fill="none" stroke="#6fd79a" stroke-width="4" stroke-linecap="round"/><g class="chew"><path d="M20 40L8 34M20 36L8 42" stroke="#aab4c8" stroke-width="3" stroke-linecap="round"/></g><path d="M26 42l-6-4" stroke="#ffd9b8" stroke-width="6" stroke-linecap="round"/><path d="M4 28l3 4-4 1 3 4" fill="none" stroke="#ffd23f" stroke-width="1.800"/>');
+const VLASTOVKA = svg(26, 16, '<path d="M0 8L26 0 12 16l-2-6z" fill="#fffaf5"/><path d="M10 10L26 0 7 7z" fill="#d8c9d6"/>');
 // obří klávesa na kolečkách, kterou Tomáš přivolá zálohu
 const KLAVESA = svg(76, 48, '<path d="M4 42h68" stroke="#8a5436" stroke-width="5" stroke-linecap="round"/><g fill="#2c1a40"><circle cx="16" cy="43" r="5"/><circle cx="60" cy="43" r="5"/></g><rect x="6" y="14" width="64" height="26" rx="6" fill="#c98f86"/><g class="cap"><rect x="9" y="6" width="58" height="26" rx="6" fill="#fffaf5"/><text x="38" y="24" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#b42f52">Ctrl+Z</text></g>');
 // tajný agent: pořád ten samý, v tmavě modrém baloňáku a klobouku, schovaný za novinami s dírami na oči; v okně je po prsa, na dvoře celý
@@ -65,7 +64,25 @@ async function swing(layer) {
   await done(el.animate([{ transform: 'translateX(' + from + 'px) rotate(' + 80 * dir + 'deg)' }, { transform: 'translateX(' + (W - from) + 'px) rotate(' + -80 * dir + 'deg)' }], { duration: 3200, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' }));
 }
 
-// Tomáš přitáhne klávesu Ctrl+Z, Výpadek zhasne dům, Tomáš na ni skočí a přiletí Záloha
+// Tomáš přitáhne klávesu Ctrl+Z, vtipálek zhasne dům, Tomáš na ni skočí a hlídač zase rozsvítí
+// přestřelka papírovými vlaštovkami přes domy: hlídač posvítí, vtipálek hází, třetí vlaštovku mu hlídač pošle zpátky
+async function duel(layer, guard, prank) {
+  const at = (el, dx, dy) => ({ x: el.offsetLeft + dx, y: el.offsetTop + dy }), g = at(guard, 43, 33), p = at(prank, 10, 24), H = layer.clientHeight, W = layer.clientWidth;
+  const beam = add(layer, 'beam', '<svg width="' + W + '" height="' + H + '"><polygon points="' + [g.x, g.y - 2, p.x + 44, p.y - 30, p.x + 44, p.y + 28, g.x, g.y + 2].join(' ') + '" fill="#ffe27a"/></svg>', 0, 0);
+  const hop = el => done(el.animate([{ translate: '0 0' }, { translate: '0 -16px' }, { translate: '0 0' }], { duration: 380, easing: 'ease-out' }));
+  const fly = async (a, b, arc, ms) => {
+    const el = add(layer, 'plane', VLASTOVKA, 0, 0), left = b.x < a.x ? -1 : 1, mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - arc, n = 12;
+    const pt = t => [(1 - t) ** 2 * a.x + 2 * t * (1 - t) * mx + t * t * b.x, (1 - t) ** 2 * a.y + 2 * t * (1 - t) * my + t * t * b.y];
+    await done(el.animate(Array.from({ length: n + 1 }, (_, i) => { const [x, y] = pt(i / n); return { transform: 'translate(' + (x - 13) + 'px,' + (y - 8) + 'px) scaleX(' + left + ') rotate(' + (i / n - .5) * 50 + 'deg)' }; }), { duration: ms, easing: 'linear', fill: 'both' })); el.remove();
+  };
+  await done(beam.animate([{ opacity: 0 }, { opacity: .4 }, { opacity: .1 }, { opacity: .4 }], { duration: 500, fill: 'both' })); await wait(300);
+  const face = { x: g.x - 14, y: g.y - 14 }, over = { x: -40, y: g.y - 60 };
+  for (let i = 0; i < 2; i++) { hop(prank); const f = fly(p, i ? over : { x: -40, y: g.y - 20 }, 40 + 25 * i, 1100); await wait(750); hop(guard); await f; } // dvakrát vedle
+  hop(prank); await fly(p, face, 60, 1000); hop(guard); await fly(face, { x: p.x + 24, y: p.y - 4 }, 70, 800);
+  const bonk = prank.animate([{ rotate: '0deg' }, { rotate: '12deg' }, { rotate: '-9deg' }, { rotate: '0deg' }], { duration: 500 }); await done(bonk);
+  await done(beam.animate([{ opacity: .4 }, { opacity: 0 }], { duration: 250, fill: 'both' })); beam.remove();
+}
+
 async function roofs(layer) {
   const { W, H, houses } = town(layer), l = houses[0], r = houses.at(-1), tom = actor; if (!tom?.el.isConnected) return;
   const up = (h, html, x, w, hgt) => { const el = add(layer, 'perch', html, x, h.y - hgt); el.style.cssText += 'width:' + w + 'px;height:' + hgt + 'px'; return el; };
@@ -77,15 +94,16 @@ async function roofs(layer) {
   await done(key.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 300 }));
   let pull = true; (function follow() { if (!pull || !layer.isConnected) return; key.style.left = tx() + off - 38 + 'px'; requestAnimationFrame(follow); })();
   await tom.walk(dir * 90); pull = false; key.classList.add('parked');
-  const marten = up(r, KUNA, r.x + r.w - 64, 64, 52); await move(marten, true); await wait(900);
+  const prank = up(r, VTIPALEK, r.x + r.w - 64, 64, 52); await move(prank, true); await wait(900);
   r.el.classList.add('out'); await wait(1100);
   const kx = key.offsetLeft + 38 - tx(), hop = tom.el.animate([{ translate: '0 0' }, { translate: kx / 2 + 'px -70px', offset: .5 }, { translate: kx + 'px -36px', offset: .9 }, { translate: kx + 'px -32px' }], { duration: 650, easing: 'ease-in-out', fill: 'forwards' });
   await done(hop); key.classList.add('down');
-  const owl = up(l, SOVA, l.x, 48, 52); await move(owl, true); await wait(400);
-  owl.classList.add('hop'); await wait(700); r.el.classList.remove('out'); await wait(900);
-  await move(marten, false); await wait(700);
+  const guard = up(l, HLIDAC, l.x, 48, 52); await move(guard, true); await wait(400);
+  await duel(layer, guard, prank);
+  guard.classList.add('hop'); await wait(700); r.el.classList.remove('out'); await wait(900);
+  await move(prank, false); await wait(700);
   await done(tom.el.animate([{ translate: kx + 'px -32px' }, { translate: kx / 2 + 'px -60px' }, { translate: '0 0' }], { duration: 500 })); hop.cancel(); tom.release();
-  await Promise.all([move(owl, false), done(key.animate([{ transform: 'none' }, { transform: 'scale(0)' }], { duration: 350, fill: 'forwards' }))]);
+  await Promise.all([move(guard, false), done(key.animate([{ transform: 'none' }, { transform: 'scale(0)' }], { duration: 350, fill: 'forwards' }))]);
 }
 
 // kdy se objeví k-tý agent z n: nejdřív po jedné, pak lavina (0 až 1)
