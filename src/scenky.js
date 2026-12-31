@@ -81,6 +81,13 @@ export const TEACHERS = [
 const teacher = t => svg(62, 82, '<g' + (t.small ? ' transform="translate(8 18) scale(.78)"' : '') + '><path class="leg a" d="M23 56v22h6" stroke="' + t.legs + '"/><path class="leg b" d="M30 56v22h6" stroke="' + t.legs + '"/><rect x="13" y="32" width="25" height="30" rx="9" fill="' + t.top + '"/><circle cx="28" cy="21" r="11.500" fill="' + t.skin + '"/>' + t.head + eyes(27.5, 35, 21, 1.5) +
   '<path d="M28 27.500q4 2 7 0" fill="none" stroke="#2c1a40" stroke-width="1.500" stroke-linecap="round"/><path d="M26 40l12 5" stroke="' + t.skin + '" stroke-width="5.500" stroke-linecap="round"/>' + t.item + '</g>');
 
+// pár v okně: nejdřív na sebe koukají, za závěsem se vymění za učení u notebooku s červenou lampičkou
+const HEART = '<svg viewBox="0 0 16 15" width="16" height="15" aria-hidden="true"><path d="M8 14Q-1 8 1 3.500 4-1 8 3.500 12-1 15 3.500 17 8 8 14z" fill="#ff5f7e"/></svg>';
+const HER = '<path d="M19 60V32q0-13 11-13t11 13v10H30z" fill="#7a452b"/><path d="M18 66q0-17 13-17t13 17z" fill="#2fa39a"/><circle cx="32" cy="33" r="10" fill="#f3c6a0"/><path d="M21 33q0-13 12-12 8 1 9 7-9 1-13-2-3 5-8 7z" fill="#7a452b"/>' + eyes(34, 39.500, 33, 1.4) + '<path d="M34 38q3 2 5 0" fill="none" stroke="#2c1a40" stroke-width="1.300" stroke-linecap="round"/>';
+const HIM = '<path d="M52 66q0-18 14-18t14 18z" fill="#6f8fe0"/><circle cx="65" cy="30" r="10.500" fill="#e8b48c"/><path d="M55 34q2 8 10 7 8 0 10-8-5 4-10 3-6 1-10-2z" fill="#5b3524" opacity=".55"/><path d="M54 27q0-10 11-10t11 12q-3-6-9-6-7 2-13 4z" fill="#2c1a40"/>' + eyes(57.500, 63, 30, 1.4) + '<path d="M58 35q2.500 2 5 0" fill="none" stroke="#2c1a40" stroke-width="1.300" stroke-linecap="round"/>';
+const WINDOW = '<svg viewBox="0 0 96 74" width="96" height="74" aria-hidden="true"><defs><clipPath id="okno"><rect x="5" y="5" width="86" height="61" rx="3"/></clipPath></defs><rect width="96" height="71" rx="6" fill="#fffaf5"/><g clip-path="url(#okno)"><rect x="5" y="5" width="86" height="61" fill="#ffc05c"/><g class="her">' + HER + '</g><g class="him">' + HIM + '</g>' +
+  '<g class="study"><path d="M5 60h86v8H5z" fill="#8a5436"/><rect x="36" y="44" width="25" height="16" rx="2" fill="#5d6a86"/><text x="48.500" y="55.500" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="9" fill="#fffaf5">SQL</text><path d="M84 60V48" stroke="#2c1a40" stroke-width="2"/><path d="M77 49l4-9h6l4 9z" fill="#e23b4e"/></g>' +
+  '<g class="curtain l"><rect x="5" y="5" width="44" height="61" fill="#d673a8"/><path d="M14 5v61M25 5v61M36 5v61" stroke="#b9558b" stroke-width="2.500"/></g><g class="curtain r"><rect x="47" y="5" width="44" height="61" fill="#d673a8"/><path d="M58 5v61M69 5v61M80 5v61" stroke="#b9558b" stroke-width="2.500"/></g><rect class="red" x="5" y="5" width="86" height="61" fill="#ff2f3f"/></g><rect x="-3" y="68" width="102" height="6" rx="2" fill="#c98f86"/></svg>';
 // ten samý žák po setmění: loupežník se škraboškou, pruhovaným svetrem a pytlem na zádech
 const robber = i => svg(34, 52, '<path d="M9 20Q-9 18-8 32q1 9 10 8 9-1 9-11z" fill="#b98a5a"/><path d="M-3 28l5 1-1 5-5-1z" fill="#e8c79a"/><path d="M9 21l5 3" stroke="#8a5f38" stroke-width="3" stroke-linecap="round"/><path class="leg a" d="M15 34v15h4"/><path class="leg b" d="M19 34v15h4"/>' +
   '<rect x="8" y="17" width="15" height="20" rx="6" fill="#fffaf5"/><path d="M8.500 22h14M8.500 27.500h14M8.500 33h14" stroke="' + SHIRT[i % 6] + '" stroke-width="2.800"/><circle cx="17" cy="10" r="7.500" fill="' + SKIN[i % 4] + '"/><path d="M9.500 8.500Q9 0 17 0t8 8.500z" fill="' + SHIRT[(i + 2) % 6] + '"/><path d="M9.500 8.500h16" stroke="#4a3a5e" stroke-width="2.400" stroke-linecap="round"/>' +
@@ -240,7 +247,26 @@ async function teachers(layer) {
   }
 }
 
-const SCENES = [swing, roofs, clones, pharaoh, teachers], KEY = 'dbtrener-scenka'; // příště pokračuje další scénkou
+// pár se na sebe zakouká, zatáhne závěs, okno zčervená, a pak se ukáže, že se jen učili
+async function couple(layer) {
+  const { W, H, houses } = town(layer), h = houses.reduce((a, b) => b.h * b.w > a.h * a.w ? b : a), x = Math.min(Math.max(h.x + h.w / 2, 60), W - 60), y = h.y + 12;
+  const el = add(layer, 'bigwin', WINDOW, x - 48, y), $ = c => el.querySelector(c), run = (n, frames, ms) => n.animate(frames, { duration: ms, easing: 'ease-in-out', fill: 'both' });
+  const [l, r] = [$('.curtain.l'), $('.curtain.r')], draw = shut => Promise.all([l, r].map(c => done(run(c, shut ? [{ transform: 'scaleX(.14)' }, { transform: 'none' }] : [{ transform: 'none' }, { transform: 'scaleX(.14)' }], 1300))));
+  const heart = (dx, ms) => { const e = add(layer, 'heart', HEART, x - 8 + dx, y + 4); done(e.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'translateY(-16px)', opacity: 1, offset: .3 }, { transform: 'translate(' + dx / 3 + 'px,-62px)', opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'both' })).then(() => e.remove()); };
+  $('.study').style.display = 'none';
+  await done(run(el, [{ transform: 'scale(0)' }, { transform: 'scale(1.08)', offset: .75 }, { transform: 'none' }], 600)); await wait(900);
+  run($('.her'), [{ transform: 'none' }, { transform: 'translateX(4px) rotate(3deg)' }], 900); run($('.him'), [{ transform: 'none' }, { transform: 'translateX(-4px) rotate(-3deg)' }], 900);
+  await wait(900); heart(0, 2400); await wait(1700);
+  await draw(true); await done(run($('.red'), [{ opacity: 0 }, { opacity: .55 }], 1100));
+  for (const dx of [-22, 16, -4, 24]) { heart(dx, 2600); await wait(750); }
+  await wait(700); $('.study').style.display = ''; $('.her').getAnimations().concat($('.him').getAnimations()).forEach(a => a.cancel());
+  await Promise.all([draw(false), done(run($('.red'), [{ opacity: .55 }, { opacity: .16 }], 1300))]); await wait(400);
+  if (!el.isConnected) return;
+  const b = speak(layer, 'Hele, ten JOIN nám konečně vyšel!', () => x, H - y + 12); await wait(4200); b.remove();
+  await done(run(el, [{ transform: 'none' }, { transform: 'scale(0)' }], 450));
+}
+
+const SCENES = [swing, roofs, clones, pharaoh, teachers, couple], KEY = 'dbtrener-scenka'; // příště pokračuje další scénkou
 function nextScene() {
   let i = 0; try { i = (+localStorage.getItem(KEY) || 0) % SCENES.length; localStorage.setItem(KEY, (i + 1) % SCENES.length); } catch (e) { i = Math.floor(Math.random() * SCENES.length); }
   return SCENES[i];
