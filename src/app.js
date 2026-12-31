@@ -13,7 +13,7 @@ import { HCI, HCI_ORAL } from './hci.js';
 import { mountEcon, chart } from './econui.js';
 import { DE_SECTIONS, DE_CHEAT } from './nemcina.js';
 import { DE_UI, vocTable, grid } from './deui.js';
-import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
+import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, dotNote, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
 import { encodeProgress, decodeProgress } from './backup.js';
 import { CLOUD_URL } from './config.js';
 import { accountId, createStore, syncOnce, normName } from './cloud.js';
@@ -132,10 +132,12 @@ function runUser(lang, src, post) {
 const czErr = m => String(m).replace(/^Error: /, '')
   .replace(/no such table: (\S+)/i, 'tabulka $1 neexistuje')
   .replace(/no such column: (\S+)/i, 'sloupec $1 neexistuje')
-  .replace(/ambiguous column name: (\S+)/i, 'sloupec $1 je nejednoznačný – napiš TABULKA.$1')
+  .replace(/ambiguous column name: (\S+)/i, 'sloupec $1 je nejednoznačný – napiš před něj tabulku nebo její alias')
   .replace(/near "(.*?)": syntax error/i, 'syntaktická chyba u „$1“')
   .replace(/incomplete input/i, 'neúplný příkaz')
   .replace(/misuse of aggregate.*/i, 'agregační funkce použita na špatném místě (patří do SELECT nebo HAVING, ne do WHERE)');
+// u sloupců poradí i s aliasem (p.Jmeno × PACIENT.Jmeno), jinak jen přeloží chybu
+const sqlMsg = (m, src) => /no such column|ambiguous column/i.test(m) ? explainSQLError(m, src).join(' ') : czErr(m);
 
 // ---------- UI pomocníci ----------
 function table(r, max = 60) {
@@ -355,6 +357,7 @@ function renderItem() {
   const tag = (it.exam ? '<span class="tag ex">Ze zkoušky</span>' : '') + (it.hard ? '<span class="tag hard">Expert</span>' : '') + '<span class="tag">' + esc(it.section.name) + ' · ' + esc(it.lesson.name) + '</span>';
   const kind = { mc: 'Vyber správnou odpověď', fill: 'Doplň odpověď', sql: 'Napiš SQL příkaz', ra: 'Napiš výraz relační algebry', txt: 'Napiš SQL příkazy', build: it.lang === 'ra' ? 'Poskládej výraz' : 'Poskládej dotaz', norm: it.schema ? 'Navrhni konceptuální schéma' : 'Znormalizuj tabulku', gap: 'Doplň chybějící části', cmds: 'Vypiš příkazy', m: cur.m && cur.m.kind }[it.t];
   body += '<div class="qhead"><p class="kind">' + kind + '</p><div class="tags">' + tag + '</div></div><h2 class="q">' + esc(cur.m ? cur.m.q : it.q) + '</h2>';
+  if (dotNote(it)) body += '<p class="muted small">' + esc(dotNote(it)) + '</p>';
   if (it.t === 'mc') {
     if (it.tb) body += schemaBox(it.tb, it.tb.length === 1);
     if (it.code) body += '<pre class="qcode">' + esc(it.code) + '</pre>';
@@ -810,7 +813,7 @@ function sandRun() {
     if (!sandDb) { sandDb = new SQL.Database(); sandDb.exec(schema); }
     const r = sandDb.exec(G.prepSQL(src));
     out.innerHTML = r.length ? r.map(x => table(x, 200)).join('') : '<p class="muted">Příkaz proběhl.</p>';
-  } catch (e) { out.innerHTML = '<p class="err">Chyba: ' + esc(sandMode === 'ra' ? e.message : czErr(e.message)) + '</p>'; }
+  } catch (e) { out.innerHTML = '<p class="err">Chyba: ' + esc(sandMode === 'ra' ? e.message : sqlMsg(e.message, src)) + '</p>'; }
 }
 
 // ---------- tahák ----------
@@ -911,12 +914,12 @@ document.addEventListener('click', e => {
   else if (d.run !== undefined && cur) {
     const out = $('#preview');
     try { out.innerHTML = runPreview(cur.it.t, answerText(), runUser(cur.it.t, answerText(), cur.it.post), 30); }
-    catch (err) { out.innerHTML = '<p class="err">Chyba: ' + esc(cur.it.t === 'ra' ? err.message : czErr(err.message)) + '</p>'; }
+    catch (err) { out.innerHTML = '<p class="err">Chyba: ' + esc(cur.it.t === 'ra' ? err.message : sqlMsg(err.message, answerText())) + '</p>'; }
   }
   else if (d.syntax !== undefined && cur) {
     const out = $('#preview');
     try { runUser(cur.it.t, answerText()); out.innerHTML = '<p class="okmsg">Syntaxe je v pořádku.</p>'; }
-    catch (err) { out.innerHTML = '<p class="err">Chyba: ' + esc(cur.it.t === 'ra' ? err.message : czErr(err.message)) + '</p>'; }
+    catch (err) { out.innerHTML = '<p class="err">Chyba: ' + esc(cur.it.t === 'ra' ? err.message : sqlMsg(err.message, answerText())) + '</p>'; }
   }
   else if (d.check !== undefined) check(false);
   else if (d.skip !== undefined) check(true);
