@@ -22,24 +22,24 @@ const KUNA = svg(64, 52, '<path d="M52 50Q66 40 58 22q-4-6-8 0 5 12-6 22z" fill=
   '<g class="chew"><path d="M0 34q9-10 18-6t18 6" fill="none" stroke="#6fd79a" stroke-width="4" stroke-linecap="round"/><path d="M1 27l3 4-4 1 3 4" fill="none" stroke="#ffd23f" stroke-width="1.8"/></g><path d="M24 38l6-5" stroke="#5b3524" stroke-width="6" stroke-linecap="round"/>');
 // obří klávesa na kolečkách, kterou Tomáš přivolá zálohu
 const KLAVESA = svg(76, 48, '<path d="M4 42h68" stroke="#8a5436" stroke-width="5" stroke-linecap="round"/><g fill="#2c1a40"><circle cx="16" cy="43" r="5"/><circle cx="60" cy="43" r="5"/></g><rect x="6" y="14" width="64" height="26" rx="6" fill="#c98f86"/><g class="cap"><rect x="9" y="6" width="58" height="26" rx="6" fill="#fffaf5"/><text x="38" y="24" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#b42f52">Ctrl+Z</text></g>');
-// tajný agent: pořád ten samý, v baloňáku a klobouku, schovaný za novinami s dírami na oči; v okně je po prsa, na dvoře celý
-const HAT = '<path d="M5.5 7.500Q6 1 12 2t6.500 5.500z" fill="#8a4f9e"/><path d="M5.600 7.500l.4-2.200h12l.4 2.200z" fill="#ffc46b"/><ellipse cx="12" cy="7.800" rx="10.500" ry="1.900" fill="#8a4f9e"/>';
-const FACE = '<circle cx="12" cy="10.500" r="6.500" fill="#ffd0ad"/>' + eyes(9.6, 14.4, 11, 1.3) + '<path d="M3 24l2.500-9 6.500 4 6.500-4L21 24z" fill="#d9b382"/><path d="M5.500 15l6.500 4 6.500-4-1.500 7-5-2-5 2z" fill="#b98c58"/>';
+// tajný agent: pořád ten samý, v tmavě modrém baloňáku a klobouku, schovaný za novinami s dírami na oči; v okně je po prsa, na dvoře celý
+const HAT = '<path d="M5.5 7.500Q6 1 12 2t6.500 5.500z" fill="#39418a"/><path d="M5.600 7.500l.4-2.200h12l.4 2.200z" fill="#ffc46b"/><ellipse cx="12" cy="7.800" rx="10.500" ry="1.900" fill="#39418a"/>';
+const FACE = '<circle cx="12" cy="10.500" r="6.500" fill="#ffd0ad"/>' + eyes(9.6, 14.4, 11, 1.3) + '<path d="M3 24l2.500-9 6.500 4 6.500-4L21 24z" fill="#39418a"/><path d="M5.500 15l6.500 4 6.500-4-1.500 7-5-2-5 2z" fill="#6f79c9"/>';
 const AGENT = '<svg viewBox="0 0 24 24" aria-hidden="true">' + FACE + HAT + '</svg>';
-const agent = helmet => svg(44, 66, '<path d="M17 52v11h-5M27 52v11h5" fill="none" stroke="#6b4a86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 28h20l5 28H7z" fill="#d9b382"/><path d="M9 44h26" stroke="#8a5436" stroke-width="3.500"/>' +
-  '<circle cx="22" cy="16" r="9.500" fill="#ffd0ad"/><path d="M11 24l11 6 11-6-2 9H13z" fill="#b98c58"/>' +
+const agent = helmet => svg(44, 66, '<path d="M17 52v11h-5M27 52v11h5" fill="none" stroke="#6b4a86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 28h20l5 28H7z" fill="#39418a"/><path d="M9 44h26" stroke="#ffc46b" stroke-width="3.500"/>' +
+  '<circle cx="22" cy="16" r="9.500" fill="#ffd0ad"/><path d="M11 24l11 6 11-6-2 9H13z" fill="#6f79c9"/>' +
   // noviny s dírami, kterými kouká
   '<path d="M5 13l17 2 17-2v20l-17 2-17-2z" fill="#fffaf5"/><path d="M22 15v20" stroke="#c9b7ab" stroke-width="1.200"/><path d="M8 25l11 1.200M8 29l11 1.200M25 26.200l11-1.200M25 30.200l11-1.200" stroke="#a893a3" stroke-width="1.600"/>' +
   '<g fill="#ffd0ad"><circle cx="16" cy="19.500" r="3.200"/><circle cx="28" cy="19.500" r="3.200"/></g>' + eyes(16.6, 28.6, 19.5, 1.6) + '<g fill="#ffd0ad"><circle cx="5" cy="27" r="3"/><circle cx="39" cy="27" r="3"/></g>' +
   (helmet ? '<path d="M11.500 11a10.500 10.500 0 0 1 21 0z" fill="#ffc05c"/><rect x="10.500" y="9" width="23" height="4.500" rx="2.200" fill="#f09a2c"/>' : '<g transform="translate(5.200 0) scale(1.400)">' + HAT + '</g>'));
-// hrdina s raketovým batohem z hasicích přístrojů a obřím magnetem, letí doprava
+// hrdina s raketovým batohem z hasicích přístrojů a obří gumou, letí doprava
 const HRDINA = svg(110, 84, '<g class="jet"><path d="M20 44L0 50l18 6z" fill="#ff7f3d"/><path d="M20 47l-11 3 10 3z" fill="#ffe27a"/></g>' +
   '<path d="M44 54L26 64l-12-2M46 58L34 72l-12 2" fill="none" stroke="#3b67c9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 58v8M23 70v8" stroke="#fffaf5" stroke-width="6" stroke-linecap="round"/>' +
   '<rect x="18" y="36" width="34" height="13" rx="6.500" transform="rotate(-8 35 42)" fill="#d63a3a"/><path d="M44 34v13" stroke="#fffaf5" stroke-width="3"/>' +
   '<path d="M38 56q2-18 20-22 14-2 14 9 0 10-14 14-12 4-20-1z" fill="#ff9d2e"/><path d="M45 57q3-14 14-22" fill="none" stroke="#fffaf5" stroke-width="3.500"/>' +
   '<circle cx="74" cy="25" r="11.500" fill="#e8b48c"/><path d="M62 27Q58 10 70 9q3-7 8-2 8-2 8 7-9 0-13 4-4 3-5 10z" fill="#2fa39a"/>' + eyes(77, 83, 25, 1.5) + '<path d="M74 21l5 1M82 22l4-1" stroke="#2c1a40" stroke-width="1.600" stroke-linecap="round"/><path d="M75 30q4 4 8 0" fill="#fff" stroke="#2c1a40" stroke-width="1.200"/>' +
   '<path d="M64 42q10 8 24 8" fill="none" stroke="#ff9d2e" stroke-width="7" stroke-linecap="round"/><circle cx="91" cy="50" r="4" fill="#e8b48c"/>' +
-  '<path d="M84 76V62a10 10 0 0 1 20 0v14" fill="none" stroke="#e23b4e" stroke-width="8"/><path d="M80 76h8M100 76h8" stroke="#f4f0f7" stroke-width="8"/>');
+'<g transform="rotate(-14 94 64)"><rect x="80" y="52" width="28" height="30" rx="5" fill="#ff8fb0"/><path d="M80 66V57a5 5 0 0 1 5-5h18a5 5 0 0 1 5 5v9z" fill="#4f8fe0"/><path d="M80 66h28" stroke="#fffaf5" stroke-width="3"/></g>');
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -122,20 +122,11 @@ async function clones(layer) {
   });
   await wait(3000); const copies = await copyGuy(layer); all.push(...copies);
   await Promise.all(all.flatMap(c => c.el.getAnimations().map(done))); await wait(500);
-  const cx = W / 2, cy = Math.max(Math.min(...houses.map(h => h.y)) - 34, 60), hero = add(layer, 'hero', HRDINA, 0, 0);
-  const at = (x, y, r) => 'translate(' + (x - 55) + 'px,' + (y - 42) + 'px) rotate(' + r + 'deg)';
-  await done(hero.animate([{ transform: at(-70, cy - 50, 8) }, { transform: at(cx, cy, 0) }], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }));
-  await done(hero.animate([{ transform: at(cx, cy, 0) }, { transform: at(cx, cy - 16, -14), offset: .6 }, { transform: at(cx, cy + 8, 10) }], { duration: 480, fill: 'both' }));
-  const R = Math.hypot(Math.max(cx, W - cx), layer.clientHeight);
-  add(layer, 'stamp', 'DISTINCT', cx, cy + 44).animate([{ opacity: 0, transform: 'translateX(-50%) rotate(-6deg) scale(1.8)' }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .15 }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .8 }, { opacity: 0, transform: 'translateX(-50%) rotate(-6deg)' }], { duration: 1700, fill: 'both' });
-  // každý řádek jen jednou: magnet přitáhne všechny kopie, od nejbližších
-  const nx = cx + 48, ny = cy + 34, gone = all.map(c => {
-    const dx = nx - c.x, dy = ny - c.y, d = Math.hypot(dx, dy);
-    return done(c.el.animate([{ transform: 'none' }, { transform: 'translate(' + dx * .12 + 'px,' + (dy * .12 - 14) + 'px) rotate(' + rnd(-30, 30) + 'deg) scale(1.1)', offset: .3 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rnd(-540, 540) + 'deg) scale(0)' }], { duration: 800, delay: 300 + d / R * 1400, easing: 'ease-in', fill: 'both' }));
-  });
-  const shake = hero.animate([{ transform: at(cx, cy + 8, -2) }, { transform: at(cx, cy + 5, 3) }], { duration: 90, iterations: Infinity, direction: 'alternate' });
-  await Promise.all(gone); shake.cancel();
-  await Promise.all([done(hero.animate([{ transform: at(cx, cy + 8, 0) }, { transform: at(W + 80, cy - 70, -10) }], { duration: 1200, easing: 'ease-in', fill: 'both' }))]);
+  // hrdina proletí přes celou scénu a gumou smaže každého, koho mine
+  const T2 = 2600, cy = Math.max(Math.min(...houses.map(h => h.y)) - 20, 60), hero = add(layer, 'hero', HRDINA, 0, cy - 42), px = x => 'translateX(' + (x - 55) + 'px)';
+  add(layer, 'stamp', 'DELETE', W / 2, cy + 50).animate([{ opacity: 0, transform: 'translateX(-50%) rotate(-6deg) scale(1.8)' }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .15 }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .8 }, { opacity: 0, transform: 'translateX(-50%) rotate(-6deg)' }], { duration: 1700, delay: T2 / 2, fill: 'both' });
+  const gone = all.map(c => done(c.el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(5px) skewX(-14deg)', opacity: .7, offset: .3 }, { transform: 'translateX(-5px) skewX(14deg)', opacity: .35, offset: .65 }, { transform: 'translateX(8px) scaleY(.2)', opacity: 0 }], { duration: 420, delay: Math.max(0, (c.x + 40) / (W + 150) * T2), fill: 'both' })));
+  await Promise.all([...gone, wait(T2 / 2 + 1700), done(hero.animate([{ transform: px(-70) }, { transform: px(W + 80) }], { duration: T2, easing: 'linear', fill: 'both' }))]);
 }
 
 const SCENES = [swing, roofs, clones], KEY = 'dbtrener-scenka'; // příště pokračuje další scénkou
