@@ -61,7 +61,11 @@ async function swing(layer) {
   const len = Math.min(...houses.map(h => h.y)) - top + 10, reach = len * Math.sin(80 * Math.PI / 180) - 60;
   const a = reach < W / 2 ? reach : W / 2, from = dir > 0 ? a : W - a, el = add(layer, 'swing', '<i style="height:' + len + 'px"></i><div>' + PATICKA + '</div>', 0, top);
   el.style.setProperty('--len', len + 'px'); el.lastChild.style.transform = 'scaleX(' + dir + ')';
-  await done(el.animate([{ transform: 'translateX(' + from + 'px) rotate(' + 80 * dir + 'deg)' }, { transform: 'translateX(' + (W - from) + 'px) rotate(' + -80 * dir + 'deg)' }], { duration: 3200, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'both' }));
+  // přiletí, dvakrát se zhoupne nad domy a odletí na druhé straně
+  const wide = Math.asin(Math.min(.8, W * .32 / len)) * 180 / Math.PI, pose = (x, deg) => 'translateX(' + x + 'px) rotate(' + deg * dir + 'deg)', mid = W / 2;
+  const steps = [[from, 80, 0], [mid, -wide, 3000], [mid, wide, 2600], [mid, -wide, 2600], [mid, wide, 2600], [W - from, -80, 3200]], total = steps.reduce((t, k) => t + k[2], 0);
+  let t = 0;
+  await done(el.animate(steps.map(([x, deg, ms]) => ({ transform: pose(x, deg), offset: (t += ms) / total, easing: 'cubic-bezier(.45,.05,.55,.95)' })), { duration: total, fill: 'both' }));
 }
 
 // Tomáš přitáhne klávesu Ctrl+Z, vtipálek zhasne dům, Tomáš na ni skočí a hlídač zase rozsvítí
@@ -77,16 +81,16 @@ async function duel(layer, guard, prank) {
   };
   await done(beam.animate([{ opacity: 0 }, { opacity: .4 }, { opacity: .1 }, { opacity: .4 }], { duration: 500, fill: 'both' })); await wait(300);
   const face = { x: g.x - 14, y: g.y - 14 }, over = { x: -40, y: g.y - 60 };
-  for (let i = 0; i < 2; i++) { hop(prank); const f = fly(p, i ? over : { x: -40, y: g.y - 20 }, 40 + 25 * i, 1100); await wait(750); hop(guard); await f; } // dvakrát vedle
-  hop(prank); await fly(p, face, 60, 1000); hop(guard); await fly(face, { x: p.x + 24, y: p.y - 4 }, 70, 800);
-  const bonk = prank.animate([{ rotate: '0deg' }, { rotate: '12deg' }, { rotate: '-9deg' }, { rotate: '0deg' }], { duration: 500 }); await done(bonk);
+  for (let i = 0; i < 2; i++) { hop(prank); const f = fly(p, i ? over : { x: -40, y: g.y - 20 }, 40 + 25 * i, 1900); await wait(1300); hop(guard); await f; await wait(500); } // dvakrát vedle
+  hop(prank); await fly(p, face, 60, 1800); hop(guard); await fly(face, { x: p.x + 24, y: p.y - 4 }, 70, 1500);
+  const bonk = prank.animate([{ rotate: '0deg' }, { rotate: '12deg' }, { rotate: '-9deg' }, { rotate: '0deg' }], { duration: 900 }); await done(bonk);
   await done(beam.animate([{ opacity: .4 }, { opacity: 0 }], { duration: 250, fill: 'both' })); beam.remove();
 }
 
 async function roofs(layer) {
   const { W, H, houses } = town(layer), l = houses[0], r = houses.at(-1), tom = actor; if (!tom?.el.isConnected) return;
   const up = (h, html, x, w, hgt) => { const el = add(layer, 'perch', html, x, h.y - hgt); el.style.cssText += 'width:' + w + 'px;height:' + hgt + 'px'; return el; };
-  const move = (el, show) => done(el.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out', fill: 'both', direction: show ? 'normal' : 'reverse' }));
+  const move = (el, show) => done(el.firstChild.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 700, easing: 'ease-out', fill: 'both', direction: show ? 'normal' : 'reverse' }));
   const tx = () => { const b = tom.el.getBoundingClientRect(); return b.left + b.width / 2 - layer.getBoundingClientRect().left; };
   tom.hold();
   const dir = tx() < W / 2 ? 1 : -1, off = -dir * 66, key = add(layer, 'key', KLAVESA + '<i></i>', tx() + off - 38, H - 48); // klávesa jede za Tomášem na provázku
@@ -94,8 +98,8 @@ async function roofs(layer) {
   await done(key.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 300 }));
   let pull = true; (function follow() { if (!pull || !layer.isConnected) return; key.style.left = tx() + off - 38 + 'px'; requestAnimationFrame(follow); })();
   await tom.walk(dir * 90); pull = false; key.classList.add('parked');
-  const prank = up(r, VTIPALEK, r.x + r.w - 64, 64, 52); await move(prank, true); await wait(900);
-  r.el.classList.add('out'); await wait(1100);
+  const prank = up(r, VTIPALEK, r.x + r.w - 64, 64, 52); await move(prank, true); await wait(1500);
+  r.el.classList.add('out'); await wait(1700);
   const kx = key.offsetLeft + 38 - tx(), hop = tom.el.animate([{ translate: '0 0' }, { translate: kx / 2 + 'px -70px', offset: .5 }, { translate: kx + 'px -36px', offset: .9 }, { translate: kx + 'px -32px' }], { duration: 650, easing: 'ease-in-out', fill: 'forwards' });
   await done(hop); key.classList.add('down');
   const guard = up(l, HLIDAC, l.x, 48, 52); await move(guard, true); await wait(400);
@@ -119,20 +123,20 @@ async function copyGuy(layer) {
     const b = add(layer, 'bubble', '<span>' + text + '</span>', 0, 0), left = Math.min(Math.max(x - b.offsetWidth / 2, 20), W - b.offsetWidth - 20);
     b.style.left = left + 'px'; b.style.top = 'auto'; b.style.setProperty('--tip', Math.min(Math.max(x - left, 20), b.offsetWidth - 20) + 'px'); return b;
   };
-  let b = say('Pane Tomáši! Vás si vložíme ještě jednou.'); await wait(1900);
+  let b = say('Pane Tomáši! Vás si vložíme ještě jednou.'); await wait(2800);
   const n = Math.min(6, Math.floor((W - 40) / 62)), step = (W - 40) / n;
   for (let i = 0; i < n; i++) {
     const cx = 20 + step * (i + .5), el = add(layer, 'guy copy', agent(true), cx, 0); el.style.top = 'auto'; if (i % 2) el.classList.add('left');
-    pop(el); out.push({ el, x: cx, y: H, s: 66 }); await wait(230);
+    pop(el); out.push({ el, x: cx, y: H, s: 66 }); await wait(380);
   }
-  b.remove(); b = say('Hotovo. Vloženo řádků: ' + n + '. Unikátní klíč nikdo nehlídal.'); await wait(2600); b.remove();
+  b.remove(); b = say('Hotovo. Vloženo řádků: ' + n + '. Unikátní klíč nikdo nehlídal.'); await wait(3600); b.remove();
   return out;
 }
 async function clones(layer) {
   const { W, houses, wins } = town(layer), spots = wins.map(w => ({ x: w.x + w.w / 2, y: w.y + w.h, s: Math.min(w.h * 1.25, Math.max(w.w, 11)) }));
   for (const h of houses) for (let x = h.x + 14; x < h.x + h.w - 8; x += 30) spots.push({ x, y: h.y, s: 22 });
   for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
-  const T = 9000;
+  const T = 13000;
   const all = spots.map((p, i) => {
     const el = add(layer, 'clone', AGENT, p.x - p.s / 2, p.y - p.s); el.style.width = el.style.height = p.s + 'px';
     el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.2)', offset: .7 }, { transform: 'none' }], { duration: 260, delay: spread(i, spots.length) * T, fill: 'both' });
@@ -141,10 +145,10 @@ async function clones(layer) {
   await wait(3000); const copies = await copyGuy(layer); all.push(...copies);
   await Promise.all(all.flatMap(c => c.el.getAnimations().map(done))); await wait(500);
   // hrdina proletí přes celou scénu a gumou smaže každého, koho mine
-  const T2 = 2600, cy = Math.max(Math.min(...houses.map(h => h.y)) - 20, 60), hero = add(layer, 'hero', HRDINA, 0, cy - 42), px = x => 'translateX(' + (x - 55) + 'px)';
-  add(layer, 'stamp', 'DELETE', W / 2, cy + 50).animate([{ opacity: 0, transform: 'translateX(-50%) rotate(-6deg) scale(1.8)' }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .15 }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .8 }, { opacity: 0, transform: 'translateX(-50%) rotate(-6deg)' }], { duration: 1700, delay: T2 / 2, fill: 'both' });
-  const gone = all.map(c => done(c.el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(5px) skewX(-14deg)', opacity: .7, offset: .3 }, { transform: 'translateX(-5px) skewX(14deg)', opacity: .35, offset: .65 }, { transform: 'translateX(8px) scaleY(.2)', opacity: 0 }], { duration: 420, delay: Math.max(0, (c.x + 40) / (W + 150) * T2), fill: 'both' })));
-  await Promise.all([...gone, wait(T2 / 2 + 1700), done(hero.animate([{ transform: px(-70) }, { transform: px(W + 80) }], { duration: T2, easing: 'linear', fill: 'both' }))]);
+  const T2 = 5000, cy = Math.max(Math.min(...houses.map(h => h.y)) - 20, 60), hero = add(layer, 'hero', HRDINA, 0, cy - 42), px = x => 'translateX(' + (x - 55) + 'px)';
+  add(layer, 'stamp', 'DELETE', W / 2, cy + 50).animate([{ opacity: 0, transform: 'translateX(-50%) rotate(-6deg) scale(1.8)' }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .15 }, { opacity: 1, transform: 'translateX(-50%) rotate(-6deg)', offset: .8 }, { opacity: 0, transform: 'translateX(-50%) rotate(-6deg)' }], { duration: 2400, delay: T2 / 2, fill: 'both' });
+  const gone = all.map(c => done(c.el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(5px) skewX(-14deg)', opacity: .7, offset: .3 }, { transform: 'translateX(-5px) skewX(14deg)', opacity: .35, offset: .65 }, { transform: 'translateX(8px) scaleY(.2)', opacity: 0 }], { duration: 700, delay: Math.max(0, (c.x + 40) / (W + 150) * T2), fill: 'both' })));
+  await Promise.all([...gone, wait(T2 / 2 + 2400), done(hero.animate([{ transform: px(-70) }, { transform: px(W + 80) }], { duration: T2, easing: 'linear', fill: 'both' }))]);
 }
 
 const SCENES = [swing, roofs, clones], KEY = 'dbtrener-scenka'; // příště pokračuje další scénkou
