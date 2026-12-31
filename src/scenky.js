@@ -1,5 +1,5 @@
 // Krátké scénky na úvodní stránce: občas se samy odehrají mezi domy a zase zmizí. Postavičky jsou vlastní, ze světa kolejí a databází.
-import { BODY, actor } from './pandulak.js';
+import { actor } from './pandulak.js';
 const svg = (w, h, body) => '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true">' + body + '</svg>';
 const eyes = (x1, x2, y, r) => '<g fill="#2c1a40"><circle cx="' + x1 + '" cy="' + y + '" r="' + r + '"/><circle cx="' + x2 + '" cy="' + y + '" r="' + r + '"/></g>';
 
@@ -22,9 +22,16 @@ const KUNA = svg(64, 52, '<path d="M52 50Q66 40 58 22q-4-6-8 0 5 12-6 22z" fill=
   '<g class="chew"><path d="M0 34q9-10 18-6t18 6" fill="none" stroke="#6fd79a" stroke-width="4" stroke-linecap="round"/><path d="M1 27l3 4-4 1 3 4" fill="none" stroke="#ffd23f" stroke-width="1.8"/></g><path d="M24 38l6-5" stroke="#5b3524" stroke-width="6" stroke-linecap="round"/>');
 // obří klávesa na kolečkách, kterou Tomáš přivolá zálohu
 const KLAVESA = svg(76, 48, '<path d="M4 42h68" stroke="#8a5436" stroke-width="5" stroke-linecap="round"/><g fill="#2c1a40"><circle cx="16" cy="43" r="5"/><circle cx="60" cy="43" r="5"/></g><rect x="6" y="14" width="64" height="26" rx="6" fill="#c98f86"/><g class="cap"><rect x="9" y="6" width="58" height="26" rx="6" fill="#fffaf5"/><text x="38" y="24" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#b42f52">Ctrl+Z</text></g>');
-// Duplicita: pořád ten samý řádek
-const DUPLICITA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6V2" stroke="#4d8f1f" stroke-width="2"/><circle cx="12" cy="2.6" r="2" fill="#ff7fb0"/><path d="M3 24V14a9 9 0 0 1 18 0v10l-3-2.5-3 2.5-3-2.5L9 24l-3-2.5z" fill="#a5dd4a"/>' +
-  '<g fill="#fff"><circle cx="8.6" cy="13" r="3"/><circle cx="15.6" cy="13" r="3"/></g>' + eyes(9.2, 16.2, 13.4, 1.5) + '<path d="M9 18.5h6" stroke="#2c1a40" stroke-width="1.4" stroke-linecap="round"/></svg>';
+// tajný agent: pořád ten samý, v baloňáku a klobouku, schovaný za novinami s dírami na oči; v okně je po prsa, na dvoře celý
+const HAT = '<path d="M5.5 7.500Q6 1 12 2t6.500 5.500z" fill="#8a4f9e"/><path d="M5.600 7.500l.4-2.200h12l.4 2.200z" fill="#ffc46b"/><ellipse cx="12" cy="7.800" rx="10.500" ry="1.900" fill="#8a4f9e"/>';
+const FACE = '<circle cx="12" cy="10.500" r="6.500" fill="#ffd0ad"/>' + eyes(9.6, 14.4, 11, 1.3) + '<path d="M3 24l2.500-9 6.500 4 6.500-4L21 24z" fill="#d9b382"/><path d="M5.500 15l6.500 4 6.500-4-1.500 7-5-2-5 2z" fill="#b98c58"/>';
+const AGENT = '<svg viewBox="0 0 24 24" aria-hidden="true">' + FACE + HAT + '</svg>';
+const agent = helmet => svg(44, 66, '<path d="M17 52v11h-5M27 52v11h5" fill="none" stroke="#6b4a86" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 28h20l5 28H7z" fill="#d9b382"/><path d="M9 44h26" stroke="#8a5436" stroke-width="3.500"/>' +
+  '<circle cx="22" cy="16" r="9.500" fill="#ffd0ad"/><path d="M11 24l11 6 11-6-2 9H13z" fill="#b98c58"/>' +
+  // noviny s dírami, kterými kouká
+  '<path d="M5 13l17 2 17-2v20l-17 2-17-2z" fill="#fffaf5"/><path d="M22 15v20" stroke="#c9b7ab" stroke-width="1.200"/><path d="M8 25l11 1.200M8 29l11 1.200M25 26.200l11-1.200M25 30.200l11-1.200" stroke="#a893a3" stroke-width="1.600"/>' +
+  '<g fill="#ffd0ad"><circle cx="16" cy="19.500" r="3.200"/><circle cx="28" cy="19.500" r="3.200"/></g>' + eyes(16.6, 28.6, 19.5, 1.6) + '<g fill="#ffd0ad"><circle cx="5" cy="27" r="3"/><circle cx="39" cy="27" r="3"/></g>' +
+  (helmet ? '<path d="M11.500 11a10.500 10.500 0 0 1 21 0z" fill="#ffc05c"/><rect x="10.500" y="9" width="23" height="4.500" rx="2.200" fill="#f09a2c"/>' : '<g transform="translate(5.200 0) scale(1.400)">' + HAT + '</g>'));
 // vrátná paní Distinktová na vysavači s razítkem
 const VRATNA = svg(110, 84, '<path d="M88 66q18 2 17-14t-18-13" fill="none" stroke="#6a4564" stroke-width="5" stroke-linecap="round"/><path d="M20 74q0-20 24-20h30q20 0 20 20z" fill="#3b67c9"/><path d="M30 63h26" stroke="#9fc0ff" stroke-width="4" stroke-linecap="round"/>' +
   '<g fill="#2c1a40"><circle cx="34" cy="75" r="7"/><circle cx="82" cy="75" r="7"/></g><path d="M62 52q14 2 14 14" fill="none" stroke="#ffd9b8" stroke-width="7" stroke-linecap="round"/><path d="M75 67h9" stroke="#ff7fb0" stroke-width="8" stroke-linecap="round"/>' +
@@ -80,15 +87,15 @@ async function roofs(layer) {
   await Promise.all([move(owl, false), done(key.animate([{ transform: 'none' }, { transform: 'scale(0)' }], { duration: 350, fill: 'forwards' }))]);
 }
 
-// kdy se objeví k-tá Duplicita z n: nejdřív po jedné, pak lavina (0 až 1)
+// kdy se objeví k-tý agent z n: nejdřív po jedné, pak lavina (0 až 1)
 export const spread = (k, n) => n < 2 ? 0 : Math.log2(1 + 31 * k / (n - 1)) / 5;
-// jedna Duplicita přijde k Tomášovi a vloží ho do řady ještě několikrát
+// jeden agent přijde k Tomášovi a nakopíruje se v jeho helmě po celém dvoře
 async function copyGuy(layer) {
   const g = document.getElementById('guy'), W = layer.clientWidth, H = layer.clientHeight; if (!g) return [];
   const gx = g.getBoundingClientRect().left - layer.getBoundingClientRect().left + 22, side = gx < W / 2 ? 1 : -1, x = gx + side * 48;
   const pop = el => el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.15)', offset: .7 }, { transform: 'none' }], { duration: 300, fill: 'both' });
-  const boss = add(layer, 'clone', DUPLICITA, x - 20, H - 40); boss.style.width = boss.style.height = '40px'; pop(boss);
-  const out = [{ el: boss, x, y: H, s: 40 }];
+  const boss = add(layer, 'clone', agent(), x - 22, H - 66); pop(boss);
+  const out = [{ el: boss, x, y: H, s: 66 }];
   const say = text => {
     const b = add(layer, 'bubble', '<span>' + text + '</span>', 0, 0), left = Math.min(Math.max(x - b.offsetWidth / 2, 20), W - b.offsetWidth - 20);
     b.style.left = left + 'px'; b.style.top = 'auto'; b.style.setProperty('--tip', Math.min(Math.max(x - left, 20), b.offsetWidth - 20) + 'px'); return b;
@@ -96,7 +103,7 @@ async function copyGuy(layer) {
   let b = say('Pane Tomáši! Vás si vložíme ještě jednou.'); await wait(1900);
   const n = Math.min(6, Math.floor((W - 40) / 62)), step = (W - 40) / n;
   for (let i = 0; i < n; i++) {
-    const cx = 20 + step * (i + .5), el = add(layer, 'guy copy', BODY, cx, 0); el.style.top = 'auto'; if (i % 2) el.classList.add('left');
+    const cx = 20 + step * (i + .5), el = add(layer, 'guy copy', agent(true), cx, 0); el.style.top = 'auto'; if (i % 2) el.classList.add('left');
     pop(el); out.push({ el, x: cx, y: H, s: 66 }); await wait(230);
   }
   b.remove(); b = say('Hotovo. Vloženo řádků: ' + n + '. Unikátní klíč nikdo nehlídal.'); await wait(2600); b.remove();
@@ -108,7 +115,7 @@ async function clones(layer) {
   for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
   const T = 9000;
   const all = spots.map((p, i) => {
-    const el = add(layer, 'clone', DUPLICITA, p.x - p.s / 2, p.y - p.s); el.style.width = el.style.height = p.s + 'px';
+    const el = add(layer, 'clone', AGENT, p.x - p.s / 2, p.y - p.s); el.style.width = el.style.height = p.s + 'px';
     el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.2)', offset: .7 }, { transform: 'none' }], { duration: 260, delay: spread(i, spots.length) * T, fill: 'both' });
     return { el, ...p };
   });
