@@ -37,6 +37,7 @@ import './nemcina.css';
 import './kolej.css';
 import { startSky, paintSky, skyLayer, orb, skyControl } from './obloha.js';
 import { guy, startGuy } from './pandulak.js';
+import { startUpdates, applyUpdate } from './aktualizace.js';
 import { stageLayer, startScenes, startWalkers } from './scenky.js';
 
 // popisky buněk pro úzké tabulky (.stack)
@@ -204,6 +205,7 @@ function renderMenu() {
     '<ul class="subjects">' + last.map(({ c, p, nl }) => '<li><button class="subj" data-course="' + c.id + '"><b>' + esc(c.name) + '</b><span>' + (nl ? (p.finished ? 'Další: ' : 'Začíná se: ') + esc(nl.name) : 'Všechno hotovo') + '</span><em>' + p.finished + ' z ' + p.total + '</em></button></li>').join('') + '</ul>' +
     '<div class="menuend">' + (go ? '<button class="btn primary big" data-resume="' + go.nl.id + '">Pokračovat: ' + esc(go.nl.name) + '</button>' : '') +
     '<p class="muted small">XP, denní cíl a série jsou společné pro všechny předměty. <span id="syncline">' + esc(syncText()) + '</span></p></div>';
+  if (applyUpdate()) return;
   paintSky(); startGuy(); startScenes(); startWalkers(); window.scrollTo(0, 0);
 }
 // naposledy otevřený předmět, jen v tomhle zařízení
@@ -1100,7 +1102,7 @@ document.addEventListener('keydown', e => {
   }
 });
 $('#brand').addEventListener('click', () => { L = null; openCourse(null); });
-startSky();
+startSky(); startUpdates();
 renderHome();
 syncNow();
 if (store) store.cleanup().catch(() => { });

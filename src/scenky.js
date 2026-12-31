@@ -294,7 +294,7 @@ export async function startWalkers() {
   while (yard.isConnected) {
     if (!still.matches && seen(yard.closest('.sky')) && yard.querySelectorAll('.walker').length < 4) {
       let i; do i = Math.floor(Math.random() * 60); while (i % 6 === last); last = i % 6; // dva po sobě nemají stejné triko
-      const el = document.createElement('div'), left = Math.random() < .5, out = parseFloat(getComputedStyle(yard).left) + 50, a = -out, b = yard.clientWidth + out;
+      const el = document.createElement('div'), left = Math.random() < .5, out = yard.getBoundingClientRect().left + 50, a = -out, b = yard.clientWidth + out;
       el.className = 'walker' + (left ? ' left' : ''); el.innerHTML = '<div><div class="den">' + student(i, false) + '</div><div class="noc">' + robber(i) + '</div></div>'; yard.prepend(el);
       const go = el.animate([{ transform: 'translateX(' + (left ? b : a) + 'px)' }, { transform: 'translateX(' + (left ? a : b) + 'px)' }], { duration: (b - a) / rnd(38, 62) * 1000, easing: 'linear', fill: 'both' });
       const spy = setInterval(() => {
