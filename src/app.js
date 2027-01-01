@@ -13,7 +13,7 @@ import { HCI, HCI_ORAL } from './hci.js';
 import { mountEcon, chart } from './econui.js';
 import { DE_SECTIONS, DE_CHEAT } from './nemcina.js';
 import { DE_UI, vocTable, grid } from './deui.js';
-import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, mathHints, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, dotNote, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
+import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, mathHints, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, dotNote, outputNote, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
 import { encodeProgress, decodeProgress } from './backup.js';
 import { CLOUD_URL } from './config.js';
 import { accountId, createStore, syncOnce, normName } from './cloud.js';
@@ -350,6 +350,15 @@ function startExam() {
 
 // ať klávesnice v mobilu nic sama neopravuje
 const NOFIX = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
+// řádek „Co vypsat“ pod zadáním; '' = dopočítá se, až se načte SQL, null = úloha ho nemá
+function wantHTML(it) {
+  if (!['sql', 'ra', 'build'].includes(it.t)) return null;
+  const ra = it.t === 'ra' || it.lang === 'ra';
+  if (!ra && !SQL) { sqlReady.then(() => { const el = $('#want'); if (SQL && el && cur && cur.it === it) { el.innerHTML = wantHTML(it) || ''; el.hidden = !el.innerHTML; } }); return ''; }
+  let note = '';
+  try { note = outputNote(it, it.post ? null : runUser(ra ? 'ra' : 'sql', it.sol)); } catch (e) { }
+  return note ? '<b>Co vypsat:</b> ' + md(note, esc) : null;
+}
 let cur = null; // stav aktuální úlohy
 function renderItem() {
   const it = L.queue[L.idx];
@@ -359,6 +368,8 @@ function renderItem() {
   const tag = (it.exam ? '<span class="tag ex">Ze zkoušky</span>' : '') + (it.hard ? '<span class="tag hard">Expert</span>' : '') + '<span class="tag">' + esc(it.section.name) + ' · ' + esc(it.lesson.name) + '</span>';
   const kind = { mc: 'Vyber správnou odpověď', fill: 'Doplň odpověď', sql: 'Napiš SQL příkaz', ra: 'Napiš výraz relační algebry', txt: 'Napiš SQL příkazy', build: it.lang === 'ra' ? 'Poskládej výraz' : 'Poskládej dotaz', norm: it.schema ? 'Navrhni konceptuální schéma' : 'Znormalizuj tabulku', gap: 'Doplň chybějící části', cmds: 'Vypiš příkazy', m: cur.m && cur.m.kind }[it.t];
   body += '<div class="qhead"><p class="kind">' + kind + '</p><div class="tags">' + tag + '</div></div><h2 class="q">' + esc(cur.m ? cur.m.q : it.q) + '</h2>';
+  const want = wantHTML(it);
+  if (want !== null) body += '<p class="want" id="want"' + (want ? '' : ' hidden') + '>' + want + '</p>';
   if (dotNote(it)) body += '<p class="muted small">' + esc(dotNote(it)) + '</p>';
   if (it.t === 'mc') {
     if (it.tb) body += schemaBox(it.tb, it.tb.length === 1);
