@@ -1,4 +1,5 @@
 // Obloha podle skutečného času: slunce a měsíc v Praze, barvy nebe, světlý režim ve dne a tmavý v noci.
+import { motionControl } from './pohyb.js';
 const RAD = Math.PI / 180, DAY = 864e5, LAT = 50.08, LON = 14.42;
 
 // výška slunce nad obzorem ve stupních (přesnost zhruba na desetinu stupně)
@@ -53,7 +54,7 @@ const now = () => Date.now() + shift;
 const STARS = Array.from({ length: 34 }, (_, i) => '<circle cx="' + (i * 61.8 % 100).toFixed(1) + '%" cy="' + (i * 37.3 % 78).toFixed(1) + '%" r="' + (i % 5 ? 1 : 1.7) + '"/>').join('');
 export const skyLayer = () => '<svg class="stars" aria-hidden="true" fill="#fff1df">' + STARS + '</svg>';
 export const orb = () => '<button class="orb" id="orb" data-sky aria-label="Posunout čas na obloze"></button>';
-export const skyControl = () => '<div class="skyctl"><button class="pill" data-sky id="skynow"></button><label id="skyrange"' + (open ? '' : ' hidden') + '><span class="sr">Posun času</span><input type="range" min="0" max="1435" step="5" value="' + Math.round(shift / 6e4) + '"></label><button class="pill" data-skyreset id="skyreset"' + (open ? '' : ' hidden') + '>Teď</button></div>';
+export const skyControl = () => '<div class="skyctl"><button class="pill" data-sky id="skynow"></button><label id="skyrange"' + (open ? '' : ' hidden') + '><span class="sr">Posun času</span><input type="range" min="0" max="1435" step="5" value="' + Math.round(shift / 6e4) + '"></label><button class="pill" data-skyreset id="skyreset"' + (open ? '' : ' hidden') + '>Teď</button>' + motionControl() + '</div>';
 
 export function paintSky() {
   const ms = now(), s = skyAt(ms), root = document.documentElement, set = (k, v) => root.style.setProperty(k, v);

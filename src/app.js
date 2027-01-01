@@ -37,6 +37,7 @@ import './nemcina.css';
 import './kolej.css';
 import { startSky, paintSky, skyLayer, orb, skyControl } from './obloha.js';
 import { guy, startGuy } from './pandulak.js';
+import { startMotion } from './pohyb.js';
 import { startUpdates, applyUpdate } from './aktualizace.js';
 import { stageLayer, startScenes, startWalkers } from './scenky.js';
 
@@ -1103,7 +1104,7 @@ document.addEventListener('keydown', e => {
   }
 });
 $('#brand').addEventListener('click', () => { L = null; openCourse(null); });
-startSky(); startUpdates();
+startSky(); startUpdates(); startMotion(renderMenu);
 renderHome();
 syncNow();
 if (store) store.cleanup().catch(() => { });
