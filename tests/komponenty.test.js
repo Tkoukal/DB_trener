@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { KTS, KTS_PACKS, KTS_QUESTIONS } from '../src/komponenty.js';
+import { KTS_HINTS } from '../src/komponenty-napovedy.js';
+import { mathHints } from '../src/coach.js';
 import { SECTIONS } from '../src/content.js';
 import { MATH_SECTIONS } from '../src/matika.js';
 import { ECON_SECTIONS } from '../src/ekonomie.js';
@@ -29,5 +31,17 @@ describe('komponentová tvorba SW', () => {
     const qs = KTS_QUESTIONS.flatMap(g => g.items);
     expect(qs.map(x => x.n)).toEqual(qs.map((_, i) => i + 1));
     for (const x of qs) expect(x.a.length, x.q).toBeGreaterThan(0);
+  });
+  it('každý pojem má vlastní nápovědu, která ho neprozradí', () => {
+    expect(Object.keys(KTS_HINTS).sort()).toEqual(words.map(w => w[0]).sort());
+    expect(new Set(Object.values(KTS_HINTS)).size).toBe(words.length);
+    for (const [t, m] of words) {
+      const h = KTS_HINTS[t].toLowerCase(), names = t.toLowerCase().replace(/<.*?>/g, '').split(/ \(|\)| … | \/ /).filter(Boolean);
+      for (const n of names) expect(new RegExp('(^|[^\\p{L}])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}])', 'u').test(h), t + ': ' + h).toBe(false);
+      expect(h.includes(m.toLowerCase())).toBe(false);
+    }
+  });
+  it('otázky na pojmy i přiřazování mají dva kroky', () => {
+    for (const l of lessons) for (const it of l.items) if (it.gen) expect(mathHints(it.gen()).length, it.q).toBe(2);
   });
 });

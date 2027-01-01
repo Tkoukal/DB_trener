@@ -13,7 +13,7 @@ import { HCI, HCI_ORAL } from './hci.js';
 import { mountEcon, chart } from './econui.js';
 import { DE_SECTIONS, DE_CHEAT } from './nemcina.js';
 import { DE_UI, vocTable, grid } from './deui.js';
-import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, dotNote, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
+import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, mathHints, diagnoseSQL, diagnoseRA, explainSQLError, hasAggregate, dotNote, literalAdvice, repairLiterals, typoText, plainPunct, quoteProblem } from './coach.js';
 import { encodeProgress, decodeProgress } from './backup.js';
 import { CLOUD_URL } from './config.js';
 import { accountId, createStore, syncOnce, normName } from './cloud.js';
@@ -416,12 +416,13 @@ function symBar(tb) { return '<div class="sym">' + symBtns(SYMS) + '</div>' + na
 function sqlBar(tb) { return '<div class="sym touch line" role="group" aria-label="Znaky">' + symBtns(SQL_SYMS) + '</div><div class="sym touch line" role="group" aria-label="Klíčová slova">' + symBtns(SQL_WORDS) + '</div>' + nameBar(tb); }
 function gapValues() { return [...document.querySelectorAll('.gapin')].map(i => plainPunct(i.value)); }
 function showHint() {
-  const it = cur.it, max = HINT_STEPS[it.t] || 1;
+  const it = cur.it, steps = cur.m && mathHints(cur.m), max = steps ? steps.length : HINT_STEPS[it.t] || 1;
   if (cur.hint >= max) return check(true);
   cur.hint++;
-  const h = cur.m ? { text: cur.m.hint } : hint(it, cur.hint);
+  const h = steps ? steps[cur.hint - 1] : hint(it, cur.hint);
+  if (h.out) cur.ui.hide(h.out);
   if (h.hide) h.hide.forEach(i => { const b = document.querySelector('.opt[data-opt="' + i + '"]'); if (b) { b.disabled = true; b.classList.add('gone'); if (cur.sel === i) cur.sel = null; } });
-  $('#hintbox').insertAdjacentHTML('beforeend', '<div class="hint"><b>Nápověda ' + cur.hint + '/' + (max + 1) + ':</b> ' + esc(h.text) + (h.code ? '<pre>' + esc(h.code) + '</pre>' : '') + '</div>');
+  $('#hintbox').insertAdjacentHTML('beforeend', '<div class="hint"><b>Nápověda ' + cur.hint + '/' + (max + 1) + ':</b> ' + esc(h.text).replace(/`([^`]+)`/g, '<code>$1</code>') + (h.code ? '<pre>' + esc(h.code) + '</pre>' : '') + '</div>');
   const hb = $('[data-hint]'); if (hb) hb.textContent = cur.hint >= max ? 'Ukázat řešení' : 'Další nápověda';
 }
 
