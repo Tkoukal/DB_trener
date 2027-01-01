@@ -1,5 +1,6 @@
 /* Rozhraní úloh z němčiny: výslovnost, párování, der/die/das, skládání vět, rozhovory a mluvení.
    Zadání tvoří src/nemcina.js. Každá funkce vrací { ready, given, check } jako v econui.js. */
+import { hideWrong } from './mathui.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const li = rows => '<ul class="tips">' + rows.map(x => '<li>' + x + '</li>').join('') + '</ul>';
@@ -134,6 +135,7 @@ function choose(q, el) {
   el.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; sel = +b.dataset.c; bs.forEach(x => x.classList.toggle('sel', x === b)); };
   return {
     ready: () => sel === null ? 'Vyber jednu možnost.' : '', given: () => sel === null ? '' : q.o[sel],
+    hide(n) { if (hideWrong(bs, b => +b.dataset.c, q.a, n).includes(sel)) sel = null; },
     check(skip) { el.onclick = null; bs.forEach(b => { const i = +b.dataset.c; b.disabled = true; if (i === q.a) b.classList.add('right'); else if (i === sel) b.classList.add('wrong'); }); return { ok: !skip && sel === q.a, sol: esc(q.o[q.a]) }; }
   };
 }

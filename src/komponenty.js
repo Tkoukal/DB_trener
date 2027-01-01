@@ -2,6 +2,7 @@
    Vlastní formulace podle témat přednášek; doslovné otázky ze školy sem nepatří (repo je veřejné).
    p: [pojem, význam], m: otázky s výběrem [otázka, [správně, špatně…], proč, kód] */
 import { deck, mc } from './drill.js';
+import { KTS_HINTS } from './komponenty-napovedy.js';
 
 export const KTS_PACKS = [
   { id: 'oop', name: 'Objekty a třídy', p: [
@@ -321,7 +322,7 @@ export const KTS = deck('kt', [
   { id: 'ktc', name: 'Jazyk C#', desc: '.NET, datové typy, podmínky, cykly, výjimky a generika.', lessons: lessons('net typ rid gen') },
   { id: 'ktd', name: 'Data a okna', desc: 'Kolekce, dotazy LINQ a grafika ve Windows.', lessons: lessons('kol lin gui') },
   { id: 'ktv', name: 'Návrh a kvalita kódu', desc: 'Návrhové vzory, refaktoring a testy.', lessons: lessons('vzo tst') }
-], { mix: 'Všechno dohromady' });
+], { mix: 'Všechno dohromady', clues: KTS_HINTS });
 
 let no = 0;
 export const KTS_QUESTIONS = KTS_ORAL.map(g => ({ name: g.name, items: g.items.map(([q, ...a]) => ({ n: ++no, q, a })) }));

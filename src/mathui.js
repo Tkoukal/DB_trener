@@ -125,6 +125,12 @@ function tapFill(el) {
     if (touch) { if (f.includes(document.activeElement)) document.activeElement.blur(); } else if (now) now.focus();
   });
 }
+/* nápověda: zamkne prvních n špatných možností a vrátí jejich čísla */
+export function hideWrong(buttons, num, right, n) {
+  const gone = buttons.map(num).filter(i => i !== right).sort((a, b) => a - b).slice(0, n);
+  buttons.forEach(b => { if (gone.includes(num(b))) { b.disabled = true; b.classList.add('gone'); b.classList.remove('sel'); } });
+  return gone;
+}
 function choice(q, el, top) {
   let sel = null;
   const order = q.o.map((_, i) => i); if (!q.fixed) order.sort(() => Math.random() - .5);
@@ -133,6 +139,7 @@ function choice(q, el, top) {
   el.onclick = e => { const b = e.target.closest('[data-mo]'); if (!b) return; sel = +b.dataset.mo; bs.forEach(x => x.classList.toggle('sel', x === b)); };
   return {
     ready: () => sel === null ? 'Nejdřív odpověz.' : '',
+    hide(n) { if (hideWrong(bs, b => +b.dataset.mo, q.a, n).includes(sel)) sel = null; },
     check() { el.onclick = null; bs.forEach(b => { const o = +b.dataset.mo; if (o === q.a) b.classList.add('right'); else if (o === sel) b.classList.add('wrong'); b.disabled = true; }); return { ok: sel === q.a, sol: esc(q.o[q.a]) }; }
   };
 }

@@ -85,6 +85,11 @@ export function skeleton(sol, lang) {
   });
 }
 export const HINT_STEPS = { sql: 2, ra: 2, txt: 2, gap: 1, build: 1, mc: 1, fill: 1, norm: 1, cmds: 1 };
+// nápovědy úloh z generátoru: m.hint je text nebo pole textů, m.hide přidá nakonec skrytí špatných možností
+export function mathHints(m) {
+  const n = m.hide ? m.o.length - 2 : 0;
+  return [].concat(m.hint).map(text => ({ text })).concat(n > 0 ? [{ text: n === 1 ? 'Jednu špatnou možnost jsem skryl.' : 'Dvě špatné možnosti jsem skryl.', out: n }] : []);
+}
 // vrátí { text, code?, hide? } pro danou úroveň (1..n)
 export function hint(it, level) {
   const lang = it.t === 'ra' || it.lang === 'ra' ? 'ra' : 'sql';

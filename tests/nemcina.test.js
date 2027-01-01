@@ -4,6 +4,8 @@ import { MATH_SECTIONS } from '../src/matika.js';
 import { ECON_SECTIONS } from '../src/ekonomie.js';
 import { DE_SECTIONS, zahl, jahr, ord, uhr } from '../src/nemcina.js';
 import { VOC } from '../src/nemcina-slovicka.js';
+import { DE_HINTS } from '../src/nemcina-napovedy.js';
+import { mathHints } from '../src/coach.js';
 import { DE_UI, gradeWord } from '../src/deui.js';
 
 const LOCAL = Object.values(import.meta.glob('../src/local/de*.js', { eager: true })).flatMap(x => x.DE);
@@ -40,5 +42,17 @@ describe('němčina: obsah', () => {
       if (q.ui === 'order' && q.alt) for (const a of q.alt) expect(a.toLowerCase().split(' ').sort()).toEqual(q.s.map(x => x.toLowerCase()).sort());
       if (q.ui === 'gaps') for (const m of q.lines.join(' ').matchAll(/\{([^}]*)\}/g)) { const o = m[1].split('|'); expect(o.length > 1 && new Set(o).size === o.length, m[1]).toBe(true); }
     }
+  });
+});
+
+describe('němčina: nápovědy', () => {
+  const seen = new Map();
+  for (const x of items) for (let n = 0; n < (x.st ? 1 : 300); n++) { const q = x.gen(); if (q.ui === 'choose') seen.set(q.big + '|' + q.o[0], q); }
+  it('každá věta na výběr má dva kroky', () => { for (const [k, q] of seen) expect(mathHints(q).length, k).toBe(2); });
+  it('žádná nápověda neleží ladem', () => { const used = new Set([...seen.keys()].flatMap(k => [k, k.split('|')[0]])); expect(Object.keys(DE_HINTS).filter(k => !used.has(k))).toEqual([]); });
+  it('nápověda neobsahuje správnou odpověď', () => {
+    for (const [k, q] of seen) { const h = DE_HINTS[q.big] || DE_HINTS[k]; if (!h) continue;
+      expect(h.length, k).toBe(2);
+      for (const t of h) expect(t.replace(/[„“.,?!:…()]/g, ' ').split(/\s+/).includes(q.o[0]), k + ': ' + t).toBe(false); }
   });
 });

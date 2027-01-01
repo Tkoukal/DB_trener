@@ -1,5 +1,6 @@
 /* Kurz němčiny A1: výklad, úlohy, rozhovory a zápočet nanečisto. Slovíčka jsou v nemcina-slovicka.js,
    rozhraní úloh v deui.js (a gaps, match z econui.js). Úlohy mají gen(), takže se pokaždé losuje jiné slovo. */
+import { DE_HINTS } from './nemcina-napovedy.js';
 import { VOC } from './nemcina-slovicka.js';
 
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -7,13 +8,17 @@ const one = a => a[R(0, a.length - 1)];
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const uniq = (a, k) => a.filter((x, i) => a.findIndex(y => k(y) === k(x)) === i);
 
-const g = (q, kind, f) => ({ t: 'm', q, gen: () => ({ q, kind, ...f() }) });
-const st = (q, d) => ({ t: 'm', q, st: true, gen: () => ({ q, ...d }) });
-const ch = (big, o, ex, hint) => ({ ui: 'choose', kind: 'Vyber jednu možnost', big, o, a: 0, ex, hint: hint || 'Zkus větu říct nahlas se všemi možnostmi.' });
+// „Arbeitest“ → „A·b·i·e·t“: druhá nápověda u psaní
+const peek = s => s.split(' ').map(w => [...w].map((c, i) => i % 2 ? '·' : c).join('')).join('  ');
+// úloha s jednou textovou nápovědou dostane druhý krok: u výběru skrytí možností, u psaní každé druhé písmeno
+const aid = x => Array.isArray(x.hint) ? x : x.ui === 'choose' ? { ...x, hide: true } : x.ui === 'type' ? { ...x, hint: [x.hint, 'Každé druhé písmeno: ' + peek(x.a[0])] } : x;
+const g = (q, kind, f) => ({ t: 'm', q, gen: () => aid({ q, kind, ...f() }) });
+const st = (q, d) => ({ t: 'm', q, st: true, gen: () => aid({ q, ...d }) });
+const ch = (big, o, ex, hint) => ({ ui: 'choose', kind: 'Vyber jednu možnost', big, o, a: 0, ex, hint: DE_HINTS[big] || DE_HINTS[big + '|' + o[0]] || hint });
 const fill = (big, o, ex, hint) => st('Doplň větu: ' + big, { q: 'Co patří na volné místo?', ...ch(big, o, ex, hint) });
 const pool = (q, list) => g(q, 'Vyber jednu možnost', () => { const [big, o, ex, hint] = one(list); return ch(big, o, ex, hint); });
 const gaps = (q, lines, ex, hint) => st(q, { ui: 'gaps', kind: 'Doplň tvary', lines, ex, hint });
-const order = (q, s, ex, alt, extra) => st(q, { ui: 'order', kind: 'Poskládej větu', s: s.split(' '), alt, extra, ex, hint: 'V oznamovací větě a po tázacím slově stojí sloveso na druhém místě, v otázce ano/ne na prvním.' });
+const order = (q, s, ex, alt, extra) => st(q, { ui: 'order', kind: 'Poskládej větu', s: s.split(' '), alt, extra, ex, hint: [/\?$/.test(s) ? /^(Wie viel|Welche)/.test(s) ? 'Začni tím, na co se ptáš (dvě nebo tři slova), a pak přidej sloveso.' : /^W/.test(s) ? 'Začni tázacím slovem, hned za ním je sloveso.' : 'Otázka, na kterou se odpovídá ano nebo ne, začíná slovesem.' : 'Je to oznámení, takže sloveso patří na druhé místo.', 'Začátek: ' + s.split(' ').slice(0, 2).join(' ') + ' …'] });
 const say = list => g('Řekni to německy nahlas', 'Mluvení', () => { const [cz, de, ex] = one(list); return { ui: 'say', cz, de, ex: ex || 'Pusť si vzor a zopakuj ho po něm ještě jednou.', hint: 'Začíná to: ' + de.split(' ').slice(0, 2).join(' ') + ' …' }; });
 const dialog = (q, d, ex) => st(q, { ui: 'dialog', kind: 'Rozhovor', d, ex: ex || 'Přečti si celý rozhovor nahlas v obou rolích.', hint: 'Podívej se, na co se partner ptá: wo = kde, woher = odkud, wann = kdy, wie = jak.' });
 const typ = (q, big, a, ex, hint) => st(q, { ui: 'type', kind: 'Napiš německy', big, a, ex, hint });
@@ -25,7 +30,7 @@ function voc(...lists) {
   const start = w => { const b = w.art ? w.de.slice(4) : w.de; return 'Začíná na „' + b.slice(0, Math.min(2, b.length - 1)) + '“ a má ' + b.length + ' znaků' + (w.art ? ', nezapomeň na člen.' : '.'); };
   const four = () => { const s = some(4); return s; };
   const pairs = () => { const s = some(5); return { ui: 'pairs', p: s.map(w => [w.de, w.cz]), ex: 'Jeden omyl se promíjí. Slova si při klikání přehraj a řekni nahlas.', hint: 'První dvojice: ' + s[0].de + ' = ' + s[0].cz + '.' }; };
-  const wr = () => { const w = one(all); return { ui: 'type', big: w.cz, a: uniq(all.filter(x => x.cz === w.cz).flatMap(x => [x.de, ...x.alt]), x => x), ex: line(w), hint: start(w) }; };
+  const wr = () => { const w = one(all); return { ui: 'type', big: w.cz, a: uniq(all.filter(x => x.cz === w.cz).flatMap(x => [x.de, ...x.alt]), x => x), ex: line(w), hint: [start(w), 'Každé druhé písmeno: ' + peek(w.de)] }; };
   const items = [
     g('Spáruj slova s překladem', 'Párování', pairs),
     g('Co to znamená?', 'Vyber překlad', () => { const s = four(); return { ui: 'choose', big: s[0].de, o: s.map(w => w.cz), a: 0, ex: line(s[0]), hint: 'Není to „' + s[1].cz + '“.' }; }),
