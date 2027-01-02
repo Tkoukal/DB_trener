@@ -195,6 +195,30 @@ export function dotNote(it) {
     'Jestli použiješ celý název tabulky, nebo vlastní alias, je na tobě, uzná se obojí.';
 }
 
+// co má být ve výsledku: celé řádky, nebo jen některé sloupce. r = výsledek vzorového řešení, vrací text pro md()
+const REALCOLS = new Set(Object.values(DB).flatMap(t => t.cols.map(c => c.toLowerCase())));
+const CALC = { COUNT: 'počet', SUM: 'součet', AVG: 'průměr', MIN: 'nejmenší hodnota', MAX: 'největší hodnota' };
+export function outputNote(it, r) {
+  if (!['sql', 'ra', 'build'].includes(it.t) || /^Přelož:/.test(it.q)) return '';
+  const sol = it.sol.replace(/'[^']*'/g, "''"), ra = it.t === 'ra' || it.lang === 'ra';
+  if (it.post) return /^\s*CREATE/i.test(sol) ? 'nic, stačí pohled vytvořit. SELECT, který ho zobrazí, už nepiš.' : 'nic, příkaz jen změní data. SELECT už nepiš.';
+  if (it.out) return it.out;
+  if (!r || !r.columns.length) return '';
+  const cols = r.columns.map(c => c.replace(/^.*\./, '')), key = a => [...new Set(a)].sort().join();
+  const whole = Object.keys(DB).find(t => DB[t].cols.join() === r.columns.join());
+  if (whole) return '**celé řádky** ' + (ra ? 'relace' : 'tabulky') + ' `' + whole + '`, tedy všechny sloupce.';
+  const tabs = usedTables(sol);
+  if (tabs.length > 1 && key(cols) === key(tabs.flatMap(t => DB[t].cols))) return '**celé řádky** po spojení, tedy všechny sloupce z ' + tabs.map(t => '`' + t + '`').join(', ') + '.';
+  if (!ra && cols.length === 1 && /^\s*SELECT\s+(COUNT|SUM|AVG|MIN|MAX)\s*\(/i.test(sol)) return '**jen jednu hodnotu** (jeden řádek, jeden sloupec).';
+  const names = r.columns.map((full, i) => {
+    const c = cols[i], f = /^(COUNT|SUM|AVG|MIN|MAX)\s*\((.*)\)$/i.exec(full);
+    if (f) return CALC[f[1].toUpperCase()] + (f[2] === '*' ? '' : ' z `' + f[2].replace(/^.*\./, '') + '`');
+    return '`' + c + '`' + (ra || it.q.includes(c) || (REALCOLS.has(c.toLowerCase()) && !new RegExp('\\bAS\\s+' + c + '\\b', 'i').test(sol)) ? '' : ' (vypočítaný sloupec, pojmenuj si ho, jak chceš)');
+  });
+  const once = !ra && /\bDISTINCT\b|(?<!NOT )\bIN\s*\(\s*SELECT|(?<!NOT )\bEXISTS\b|\b(UNION|INTERSECT|MINUS)\b/i.test(sol) && !/GROUP BY/i.test(sol);
+  return (names.length === 1 ? '**jen sloupec** ' : '**jen sloupce** ') + names.join(', ') + '.' + (once ? ' Žádný řádek se nesmí opakovat.' : '');
+}
+
 export function explainSQLError(msg, user) {
   const u = U(user), out = [];
   let m;

@@ -92,6 +92,8 @@ ra('Vyber kardiology.', OL, "LEKAR(Specializace = 'kardiolog')", 'Vysvětlení.'
 mc('Otázka?', ['správně', 'špatně', 'špatně'], 0, 'Vysvětlení.'),
 ```
 
+Řádek „Co vypsat“ pod zadáním (celé řádky, nebo které sloupce) se skládá sám ze vzorového řešení (`outputNote` v `src/coach.js`). Když nestačí, přepiš ho vlastností `out`.
+
 Úloha se kontroluje porovnáním výsledku odpovědi s výsledkem vzorového řešení. `npm test` ověří, že každé řešení vrací data.
 
 ## Účty
