@@ -17,6 +17,9 @@ import { md, gapParts, gapSolution, checkGap, hint, HINT_STEPS, mathHints, diagn
 import { encodeProgress, decodeProgress } from './backup.js';
 import { CLOUD_URL } from './config.js';
 import { accountId, createStore, syncOnce, normName } from './cloud.js';
+import { groupProblem } from './groupby.js';
+import { erd, relHTML } from './erd.js';
+import { mountRel } from './relui.js';
 import { emptyProgress, hasProgress } from './merge.js';
 import { GRADE as G } from './grade.js';
 import { RA } from './ra.js';
@@ -128,7 +131,10 @@ function runSQL(src, post) {
 function runUser(lang, src, post) {
   const q = quoteProblem(src);
   if (q) throw new Error(q);
-  return lang === 'ra' ? RA.run(src, DB) : runSQL(src, post);
+  if (lang === 'ra') return RA.run(src, DB);
+  const r = runSQL(src, post), g = groupProblem(src); // SQLite projde i to, co PostgreSQL odmítne
+  if (g) throw new Error(g);
+  return r;
 }
 const czErr = m => String(m).replace(/^Error: /, '')
   .replace(/no such table: (\S+)/i, 'tabulka $1 neexistuje')
@@ -277,6 +283,7 @@ function introCards(lesson) {
     if (c.voc) h += vocTable(c.voc);
     if (c.grid) h += grid(c.grid);
     if (c.tb) h += schemaBox(c.tb, c.tb.length <= 2);
+    if (c.er || c.rel) h += '<div class="er2rel">' + (c.er ? [].concat(c.er).map(erd).join('') : '') + (c.rel ? relHTML(c.rel) : '') + '</div>';
     if (c.code) h += '<pre>' + esc(c.code) + '</pre>';
     if (c.words) h += wordTable(c.words);
     if (c.sql || c.ra) {
@@ -374,6 +381,7 @@ function renderItem() {
   if (it.t === 'mc') {
     if (it.tb) body += schemaBox(it.tb, it.tb.length === 1);
     if (it.code) body += '<pre class="qcode">' + esc(it.code) + '</pre>';
+    if (it.er) body += erd(it.er);
     cur.order = shuffle(it.o.map((_, i) => i));
     body += '<div class="opts">' + cur.order.map((oi, k) => '<button class="opt" data-opt="' + oi + '"><kbd>' + (k + 1) + '</kbd><span>' + esc(it.o[oi]) + '</span></button>').join('') + '</div>';
   } else if (it.t === 'gap') {
@@ -401,12 +409,12 @@ function renderItem() {
     body += '<p class="muted">' + (it.schema ? 'Entity jsou ve sloupcích. Zaškrtni, které atributy každá entita (tabulka) má, včetně cizích klíčů. Cizí klíč patří do obou propojených tabulek.' : 'Zaškrtni, do kterých tabulek atribut patří. Cizí klíč patří do obou propojených tabulek.') + '</p><div class="scroll"><table class="matrix"><thead><tr><th>Atribut</th>' + it.tables.map(t => '<th>' + esc(t.n) + '</th>').join('') + '</tr></thead><tbody>' +
       it.attrs.map((a, ai) => '<tr><td>' + esc(a) + '</td>' + it.tables.map((t, ti) => '<td><label class="chk"><input type="checkbox" data-a="' + ai + '" data-t="' + ti + '"><span></span></label></td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   }
-  const calcOn = cur.m && !DE_UI[cur.m.ui] && !['match', 'gaps', 'sheet'].includes(cur.m.ui); // u přiřazování a cizího jazyka není co počítat, tabulka počítá sama
+  const calcOn = cur.m && !DE_UI[cur.m.ui] && !['match', 'gaps', 'sheet', 'rel'].includes(cur.m.ui); // u přiřazování a cizího jazyka není co počítat, tabulka počítá sama
   const introBtn = !L.exam && it.lesson.intro ? '<button class="linkbtn" data-introm>Výklad</button>' : '';
   $('#main').innerHTML = '<section class="lesson"><div class="lbar"><button class="iconbtn" data-quit aria-label="Ukončit lekci">' + ICON.x + '</button><div class="pbar"><i style="width:' + (prog * 100) + '%"></i></div><span class="muted small' + (L.exam ? '' : ' ltitle') + '">' + (L.exam ? (L.idx + 1) + '/' + L.total : esc(L.title)) + '</span>' + (L.deadline ? '<span id="timer" class="timer">' + fmtLeft(L.deadline - Date.now()) + '</span>' : '') + (calcOn ? '<button class="linkbtn calcbtn" id="calcbtn" aria-expanded="false" aria-controls="calc">Kalkulačka</button>' : '') + introBtn + '</div><div class="qbox">' + body + '<div id="hintbox"></div></div></section>' +
     '<div class="check" id="check"><div class="check-in"><div id="fb"></div><div class="cbtns">' + (L.exam ? '<button class="btn ghost" data-skip>Přeskočit</button>' : '<button class="btn ghost" data-hint>Nápověda</button>') + '<button class="btn primary" id="go" data-check>' + (L.exam ? 'Odeslat odpověď' : 'Zkontrolovat') + '</button></div></div></div>' + (calcOn ? '<div id="calc" class="calc" role="group" aria-label="Kalkulačka" tabindex="-1" hidden></div>' : '');
   if (it.t === 'build') renderBuild();
-  if (cur.m) cur.ui = (DE_UI[cur.m.ui] || mountEcon)(cur.m, $('#math'), clearWarn);
+  if (cur.m) cur.ui = (cur.m.ui === 'rel' ? mountRel : DE_UI[cur.m.ui] || mountEcon)(cur.m, $('#math'), clearWarn);
   if (calcOn) { resetCalc(); mountCalc($('#calcbtn'), $('#calc'), $('#math'), $('#check')); }
   const a = $('#ans') || $('.gapin') || $('#math input'); if (a && matchMedia('(pointer:fine)').matches) a.focus();
   renderTop();
@@ -468,7 +476,7 @@ function evaluate(it, skip) {
       return { ok, sol: '<pre>' + esc(it.sol.replace(/ ([\])}]|,)/g, '$1').replace(/([\[({]) /g, '$1')) + '</pre>' };
     }
     ok = G.normTokens(s) === G.normTokens(it.sol);
-    if (!ok && SQL) { try { ok = G.sameResult(runSQL(s), runSQL(it.sol), false); } catch (e) { } }
+    if (!ok && SQL) { try { ok = G.sameResult(runUser('sql', s), runSQL(it.sol), false); } catch (e) { } }
     return { ok, sol: '<pre>' + esc(it.sol) + ';</pre>' };
   }
   if (it.t === 'norm') {
@@ -825,7 +833,8 @@ function sandRun() {
     if (quoteProblem(src)) throw new Error(quoteProblem(src));
     if (!SQL) throw new Error('SQL engine se ještě načítá…');
     if (!sandDb) { sandDb = new SQL.Database(); sandDb.exec(schema); }
-    const r = sandDb.exec(G.prepSQL(src));
+    const r = sandDb.exec(G.prepSQL(src)), g = groupProblem(src);
+    if (g) throw new Error(g);
     out.innerHTML = r.length ? r.map(x => table(x, 200)).join('') : '<p class="muted">Příkaz proběhl.</p>';
   } catch (e) { out.innerHTML = '<p class="err">Chyba: ' + esc(sandMode === 'ra' ? e.message : sqlMsg(e.message, src)) + '</p>'; }
 }
