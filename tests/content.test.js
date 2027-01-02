@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import initSqlJs from 'sql.js';
 import { DB, SECTIONS, EQ_MISSES } from '../src/content.js';
-import { checkGap, gapSolution, hint, skeleton, diagnoseSQL, explainSQLError, dotNote, repairLiterals, plainPunct, quoteProblem } from '../src/coach.js';
+import { checkGap, gapSolution, hint, skeleton, diagnoseSQL, explainSQLError, dotNote, outputNote, repairLiterals, plainPunct, quoteProblem } from '../src/coach.js';
 import { GRADE as G } from '../src/grade.js';
 import { RA } from '../src/ra.js';
 import { countCommands, THEORY, EXAM_SECTION } from '../src/exam.js';
@@ -247,5 +247,25 @@ describe('psaní na mobilu', () => {
     expect(checkGap("WHERE Mesto = '⟦Brno⟧'", ['brno']).typos).toHaveLength(1);
     expect(checkGap("SELECT * ⟦FROM⟧ T WHERE Mesto = ⟦'Brno'⟧", ['from', "'Brno'"]).typos).toEqual([]);
     for (const x of items.filter(i => i.t === 'gap')) expect(checkGap(x.sol, [...x.sol.matchAll(/⟦(.*?)⟧/g)].map(m => m[1].split('|')[0])).typos, x.id).toEqual([]);
+  });
+});
+
+describe('řádek Co vypsat', () => {
+  const res = x => (x.t === 'ra' || x.lang === 'ra' ? RA.run(x.sol, DB) : x.post ? null : runSQL(x.sol));
+  const note = q => { const x = items.find(i => i.q.startsWith(q)); return outputNote(x, res(x)); };
+  it('má ho každá úloha, kde se něco vypisuje', () => {
+    for (const x of items) if (['sql', 'ra', 'build'].includes(x.t) && !x.q.startsWith('Přelož:')) expect(outputNote(x, res(x)), x.id).not.toBe('');
+  });
+  it('rozliší celé řádky, sloupce a jednu hodnotu', () => {
+    expect(note('Pomocí antispojení vypiš jména pacientů')).toBe('**jen sloupec** `Jmeno`.');
+    expect(note('Vypiš lékaře, kteří neprovedli')).toBe('**celé řádky** relace `LEKAR`, tedy všechny sloupce.');
+    expect(note('Spoj předpisy')).toMatch(/celé řádky.*PREDPIS.*LEK/);
+    expect(note('Zjisti průměrný plat lékaře')).toMatch(/jednu hodnotu/);
+    expect(note('Zvyš lékaři')).toMatch(/jen změní data/);
+  });
+  it('kde se píše „žádný řádek se nesmí opakovat“, řešení opravdu nic neopakuje', () => {
+    for (const x of items) if (['sql', 'build'].includes(x.t) && !x.post && x.lang !== 'ra') {
+      const r = res(x); if (/opakovat/.test(outputNote(x, r))) expect(new Set(r.values.map(v => JSON.stringify(v))).size, x.id).toBe(r.values.length);
+    }
   });
 });
