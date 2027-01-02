@@ -2,6 +2,7 @@
 import { DB, SECTIONS as BASE, LEVELS } from './data.js';
 import { EXAM_SECTION, EXAM_INTROS } from './exam.js';
 import { HOSPITAL_SECTION, HOSPITAL_INTROS } from './moodle.js';
+import { ER_LESSONS, ER_INTROS } from './prevod.js';
 
 const mc = (q, o, a, ex, x = {}) => ({ t: 'mc', q, o, a, ex, ...x });
 const fill = (q, a, ex, x = {}) => ({ t: 'fill', q, a, ex, ...x });
@@ -262,7 +263,9 @@ const EQ = [];
 /* ---------- sestavení ---------- */
 const clone = o => ({ ...o, lessons: o.lessons.map(l => ({ ...l, items: l.items.slice() })) });
 export const SECTIONS = BASE.concat([EXAM_SECTION, HOSPITAL_SECTION]).map(clone);
-Object.assign(INTROS, EXAM_INTROS, HOSPITAL_INTROS);
+Object.assign(INTROS, EXAM_INTROS, HOSPITAL_INTROS, ER_INTROS);
+const teo = SECTIONS.find(s => s.id === 'teo').lessons;
+teo.splice(teo.findIndex(l => l.id === 'teo2') + 1, 0, ...ER_LESSONS.map(l => ({ ...l, items: l.items.slice() })));
 for (const s of SECTIONS) {
   s.lessons = (NEW[s.id] || []).map(l => ({ ...l, items: l.items.slice() })).concat(s.lessons);
   for (const l of s.lessons) {
